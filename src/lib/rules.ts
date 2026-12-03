@@ -138,6 +138,13 @@ export function normalizeFriendCode(input: string): string | null {
   return `SW-${digits.slice(0, 4)}-${digits.slice(4, 8)}-${digits.slice(8, 12)}`
 }
 
+/** Met les traits d'union tout seuls pendant la saisie : 123456789012 -> SW-1234-5678-9012 */
+export function formatFriendCodeInput(input: string): string {
+  const digits = input.replace(/\D/g, '').slice(0, 12)
+  if (!digits) return ''
+  return 'SW-' + [digits.slice(0, 4), digits.slice(4, 8), digits.slice(8, 12)].filter(Boolean).join('-')
+}
+
 export function flag(country: string): string {
   if (!/^[A-Z]{2}$/.test(country)) return '🏳️'
   return String.fromCodePoint(...[...country].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))

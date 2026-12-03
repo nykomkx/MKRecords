@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Loading, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COUNTRIES } from '../lib/countries'
-import { flag, normalizeFriendCode } from '../lib/rules'
+import { flag, formatFriendCodeInput, normalizeFriendCode } from '../lib/rules'
 
 export default function ProfileForm() {
   const { session, loading, refresh } = useSession()
@@ -79,7 +79,10 @@ export default function ProfileForm() {
           <input
             className="mono"
             value={p ? p.friendCode : friendCode}
-            onChange={(e) => setFriendCode(e.target.value)}
+            onChange={(e) => setFriendCode(formatFriendCodeInput(e.target.value))}
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={17}
             placeholder="SW-1234-5678-9012"
             disabled={!!p}
             required
