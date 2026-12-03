@@ -42,14 +42,24 @@ insert into public.courses (id, name, sort) values
   ('acorn-heights', 'Acorn Heights', 28),
   ('mario-circuit', 'Mario Circuit', 29),
   ('rainbow-road', 'Rainbow Road', 30),
-  ('mario-bros-circuit-2', 'Mario Bros. Circuit 2', 31),
-  ('desert-hills-2', 'Desert Hills 2', 32),
-  ('shy-guy-bazaar-2', 'Shy Guy Bazaar 2', 33),
-  ('wario-stadium-2', 'Wario Stadium 2', 34),
-  ('airship-fortress-2', 'Airship Fortress 2', 35),
-  ('dk-pass-2', 'DK Pass 2', 36),
-  ('koopa-troopa-beach-2', 'Koopa Troopa Beach 2', 37),
-  ('salty-salty-speedway-2', 'Salty Salty Speedway 2', 38);
+  ('snes-mario-circuit-1', 'SNES Mario Circuit 1', 31),
+  ('snes-mario-circuit-2', 'SNES Mario Circuit 2', 32),
+  ('snes-mario-circuit-3', 'SNES Mario Circuit 3', 33),
+  ('snes-ghost-valley-1', 'SNES Ghost Valley 1', 34),
+  ('snes-ghost-valley-2', 'SNES Ghost Valley 2', 35),
+  ('snes-ghost-valley-3', 'SNES Ghost Valley 3', 36),
+  ('snes-choco-island-1', 'SNES Choco Island 1', 37),
+  ('snes-choco-island-2', 'SNES Choco Island 2', 38),
+  ('snes-vanilla-lake-1', 'SNES Vanilla Lake 1', 39),
+  ('snes-koopa-beach-1', 'SNES Koopa Beach 1', 40),
+  ('mario-bros-circuit-2', 'Mario Bros. Circuit 2', 41),
+  ('desert-hills-2', 'Desert Hills 2', 42),
+  ('shy-guy-bazaar-2', 'Shy Guy Bazaar 2', 43),
+  ('wario-stadium-2', 'Wario Stadium 2', 44),
+  ('airship-fortress-2', 'Airship Fortress 2', 45),
+  ('dk-pass-2', 'DK Pass 2', 46),
+  ('koopa-troopa-beach-2', 'Koopa Troopa Beach 2', 47),
+  ('salty-salty-speedway-2', 'Salty Salty Speedway 2', 48);
 
 -- Coupes (pour le badge « Roi de la coupe »). Un circuit peut être dans deux coupes.
 create table public.cup_courses (

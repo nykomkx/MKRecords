@@ -1,5 +1,6 @@
 // Circuits de Mario Kart World jouables en contre-la-montre (150cc).
-// 30 circuits au lancement + 8 circuits "2" ajoutés par la mise à jour 1.9.0 (24 novembre 2026).
+// 30 circuits au lancement + 10 circuits rétro SNES (mise à jour 1.8.0, 9 septembre 2026)
+// + 8 circuits "2" (mise à jour 1.9.0, 24 novembre 2026) = 48.
 // Pour ajouter un circuit : l'ajouter ici ET dans supabase/migrations (table courses).
 
 export interface Course {
@@ -25,7 +26,8 @@ export const CUPS: Cup[] = [
   { name: 'Coupe Spéciale', emoji: '👑', courses: ['acorn-heights', 'mario-circuit', 'peach-stadium', 'rainbow-road'] },
 ]
 
-// Coupes servant au badge « Roi de la coupe » (les circuits "2" n'ont pas encore de coupe connue).
+// Groupes d'affichage des circuits ajoutés par mise à jour (pas comptés pour « Roi de la coupe »).
+export const SNES_GROUP = 'Rétro SNES'
 export const NEW_GROUP = 'Nouveautés 1.9'
 
 export const COURSES: Course[] = [
@@ -59,6 +61,16 @@ export const COURSES: Course[] = [
   { id: 'acorn-heights', name: 'Acorn Heights', cup: 'Coupe Spéciale' },
   { id: 'mario-circuit', name: 'Mario Circuit', cup: 'Coupe Spéciale' },
   { id: 'rainbow-road', name: 'Rainbow Road', cup: 'Coupe Spéciale' },
+  { id: 'snes-mario-circuit-1', name: 'SNES Mario Circuit 1', cup: SNES_GROUP },
+  { id: 'snes-mario-circuit-2', name: 'SNES Mario Circuit 2', cup: SNES_GROUP },
+  { id: 'snes-mario-circuit-3', name: 'SNES Mario Circuit 3', cup: SNES_GROUP },
+  { id: 'snes-ghost-valley-1', name: 'SNES Ghost Valley 1', cup: SNES_GROUP },
+  { id: 'snes-ghost-valley-2', name: 'SNES Ghost Valley 2', cup: SNES_GROUP },
+  { id: 'snes-ghost-valley-3', name: 'SNES Ghost Valley 3', cup: SNES_GROUP },
+  { id: 'snes-choco-island-1', name: 'SNES Choco Island 1', cup: SNES_GROUP },
+  { id: 'snes-choco-island-2', name: 'SNES Choco Island 2', cup: SNES_GROUP },
+  { id: 'snes-vanilla-lake-1', name: 'SNES Vanilla Lake 1', cup: SNES_GROUP },
+  { id: 'snes-koopa-beach-1', name: 'SNES Koopa Beach 1', cup: SNES_GROUP },
   { id: 'mario-bros-circuit-2', name: 'Mario Bros. Circuit 2', cup: NEW_GROUP },
   { id: 'desert-hills-2', name: 'Desert Hills 2', cup: NEW_GROUP },
   { id: 'shy-guy-bazaar-2', name: 'Shy Guy Bazaar 2', cup: NEW_GROUP },
@@ -74,10 +86,10 @@ export const COURSE_BY_ID: Record<string, Course> = Object.fromEntries(COURSES.m
 /** Groupes pour l'affichage : chaque circuit n'apparaît qu'une fois. */
 export function courseGroups(): { name: string; emoji: string; courses: Course[] }[] {
   const emojiOf = Object.fromEntries(CUPS.map((c) => [c.name, c.emoji]))
-  const names = [...CUPS.map((c) => c.name), NEW_GROUP]
+  const names = [...CUPS.map((c) => c.name), SNES_GROUP, NEW_GROUP]
   return names.map((name) => ({
     name,
-    emoji: emojiOf[name] ?? '✨',
+    emoji: emojiOf[name] ?? (name === SNES_GROUP ? '🕹️' : '✨'),
     courses: COURSES.filter((c) => c.cup === name),
   }))
 }

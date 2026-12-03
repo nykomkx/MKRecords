@@ -6,7 +6,7 @@ Projet de fans, non affilié à Nintendo.
 
 ## Ce que fait la v1
 
-- Classement par circuit (38 circuits) et classement général.
+- Classement par circuit (48 circuits) et classement général.
 - Connexion avec Discord ou par e-mail (lien magique), puis pseudo, pays et code ami Switch (unique par compte).
 - Envoi de temps. Une photo de l'écran de fin est obligatoire pour entrer dans le top 10 ; elle est réduite automatiquement à moins de 300 Ko sur l'appareil du joueur avant l'envoi.
 - Hors top 10 : publié tout de suite. Top 10 : en attente, validé dans la page Modération (du plus rapide au plus lent).
