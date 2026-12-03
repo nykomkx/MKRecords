@@ -23,8 +23,8 @@ export default function Home() {
             Chaque milliseconde <span className="accent">compte</span>.
           </h1>
           <p className="lead">
-            Poste tes meilleurs temps sur les {COURSES.length} circuits, grimpe au classement, gagne de l'XP, monte de niveau
-            et débloque des badges.
+            Poste tes meilleurs temps sur les {COURSES.length} circuits, décroche des médailles, gagne des pièces
+            et débloque bannières, titres et succès.
           </p>
           <div className="hero-actions">
             <Link to="/poster" className="btn btn-hot btn-lg">Poster un temps</Link>
@@ -98,10 +98,10 @@ export default function Home() {
             <b>Poste ton temps</b> en contre-la-montre 150cc. Pour entrer dans le top 10, ajoute une photo de l'écran de fin.
           </li>
           <li>
-            <b>Gagne des points</b> selon ta place sur chaque circuit : jusqu'à 2 000 pour un n°1.
+            <b>Décroche des médailles</b> sur chaque circuit, de Fer à Diamant, selon ton écart avec le record de France.
           </li>
           <li>
-            <b>Monte de niveau</b> et collectionne les badges, de Débutant à Légende.
+            <b>Gagne des pièces</b> et débloque bannières, titres et succès.
           </li>
         </ol>
       </section>

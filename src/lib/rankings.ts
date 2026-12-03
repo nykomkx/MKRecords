@@ -1,8 +1,9 @@
 // Les trois classements généraux, calculés à partir des classements par circuit.
 import { COURSES } from './courses'
+import { medalFor } from './medals'
 import type { CourseEntry } from './types'
 
-export type RankingKind = 'temps' | 'records' | 'points'
+export type RankingKind = 'temps' | 'records' | 'medailles'
 
 export const RANKING_KINDS: { id: RankingKind; label: string; help: string }[] = [
   {
@@ -16,9 +17,9 @@ export const RANKING_KINDS: { id: RankingKind; label: string; help: string }[] =
     help: "Le nombre de circuits où tu es n°1. À égalité, on regarde les 2e places, puis les 3e places.",
   },
   {
-    id: 'points',
-    label: 'Points',
-    help: 'Les points de ton meilleur temps sur chaque circuit, selon ta place actuelle : 2 000 pour un n°1, 25 au-delà du top 50.',
+    id: 'medailles',
+    label: 'Médailles',
+    help: 'Ta meilleure médaille sur chaque circuit : Diamant vaut 5, Or 3, Argent 2, Bronze 1. À égalité, on regarde le nombre de Diamant, puis d’Or.',
   },
 ]
 
@@ -37,7 +38,11 @@ export interface GeneralRow {
   seconds: number
   thirds: number
   top10s: number
-  score: number
+  diamants: number
+  ors: number
+  argents: number
+  bronzes: number
+  medalScore: number
 }
 
 export function computeRankings(entries: CourseEntry[]): Record<RankingKind, GeneralRow[]> {
@@ -48,12 +53,17 @@ export function computeRankings(entries: CourseEntry[]): Record<RankingKind, Gen
   for (const e of entries) {
     let r = rows.get(e.playerId)
     if (!r) {
-      r = { playerId: e.playerId, pseudo: e.pseudo, country: e.country, peakXp: e.peakXp, position: 0, coursesPlayed: 0, totalMs: 0, firsts: 0, seconds: 0, thirds: 0, top10s: 0, score: 0, times: new Map() }
+      r = { playerId: e.playerId, pseudo: e.pseudo, country: e.country, peakXp: e.peakXp, position: 0, coursesPlayed: 0, totalMs: 0, firsts: 0, seconds: 0, thirds: 0, top10s: 0, diamants: 0, ors: 0, argents: 0, bronzes: 0, medalScore: 0, times: new Map() }
       rows.set(e.playerId, r)
     }
     r.times.set(e.courseId, e.timeMs)
     r.coursesPlayed++
-    r.score += e.points
+    const medal = medalFor(e.courseId, e.timeMs)
+    r.medalScore += medal.value
+    if (medal.id === 'diamant') r.diamants++
+    if (medal.id === 'or') r.ors++
+    if (medal.id === 'argent') r.argents++
+    if (medal.id === 'bronze') r.bronzes++
     if (e.rank === 1) r.firsts++
     if (e.rank === 2) r.seconds++
     if (e.rank === 3) r.thirds++
@@ -84,12 +94,14 @@ export function computeRankings(entries: CourseEntry[]): Record<RankingKind, Gen
   const byRecords = all
     .filter((r) => r.firsts > 0)
     .sort((a, b) => b.firsts - a.firsts || b.seconds - a.seconds || b.thirds - a.thirds)
-  const byPoints = [...all].sort((a, b) => b.score - a.score)
+  const byMedals = all
+    .filter((r) => r.medalScore > 0)
+    .sort((a, b) => b.medalScore - a.medalScore || b.diamants - a.diamants || b.ors - a.ors || b.argents - a.argents)
 
   return {
     temps: rank(byTime, (a, b) => a.totalMs === b.totalMs),
     records: rank(byRecords, (a, b) => a.firsts === b.firsts && a.seconds === b.seconds && a.thirds === b.thirds),
-    points: rank(byPoints, (a, b) => a.score === b.score),
+    medailles: rank(byMedals, (a, b) => a.medalScore === b.medalScore && a.diamants === b.diamants && a.ors === b.ors && a.argents === b.argents),
   }
 }
 

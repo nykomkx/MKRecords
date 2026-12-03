@@ -1,0 +1,88 @@
+// Médailles de circuit : comparées au temps de référence (record de France fixé par NYKOMKX).
+// Diamant ≤ réf + 1,25 %, Or ≤ + 2,5 %, Argent ≤ + 5 %, Bronze ≤ + 10 %, Fer = n'importe quel temps.
+import { parseTime } from './rules'
+
+export type MedalId = 'diamant' | 'or' | 'argent' | 'bronze' | 'fer'
+
+export interface Medal {
+  id: MedalId
+  name: string
+  /** Écart maximal avec le temps de référence, en %. */
+  pct: number
+  /** Valeur pour le classement des médailles. */
+  value: number
+  /** Pièces gagnées la première fois (une médaille compte aussi pour celles en dessous). */
+  coins: number
+  color: string
+}
+
+export const MEDALS: Medal[] = [
+  { id: 'diamant', name: 'Diamant', pct: 1.25, value: 5, coins: 100, color: '#2bb3ff' },
+  { id: 'or', name: 'Or', pct: 2.5, value: 3, coins: 50, color: '#ffc41f' },
+  { id: 'argent', name: 'Argent', pct: 5, value: 2, coins: 25, color: '#a9b6cf' },
+  { id: 'bronze', name: 'Bronze', pct: 10, value: 1, coins: 10, color: '#ff9a52' },
+  { id: 'fer', name: 'Fer', pct: Infinity, value: 0, coins: 0, color: '#8a93a3' },
+]
+
+/** Temps de référence par circuit (records de France confirmés par NYKOMKX le 2026-12-03). */
+const REF_TEXT: Record<string, string> = {
+  'mario-bros-circuit': '1:48.043',
+  'crown-city': '2:04.537',
+  'whistlestop-summit': '1:44.706',
+  'dk-spaceport': '1:29.703',
+  'desert-hills': '1:31.978',
+  'shy-guy-bazaar': '1:50.559',
+  'wario-stadium': '2:00.327',
+  'airship-fortress': '1:54.903',
+  'dk-pass': '1:59.185',
+  'starview-peak': '2:09.543',
+  'sky-high-sundae': '1:53.053',
+  'wario-shipyard': '2:15.904',
+  'koopa-troopa-beach': '1:26.531',
+  'faraway-oasis': '1:56.290',
+  'peach-stadium': '2:15.953',
+  'peach-beach': '1:40.527',
+  'salty-salty-speedway': '1:55.452',
+  'dino-dino-jungle': '1:44.853',
+  'great-block-ruins': '2:03.596',
+  'cheep-cheep-falls': '1:54.941',
+  'dandelion-depths': '2:18.670',
+  'boo-cinema': '2:04.253',
+  'dry-bones-burnout': '2:06.063',
+  'moo-moo-meadows': '1:54.329',
+  'choco-mountain': '2:00.711',
+  'toads-factory': '1:51.585',
+  'bowsers-castle': '2:10.978',
+  'acorn-heights': '1:57.600',
+  'mario-circuit': '1:02.978',
+  'rainbow-road': '3:55.522',
+  'snes-choco-island-1': '1:29.122',
+  'snes-choco-island-2': '2:05.129',
+  'snes-koopa-beach-1': '1:14.602',
+  'snes-vanilla-lake-1': '1:22.959',
+  'snes-mario-circuit-1': '1:15.727',
+  'snes-mario-circuit-2': '1:40.809',
+  'snes-mario-circuit-3': '1:54.109',
+  'snes-ghost-valley-1': '1:43.167',
+  'snes-ghost-valley-2': '1:36.086',
+  'snes-ghost-valley-3': '2:14.718',
+  'mario-bros-circuit-2': '2:42.654',
+  'desert-hills-2': '1:29.972',
+  'shy-guy-bazaar-2': '1:49.982',
+  'wario-stadium-2': '2:04.678',
+  'airship-fortress-2': '1:44.259',
+  'dk-pass-2': '1:57.956',
+  'koopa-troopa-beach-2': '1:27.115',
+  'salty-salty-speedway-2': '2:15.596',
+}
+
+export const REF_TIMES: Record<string, number> = Object.fromEntries(
+  Object.entries(REF_TEXT).map(([id, t]) => [id, parseTime(t) ?? 0]),
+)
+
+export function medalFor(courseId: string, timeMs: number): Medal {
+  const ref = REF_TIMES[courseId]
+  if (!ref) return MEDALS[MEDALS.length - 1]
+  const gap = ((timeMs - ref) / ref) * 100
+  return MEDALS.find((m) => gap <= m.pct) ?? MEDALS[MEDALS.length - 1]
+}

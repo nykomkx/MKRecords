@@ -3,6 +3,7 @@ import { COURSES } from './courses'
 import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
 import { ApiError, type Api, type Session } from './types'
+import { REF_TIMES } from './medals'
 
 function rng(seed: number) {
   return () => {
@@ -41,11 +42,11 @@ function makeData() {
   const times: RawTime[] = []
   let id = 1
   COURSES.forEach((c, ci) => {
-    const base = 95_000 + ((ci * 7919) % 50_000)
+    const base = REF_TIMES[c.id] || 95_000 + ((ci * 7919) % 50_000)
     players.forEach((p, pi) => {
       const skill = pi / players.length // les premiers pseudos sont les plus rapides
       if (r() > 0.85 - skill * 0.5) return
-      const timeMs = Math.round(base + skill * 6000 + r() * 2500)
+      const timeMs = Math.round(base * (1.002 + skill * 0.11 + r() * 0.02))
       times.push({
         id: id++,
         playerId: p.id,

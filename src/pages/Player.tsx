@@ -5,9 +5,15 @@ import { COURSE_BY_ID, COURSES } from '../lib/courses'
 import { countryName } from '../lib/countries'
 import { formatTotal } from '../lib/rankings'
 import { useRankings } from './Ranking'
-import { BADGES, flag, formatDate, formatNumber, formatTime } from '../lib/rules'
+import { BADGES, flag, formatDate, formatTime } from '../lib/rules'
+import { medalFor } from '../lib/medals'
 
 const STATUS: Record<string, string> = { approved: 'Validé', pending: 'En vérification', rejected: 'Refusé' }
+
+function MedalChip({ courseId, timeMs }: { courseId: string; timeMs: number }) {
+  const m = medalFor(courseId, timeMs)
+  return <span className="medal-chip"><span className="medal-dot" style={{ background: m.color }} /> {m.name}</span>
+}
 
 export default function Player() {
   const { id = '' } = useParams()
@@ -17,7 +23,7 @@ export default function Player() {
   if (!res) return <Loading error={error} />
   if (!res.d) return <p className="empty">Ce joueur n'existe pas.</p>
   const { player, entries, badges, myTimes } = res.d
-  const pos = (k: 'temps' | 'records' | 'points') => rankings?.[k].find((r) => r.playerId === player.id)
+  const pos = (k: 'temps' | 'records' | 'medailles') => rankings?.[k].find((r) => r.playerId === player.id)
   const tTotal = pos('temps')
   const isMe = session?.userId === player.id
   const owned = new Map(badges.map((b) => [b.id, b.earnedAt]))
@@ -55,8 +61,8 @@ export default function Player() {
           <span className="stat-label">records{pos('records') ? ` · n°${pos('records')!.position}` : ''}</span>
         </div>
         <div className="stat">
-          <span className="stat-num">{formatNumber(player.score)}</span>
-          <span className="stat-label">points{pos('points') ? ` · n°${pos('points')!.position}` : ''}</span>
+          <span className="stat-num">{entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length}</span>
+          <span className="stat-label">Diamant{pos('medailles') ? ` · n°${pos('medailles')!.position} aux médailles` : ''}</span>
         </div>
         <div className="stat"><span className="stat-num">{entries.length}/{COURSES.length}</span><span className="stat-label">circuits joués</span></div>
       </div>
@@ -86,7 +92,7 @@ export default function Player() {
                   <th>Circuit</th>
                   <th className="num">Place</th>
                   <th className="num">Temps</th>
-                  <th className="num">Points</th>
+                  <th className="num">Médaille</th>
                 </tr>
               </thead>
               <tbody>
@@ -99,7 +105,7 @@ export default function Player() {
                     </td>
                     <td className="num"><RankCell rank={e.rank} /></td>
                     <td className="num mono strong">{formatTime(e.timeMs)}</td>
-                    <td className="num">{formatNumber(e.points)}</td>
+                    <td className="num"><MedalChip courseId={e.courseId} timeMs={e.timeMs} /></td>
                   </tr>
                 ))}
               </tbody>
