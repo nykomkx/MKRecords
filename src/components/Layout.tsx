@@ -6,6 +6,7 @@ import { useSession } from './common'
 
 export const YOUTUBE_URL = 'https://www.youtube.com/@NYKOMKX'
 export const TWITCH_URL = 'https://www.twitch.tv/nykomkx'
+export const DISCORD_URL = 'https://discord.gg/2F49pYzCfT'
 
 export default function Layout() {
   const { session } = useSession()
@@ -57,10 +58,11 @@ export default function Layout() {
         <div className="wrap footer-inner">
           <div className="support">
             <span className="support-title">Envie de soutenir MK Records ?</span>
-            <span className="support-text">Le site est gratuit et le restera. Si tu veux me soutenir, viens me faire un petit coucou sur YouTube ou sur Twitch&nbsp;! <b className="sign">Nyko</b></span>
+            <span className="support-text">Le site est gratuit et le restera. Si tu veux me soutenir, viens me faire un petit coucou sur YouTube, Twitch ou Discord&nbsp;! <b className="sign">Nyko</b></span>
             <span className="support-links">
               <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>
               <a href={TWITCH_URL} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>
+              <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="pill dc">Discord</a>
             </span>
           </div>
           <p className="legal">

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
-import { COURSE_BY_ID, courseHue } from '../lib/courses'
+import { COURSE_BY_ID, GROUP_COLORS } from '../lib/courses'
 import { flag, levelInfo } from '../lib/rules'
 import type { Session } from '../lib/types'
 
@@ -85,17 +85,10 @@ export function RankCell({ rank }: { rank: number }) {
 
 export function CourseThumb({ id, size = 'md' }: { id: string; size?: 'sm' | 'md' }) {
   const c = COURSE_BY_ID[id]
-  const hue = courseHue(id)
-  const initials = (c?.name ?? id)
-    .replace(/[^A-Za-z0-9 ]/g, '')
-    .split(' ')
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 3)
+  const [c1, c2] = (c && GROUP_COLORS[c.cup]) || ['#8a93a3', '#c8d2e6']
   return (
-    <span className={`course-thumb ${size}`} style={{ '--h': hue } as React.CSSProperties} aria-hidden>
-      {initials}
+    <span className={`course-thumb ${size}`} style={{ background: `linear-gradient(140deg, ${c1}, ${c2})` }} aria-hidden>
+      {c?.emoji ?? '🏁'}
     </span>
   )
 }

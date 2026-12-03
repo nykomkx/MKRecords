@@ -104,6 +104,8 @@ p { margin: 0 0 0.8em; }
 .pill.yt:hover { background: #ff0033; color: #fff; }
 .pill.tw { border-color: #9146ff; color: #7a2cf0; }
 .pill.tw:hover { background: #9146ff; color: #fff; }
+.pill.dc { border-color: #5865f2; color: #4752c4; }
+.pill.dc:hover { background: #5865f2; color: #fff; }
 
 /* ---------- Cartes, en-têtes ---------- */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; }
@@ -342,3 +344,75 @@ input:disabled { opacity: 0.7; }
 /* Règles : sous-titres et exemples */
 .card h3 { margin: 18px 0 6px; font-size: 1.05rem; }
 .example { background: #f3f7ff; border-left: 4px solid #2bb3ff; padding: 10px 12px; border-radius: 8px; font-size: .95rem; }
+
+/* ---------- Vignettes de circuit (dessin + couleur de coupe, aucune image du jeu) ---------- */
+.course-thumb { font-size: 26px; text-shadow: 0 2px 2px rgba(0,0,0,.2); letter-spacing: 0; }
+.course-thumb.sm { font-size: 17px; }
+.course-head .course-thumb { font-size: 38px; }
+
+/* ---------- Poster un temps ---------- */
+.submit-form { display: grid; gap: 16px; max-width: 560px; }
+.step { display: grid; gap: 12px; min-width: 0; }
+.step-label { font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.step-label b { width: 24px; height: 24px; border-radius: 50%; background: var(--text, #121a33); color: #fff; display: grid; place-items: center; font-size: 13px; }
+.step .req { color: #e11d48; font-style: normal; font-weight: 700; font-size: 13px; }
+.step .opt { color: var(--muted); font-style: normal; font-weight: 600; font-size: 13px; }
+.pick select { width: 100%; font-weight: 700; }
+.submit-form .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.submit-form .or::before, .submit-form .or::after { content: ''; flex: 1; height: 1px; background: var(--line, #e3e8f2); }
+.cup-pills { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 4px 4px; margin: 0 -4px; scrollbar-width: none; }
+.cup-pills::-webkit-scrollbar { display: none; }
+.cup-pill { scroll-snap-align: start; flex: none; border: 2px solid var(--line, #e3e8f2); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; color: inherit; }
+.cup-pill[aria-pressed="true"] { border-color: var(--c); background: var(--c); color: #fff; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 560px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+.tile { position: relative; border: none; cursor: pointer; text-align: left; border-radius: 14px; padding: 10px 12px; min-height: 86px; color: #fff; font: inherit; font-weight: 800; font-size: 15px; line-height: 1.15;
+  background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.35), transparent 45%), linear-gradient(140deg, var(--c), var(--c2)); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; box-shadow: 0 3px 0 rgba(18,26,51,.12); transition: transform .12s; }
+.tile .ic { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
+.tile .nm { text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.tile .ok { display: none; position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #121a33; place-items: center; font-size: 13px; font-weight: 900; }
+.tile[aria-pressed="true"] { transform: translateY(-2px); box-shadow: inset 0 0 0 3px #fff, 0 0 0 3px #121a33; }
+.tile[aria-pressed="true"] .ok { display: grid; }
+.time-big { width: 100%; font-family: var(--font-mono, ui-monospace, monospace); font-weight: 700; font-size: 2rem; letter-spacing: .04em; text-align: center; padding: 12px; font-variant-numeric: tabular-nums; }
+.hint { color: var(--muted); font-size: 13px; margin: 0; }
+.live { display: flex; align-items: center; gap: 12px; border-radius: 14px; padding: 12px; background: #f3f6fc; min-height: 74px; }
+.live > div { display: grid; gap: 2px; min-width: 0; justify-items: start; }
+.live strong { font-size: 1.1rem; }
+.live small { color: var(--muted); }
+.live.hot { background: #fff1f6; }
+.medal-ball, .medal-big { flex: none; border-radius: 50%; display: grid; place-items: center; color: rgba(0,0,0,.42); font-weight: 900; box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 0 3px 8px rgba(0,0,0,.15); }
+.medal-ball { width: 50px; height: 50px; font-size: 20px; }
+.coin { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c2, #ffc41f 55%, #e09a00); box-shadow: inset 0 0 0 2px #ffdc55; flex: none; }
+.gain, .bonus { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; font-size: 13px; border-radius: 999px; padding: 3px 10px 3px 4px; margin-top: 4px; font-variant-numeric: tabular-nums; background: #fff7dc; }
+.bonus { background: #e9fbf3; color: #0b7a55; font-weight: 800; margin: 0; }
+.video-label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; }
+.submit-form .upload { position: relative; }
+.submit-form .send { width: 100%; }
+
+/* Écran de victoire */
+.win { position: fixed; inset: 0; z-index: 50; background: radial-gradient(circle at 50% 38%, #2a3a8a, #0d1230 70%); color: #fff; display: grid; place-items: center; text-align: center; padding: 24px 16px; overflow: hidden auto; }
+.win canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.win-in { position: relative; display: grid; gap: 14px; justify-items: center; width: 100%; max-width: 380px; }
+.win .rays { position: absolute; top: 74px; left: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.13) 0 10deg, transparent 10deg 20deg); border-radius: 50%; -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%); animation: winSpin 14s linear infinite; pointer-events: none; }
+.medal-big { position: relative; width: 148px; height: 148px; font-size: 56px; box-shadow: inset 0 0 0 6px rgba(255,255,255,.55), 0 0 60px var(--glow); animation: winPop .9s cubic-bezier(.2,1.6,.4,1) both; overflow: hidden; }
+.medal-big::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.75) 50%, transparent 65%) no-repeat; background-size: 250% 100%; animation: winShine 2.6s ease-in-out .9s infinite; }
+.win h2 { font-size: 2rem; line-height: 1.05; margin: 6px 0 0; color: #fff; animation: winUp .5s .45s both; text-wrap: balance; }
+.win .sub { margin: 0; color: #c9d3ff; animation: winUp .5s .55s both; }
+.win .total { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 2.2rem; color: #ffd84a; animation: winUp .5s .7s both; font-variant-numeric: tabular-nums; }
+.win .total .coin { width: 34px; height: 34px; }
+.win .lines { display: grid; gap: 4px; width: 100%; animation: winUp .5s .85s both; }
+.win .line { display: flex; justify-content: space-between; gap: 12px; background: rgba(255,255,255,.08); border-radius: 10px; padding: 7px 12px; font-weight: 600; text-align: left; }
+.win .line span:last-child { color: #ffd84a; font-weight: 800; white-space: nowrap; }
+.win .line.wait { background: transparent; border: 1px dashed rgba(255,255,255,.3); color: #c9d3ff; font-size: 14px; }
+.win .line.wait span:last-child { color: #c9d3ff; white-space: normal; }
+.win .acts { display: grid; gap: 8px; width: 100%; animation: winUp .5s 1s both; }
+.win .acts .p, .win .acts .g { display: block; border: none; cursor: pointer; padding: 13px; border-radius: 14px; font: inherit; font-weight: 800; text-decoration: none; }
+.win .acts .p { background: #fff; color: #121a33; }
+.win .acts .g { background: rgba(255,255,255,.12); color: #fff; }
+@keyframes winPop { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes winUp { from { opacity: 0; transform: translateY(14px); } }
+@keyframes winSpin { to { transform: rotate(360deg); } }
+@keyframes winShine { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .win .rays, .medal-big, .medal-big::after, .win h2, .win .sub, .win .total, .win .lines, .win .acts { animation: none !important; } }
+.submit-form .upload span { text-align: center; padding: 8px; }
+.submit-page { max-width: 560px; margin: 0 auto; }

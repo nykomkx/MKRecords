@@ -86,3 +86,27 @@ export function medalFor(courseId: string, timeMs: number): Medal {
   const gap = ((timeMs - ref) / ref) * 100
   return MEDALS.find((m) => gap <= m.pct) ?? MEDALS[MEDALS.length - 1]
 }
+
+/** Pièces données pour chaque temps validé. */
+export const TIME_COINS = 15
+/** Pièces données quand le staff valide le lien vidéo. */
+export const VIDEO_COINS = 10
+
+/** Médailles nouvellement gagnées en passant de `before` (ou rien) à `after` : une médaille compte aussi pour celles en dessous. */
+export function newMedals(after: Medal, before: Medal | null): Medal[] {
+  return MEDALS.filter((m) => m.coins > 0 && m.pct >= after.pct && (!before || m.pct < before.pct)).reverse()
+}
+
+/** Détail des pièces gagnées pour un temps validé. */
+export function coinLines(after: Medal, before: Medal | null): [string, number][] {
+  return [['Temps validé', TIME_COINS], ...newMedals(after, before).map((m): [string, number] => [`Médaille ${m.name}`, m.coins])]
+}
+
+/** Couleurs en relief de chaque médaille (clair, milieu, sombre). */
+export const MEDAL_SHADES: Record<MedalId, [string, string, string]> = {
+  diamant: ['#ffffff', '#7fe7ff', '#2bb3ff'],
+  or: ['#fff6c2', '#ffc41f', '#d99100'],
+  argent: ['#ffffff', '#c8d2e6', '#8e9bb8'],
+  bronze: ['#ffe0c4', '#ff9a52', '#c2611d'],
+  fer: ['#eef0f4', '#9aa3b2', '#5f6878'],
+}

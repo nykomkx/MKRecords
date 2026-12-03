@@ -6,6 +6,8 @@
 export interface Course {
   id: string
   name: string
+  /** Petit dessin de la vignette (aucune image du jeu). */
+  emoji: string
   cup: string
 }
 
@@ -28,57 +30,57 @@ export const CUPS: Cup[] = [
 
 // Groupes d'affichage des circuits ajoutés par mise à jour (pas comptés pour « Roi de la coupe »).
 export const SNES_GROUP = 'Rétro SNES'
-export const NEW_GROUP = 'Nouveautés 1.9'
+export const NEW_GROUP = 'Versions « 2 »'
 
 export const COURSES: Course[] = [
-  { id: 'mario-bros-circuit', name: 'Mario Bros. Circuit', cup: 'Coupe Champignon' },
-  { id: 'crown-city', name: 'Crown City', cup: 'Coupe Champignon' },
-  { id: 'whistlestop-summit', name: 'Whistlestop Summit', cup: 'Coupe Champignon' },
-  { id: 'dk-spaceport', name: 'DK Spaceport', cup: 'Coupe Champignon' },
-  { id: 'desert-hills', name: 'Desert Hills', cup: 'Coupe Fleur' },
-  { id: 'shy-guy-bazaar', name: 'Shy Guy Bazaar', cup: 'Coupe Fleur' },
-  { id: 'wario-stadium', name: 'Wario Stadium', cup: 'Coupe Fleur' },
-  { id: 'airship-fortress', name: 'Airship Fortress', cup: 'Coupe Fleur' },
-  { id: 'dk-pass', name: 'DK Pass', cup: 'Coupe Étoile' },
-  { id: 'starview-peak', name: 'Starview Peak', cup: 'Coupe Étoile' },
-  { id: 'sky-high-sundae', name: 'Sky-High Sundae', cup: 'Coupe Étoile' },
-  { id: 'wario-shipyard', name: 'Wario Shipyard', cup: 'Coupe Étoile' },
-  { id: 'koopa-troopa-beach', name: 'Koopa Troopa Beach', cup: 'Coupe Carapace' },
-  { id: 'faraway-oasis', name: 'Faraway Oasis', cup: 'Coupe Carapace' },
-  { id: 'peach-stadium', name: 'Peach Stadium', cup: 'Coupe Carapace' },
-  { id: 'peach-beach', name: 'Peach Beach', cup: 'Coupe Banane' },
-  { id: 'salty-salty-speedway', name: 'Salty Salty Speedway', cup: 'Coupe Banane' },
-  { id: 'dino-dino-jungle', name: 'Dino Dino Jungle', cup: 'Coupe Banane' },
-  { id: 'great-block-ruins', name: 'Great ? Block Ruins', cup: 'Coupe Banane' },
-  { id: 'cheep-cheep-falls', name: 'Cheep Cheep Falls', cup: 'Coupe Feuille' },
-  { id: 'dandelion-depths', name: 'Dandelion Depths', cup: 'Coupe Feuille' },
-  { id: 'boo-cinema', name: 'Boo Cinema', cup: 'Coupe Feuille' },
-  { id: 'dry-bones-burnout', name: 'Dry Bones Burnout', cup: 'Coupe Feuille' },
-  { id: 'moo-moo-meadows', name: 'Moo Moo Meadows', cup: 'Coupe Éclair' },
-  { id: 'choco-mountain', name: 'Choco Mountain', cup: 'Coupe Éclair' },
-  { id: 'toads-factory', name: "Toad's Factory", cup: 'Coupe Éclair' },
-  { id: 'bowsers-castle', name: "Bowser's Castle", cup: 'Coupe Éclair' },
-  { id: 'acorn-heights', name: 'Acorn Heights', cup: 'Coupe Spéciale' },
-  { id: 'mario-circuit', name: 'Mario Circuit', cup: 'Coupe Spéciale' },
-  { id: 'rainbow-road', name: 'Rainbow Road', cup: 'Coupe Spéciale' },
-  { id: 'snes-mario-circuit-1', name: 'SNES Mario Circuit 1', cup: SNES_GROUP },
-  { id: 'snes-mario-circuit-2', name: 'SNES Mario Circuit 2', cup: SNES_GROUP },
-  { id: 'snes-mario-circuit-3', name: 'SNES Mario Circuit 3', cup: SNES_GROUP },
-  { id: 'snes-ghost-valley-1', name: 'SNES Ghost Valley 1', cup: SNES_GROUP },
-  { id: 'snes-ghost-valley-2', name: 'SNES Ghost Valley 2', cup: SNES_GROUP },
-  { id: 'snes-ghost-valley-3', name: 'SNES Ghost Valley 3', cup: SNES_GROUP },
-  { id: 'snes-choco-island-1', name: 'SNES Choco Island 1', cup: SNES_GROUP },
-  { id: 'snes-choco-island-2', name: 'SNES Choco Island 2', cup: SNES_GROUP },
-  { id: 'snes-vanilla-lake-1', name: 'SNES Vanilla Lake 1', cup: SNES_GROUP },
-  { id: 'snes-koopa-beach-1', name: 'SNES Koopa Beach 1', cup: SNES_GROUP },
-  { id: 'mario-bros-circuit-2', name: 'Mario Bros. Circuit 2', cup: NEW_GROUP },
-  { id: 'desert-hills-2', name: 'Desert Hills 2', cup: NEW_GROUP },
-  { id: 'shy-guy-bazaar-2', name: 'Shy Guy Bazaar 2', cup: NEW_GROUP },
-  { id: 'wario-stadium-2', name: 'Wario Stadium 2', cup: NEW_GROUP },
-  { id: 'airship-fortress-2', name: 'Airship Fortress 2', cup: NEW_GROUP },
-  { id: 'dk-pass-2', name: 'DK Pass 2', cup: NEW_GROUP },
-  { id: 'koopa-troopa-beach-2', name: 'Koopa Troopa Beach 2', cup: NEW_GROUP },
-  { id: 'salty-salty-speedway-2', name: 'Salty Salty Speedway 2', cup: NEW_GROUP },
+  { id: 'mario-bros-circuit', name: 'Circuit Mario Bros.', emoji: '🍄', cup: 'Coupe Champignon' },
+  { id: 'crown-city', name: 'Trophéopolis', emoji: '🏙️', cup: 'Coupe Champignon' },
+  { id: 'whistlestop-summit', name: 'Mont Tchou Tchou', emoji: '🚂', cup: 'Coupe Champignon' },
+  { id: 'dk-spaceport', name: 'Spatioport DK', emoji: '🚀', cup: 'Coupe Champignon' },
+  { id: 'desert-hills', name: 'Désert du Soleil', emoji: '🏜️', cup: 'Coupe Fleur' },
+  { id: 'shy-guy-bazaar', name: 'Souk Maskass', emoji: '🎪', cup: 'Coupe Fleur' },
+  { id: 'wario-stadium', name: 'Stade Wario', emoji: '🏟️', cup: 'Coupe Fleur' },
+  { id: 'airship-fortress', name: 'Bateau volant', emoji: '⛵', cup: 'Coupe Fleur' },
+  { id: 'dk-pass', name: 'Alpes DK', emoji: '🏔️', cup: 'Coupe Étoile' },
+  { id: 'starview-peak', name: 'Pic de l’observatoire', emoji: '🔭', cup: 'Coupe Étoile' },
+  { id: 'sky-high-sundae', name: 'Cité Sorbet', emoji: '🍨', cup: 'Coupe Étoile' },
+  { id: 'wario-shipyard', name: 'Galion de Wario', emoji: '🏴‍☠️', cup: 'Coupe Étoile' },
+  { id: 'koopa-troopa-beach', name: 'Plage Koopa', emoji: '🏖️', cup: 'Coupe Carapace' },
+  { id: 'faraway-oasis', name: 'Savane sauvage', emoji: '🦁', cup: 'Coupe Carapace' },
+  { id: 'peach-stadium', name: 'Stade Peach', emoji: '🏰', cup: 'Coupe Carapace' },
+  { id: 'peach-beach', name: 'Plage Peach', emoji: '🌴', cup: 'Coupe Banane' },
+  { id: 'salty-salty-speedway', name: 'Cité Fleur-de-sel', emoji: '🧂', cup: 'Coupe Banane' },
+  { id: 'dino-dino-jungle', name: 'Jungle Dino Dino', emoji: '🦖', cup: 'Coupe Banane' },
+  { id: 'great-block-ruins', name: 'Bloc ? antique', emoji: '❓', cup: 'Coupe Banane' },
+  { id: 'cheep-cheep-falls', name: 'Chutes Cheep Cheep', emoji: '🐟', cup: 'Coupe Feuille' },
+  { id: 'dandelion-depths', name: 'Gouffre Pissenlit', emoji: '🌼', cup: 'Coupe Feuille' },
+  { id: 'boo-cinema', name: 'Cinéma Boo', emoji: '🎬', cup: 'Coupe Feuille' },
+  { id: 'dry-bones-burnout', name: 'Fournaise osseuse', emoji: '🔥', cup: 'Coupe Feuille' },
+  { id: 'moo-moo-meadows', name: 'Prairie Meuh Meuh', emoji: '🐄', cup: 'Coupe Éclair' },
+  { id: 'choco-mountain', name: 'Montagne Choco', emoji: '🍫', cup: 'Coupe Éclair' },
+  { id: 'toads-factory', name: 'Usine Toad', emoji: '🏭', cup: 'Coupe Éclair' },
+  { id: 'bowsers-castle', name: 'Château de Bowser', emoji: '🌋', cup: 'Coupe Éclair' },
+  { id: 'acorn-heights', name: 'Chemin du chêne', emoji: '🌳', cup: 'Coupe Spéciale' },
+  { id: 'mario-circuit', name: 'Circuit Mario', emoji: '🏁', cup: 'Coupe Spéciale' },
+  { id: 'rainbow-road', name: 'Route Arc-en-ciel', emoji: '🌈', cup: 'Coupe Spéciale' },
+  { id: 'snes-mario-circuit-1', name: 'SNES Circuit Mario 1', emoji: '🏁', cup: SNES_GROUP },
+  { id: 'snes-mario-circuit-2', name: 'SNES Circuit Mario 2', emoji: '🏁', cup: SNES_GROUP },
+  { id: 'snes-mario-circuit-3', name: 'SNES Circuit Mario 3', emoji: '🏁', cup: SNES_GROUP },
+  { id: 'snes-ghost-valley-1', name: 'SNES Vallée fantôme 1', emoji: '👻', cup: SNES_GROUP },
+  { id: 'snes-ghost-valley-2', name: 'SNES Vallée fantôme 2', emoji: '👻', cup: SNES_GROUP },
+  { id: 'snes-ghost-valley-3', name: 'SNES Vallée fantôme 3', emoji: '👻', cup: SNES_GROUP },
+  { id: 'snes-choco-island-1', name: 'SNES Île Choco 1', emoji: '🍫', cup: SNES_GROUP },
+  { id: 'snes-choco-island-2', name: 'SNES Île Choco 2', emoji: '🍫', cup: SNES_GROUP },
+  { id: 'snes-vanilla-lake-1', name: 'SNES Lac Vanille 1', emoji: '🧊', cup: SNES_GROUP },
+  { id: 'snes-koopa-beach-1', name: 'SNES Plage Koopa 1', emoji: '🏖️', cup: SNES_GROUP },
+  { id: 'mario-bros-circuit-2', name: 'Circuit Mario Bros. 2', emoji: '🍄', cup: NEW_GROUP },
+  { id: 'desert-hills-2', name: 'Désert du Soleil 2', emoji: '🏜️', cup: NEW_GROUP },
+  { id: 'shy-guy-bazaar-2', name: 'Souk Maskass 2', emoji: '🎪', cup: NEW_GROUP },
+  { id: 'wario-stadium-2', name: 'Stade Wario 2', emoji: '🏟️', cup: NEW_GROUP },
+  { id: 'airship-fortress-2', name: 'Bateau volant 2', emoji: '⛵', cup: NEW_GROUP },
+  { id: 'dk-pass-2', name: 'Alpes DK 2', emoji: '🏔️', cup: NEW_GROUP },
+  { id: 'koopa-troopa-beach-2', name: 'Plage Koopa 2', emoji: '🏖️', cup: NEW_GROUP },
+  { id: 'salty-salty-speedway-2', name: 'Cité Fleur-de-sel 2', emoji: '🧂', cup: NEW_GROUP },
 ]
 
 export const COURSE_BY_ID: Record<string, Course> = Object.fromEntries(COURSES.map((c) => [c.id, c]))
@@ -92,6 +94,29 @@ export function courseGroups(): { name: string; emoji: string; courses: Course[]
     emoji: emojiOf[name] ?? (name === SNES_GROUP ? '🕹️' : '✨'),
     courses: COURSES.filter((c) => c.cup === name),
   }))
+}
+
+/** Couleurs des coupes (vignettes et boutons de « Poster un temps »). */
+export const GROUP_COLORS: Record<string, [string, string]> = {
+  'Coupe Champignon': ['#ff3b3b', '#ff8a3d'],
+  'Coupe Fleur': ['#ff7a1a', '#ffc41f'],
+  'Coupe Étoile': ['#2457ff', '#00b8ff'],
+  'Coupe Carapace': ['#10b981', '#7be495'],
+  'Coupe Banane': ['#e0a800', '#ffe14d'],
+  'Coupe Feuille': ['#16a34a', '#a3e635'],
+  'Coupe Éclair': ['#8b5cf6', '#d946ef'],
+  'Coupe Spéciale': ['#ff2e7e', '#ff9ad5'],
+  [SNES_GROUP]: ['#4f5bd5', '#8f9cff'],
+  [NEW_GROUP]: ['#0891b2', '#22d3ee'],
+}
+
+/** Groupes pour choisir un circuit : les vraies coupes du jeu (un circuit peut être dans deux coupes), puis SNES et « 2 ». */
+export function pickerGroups(): { name: string; short: string; emoji: string; colors: [string, string]; courses: Course[] }[] {
+  const groups = courseGroups()
+  return [
+    ...CUPS.map((c) => ({ name: c.name, emoji: c.emoji, courses: c.courses.map((id) => COURSE_BY_ID[id]) })),
+    ...groups.filter((g) => g.name === SNES_GROUP || g.name === NEW_GROUP),
+  ].map((g) => ({ ...g, short: g.name.replace(/^Coupe /, ''), colors: GROUP_COLORS[g.name] }))
 }
 
 /** Petite couleur stable par circuit, pour les vignettes (pas d'images Nintendo). */
