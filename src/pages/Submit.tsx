@@ -170,7 +170,6 @@ export default function Submit() {
                 aria-pressed={c.id === courseId}
                 onClick={() => setCourseId(c.id)}
               >
-                <span className="ic">{c.emoji}</span>
                 <span className="nm">{c.name}</span>
                 <span className="ok">✓</span>
               </button>

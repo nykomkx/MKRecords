@@ -83,14 +83,11 @@ export function RankCell({ rank }: { rank: number }) {
   return <span className={`rank ${cls}`}>{rank}</span>
 }
 
+/** Petit trait à la couleur de la coupe (pas d'icône, pas d'image du jeu). */
 export function CourseThumb({ id, size = 'md' }: { id: string; size?: 'sm' | 'md' }) {
   const c = COURSE_BY_ID[id]
   const [c1, c2] = (c && GROUP_COLORS[c.cup]) || ['#8a93a3', '#c8d2e6']
-  return (
-    <span className={`course-thumb ${size}`} style={{ background: `linear-gradient(140deg, ${c1}, ${c2})` }} aria-hidden>
-      {c?.emoji ?? '🏁'}
-    </span>
-  )
+  return <span className={`course-bar ${size}`} style={{ background: `linear-gradient(180deg, ${c1}, ${c2})` }} aria-hidden />
 }
 
 export function LevelBar({ xp }: { xp: number }) {

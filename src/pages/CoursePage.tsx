@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { CourseThumb, Loading, PlayerLink, RankCell, useData, useSession } from '../components/common'
+import { Loading, PlayerLink, RankCell, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, RECORD_TITLES } from '../lib/courses'
 import { formatDate, formatTime } from '../lib/rules'
@@ -16,7 +16,6 @@ export default function CoursePage() {
   return (
     <>
       <div className="course-head">
-        <CourseThumb id={id} />
         <div>
           <p className="eyebrow">{course.cup}</p>
           <h1>{course.name}</h1>
