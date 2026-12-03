@@ -2,6 +2,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { ApiError, type Api, type CourseEntry, type MyProfile, type RankedPlayer } from './types'
 
+import type { PlayerProgress } from './achievements'
+
 const ERRORS: Record<string, string> = {
   not_logged_in: 'Tu dois être connecté.',
   no_profile: 'Termine ton inscription avant de poster un temps.',
@@ -208,6 +210,23 @@ export function createLiveApi(url: string, anonKey: string): Api {
     async equipBanner(id) {
       const { error } = await sb.rpc('equip_banner', { p_banner: id })
       if (error) fail(error)
+    },
+
+    async getProgress(id) {
+      const { data, error } = await sb.rpc('player_progress', { p_player: id })
+      if (error) fail(error)
+      return (data as PlayerProgress | null) ?? null
+    },
+    async setTitle(id) {
+      const { error } = await sb.rpc('set_title', { p_title: id ?? '' })
+      if (error) fail(error)
+    },
+    async setShowcase(ids) {
+      const { error } = await sb.rpc('set_showcase', { p_ids: ids })
+      if (error) fail(error)
+    },
+    async trackEvent(kind, key) {
+      await sb.rpc('track_event', { p_kind: kind, p_key: key ?? null })
     },
 
     async listVideos() {

@@ -75,7 +75,9 @@ export function createDemoApi(): Api {
 
   const me = () => data.players.find((p) => p.id === ME)
   // Porte-monnaie de démo : on part de 400 pièces pour pouvoir essayer la boutique.
-  const purse = { bonus: 400, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], daily: 0 }
+  const purse = { bonus: 400, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], daily: 0,
+    bought: [] as { bannerId: string; boughtAt: string }[], title: null as string | null, showcase: [] as string[],
+    events: {} as Record<string, Set<string>>, secrets: new Set<string>(), selfViews: 0, bannerChanges: 0 }
   const today = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
   function wallet() {
     const mine = data.times.filter((t) => t.playerId === ME && t.status === 'approved')
@@ -229,14 +231,64 @@ export function createDemoApi(): Api {
       if (w.coins < PRICE[b.rar]) throw new ApiError('Pas assez de pièces.')
       purse.spent += PRICE[b.rar]
       purse.owned.push(id)
+      purse.bought.push({ bannerId: id, boughtAt: new Date().toISOString() })
       notify()
       return delay(undefined)
     },
     async equipBanner(id) {
       if (!purse.owned.includes(id)) throw new ApiError('Tu n’as pas encore cette bannière.')
+      if (purse.equipped !== id) purse.bannerChanges++
       purse.equipped = id
       notify()
       return delay(undefined)
+    },
+
+    async getProgress(id) {
+      const p = data.players.find((x) => x.id === id)
+      if (!p) return delay(null)
+      const times = data.times
+        .filter((t) => t.playerId === id && t.status === 'approved')
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .map((t) => ({ courseId: t.courseId, timeMs: t.timeMs, createdAt: t.createdAt, video: !!(t.videoUrl && t.videoOk) }))
+      if (id === ME) {
+        const w = wallet()
+        return delay({
+          times, purchases: [...purse.bought], visitDays: purse.days.length, bestStreak: purse.days.length, bestWeekStreak: purse.days.length ? 1 : 0,
+          maxCoins: Math.max(w.coins, ...purse.bought.map(() => w.coins)),
+          events: {
+            ...Object.fromEntries(Object.entries(purse.events).map(([k, v]) => [k, v.size])),
+            self_view: purse.selfViews, banner_change: purse.bannerChanges,
+          },
+          secrets: [...purse.secrets], titleId: purse.title, showcase: [...purse.showcase],
+        })
+      }
+      // Les faux joueurs : un peu de fidélité et un titre au hasard (le site ne montre que ce qui est vraiment débloqué).
+      const i = Number(id.slice(1))
+      const titleChoices = ['t:Empereur', 't:Champion', 't:Virtuose', 't:Le Métronome', 'c:' + (times[0]?.courseId ?? ''), 't:Touche-à-tout', 't:Rookie']
+      return delay({
+        times, purchases: [], visitDays: 20 + ((i * 37) % 90), bestStreak: 5 + ((i * 13) % 40), bestWeekStreak: 3 + ((i * 7) % 20),
+        maxCoins: 300 + ((i * 211) % 4000), events: {}, secrets: [],
+        titleId: titleChoices[i % titleChoices.length],
+        showcase: [['perfection', 'grand-chelem', 'arc'], ['tour-complet', 'mois', 'coupe-doree'], ['premier-or', 'semaine', 'tirelire'], ['legende-retro', 'quinzaine', 'diamant-brut']][i % 4],
+      })
+    },
+    async setTitle(id) {
+      purse.title = id
+      notify()
+      return delay(undefined)
+    },
+    async setShowcase(ids) {
+      purse.showcase = ids.slice(0, 3)
+      notify()
+      return delay(undefined)
+    },
+    async trackEvent(kind, key) {
+      if (!me()) return
+      if (kind === 'secret' && key) purse.secrets.add(key)
+      else if (kind === 'self_view') purse.selfViews = Math.min(50, purse.selfViews + 1)
+      else if (kind === 'shop_day') (purse.events.shop_day ??= new Set()).add(today())
+      else if (kind === 'champi') { const s = (purse.events.champi ??= new Set()); if (s.size < 3) s.add(String(s.size + 1)) }
+      else if (key && key !== ME) (purse.events[kind] ??= new Set()).add(key)
     },
 
     async listVideos() {

@@ -1,3 +1,5 @@
+import type { PlayerProgress } from './achievements'
+
 export type TimeStatus = 'approved' | 'pending' | 'rejected'
 
 export interface PlayerPublic {
@@ -141,6 +143,13 @@ export interface Api {
   claimDaily(): Promise<DailyResult>
   buyBanner(id: string): Promise<void>
   equipBanner(id: string): Promise<void>
+
+  /** Historique nécessaire au calcul des titres et succès d'un joueur. */
+  getProgress(playerId: string): Promise<PlayerProgress | null>
+  setTitle(id: string | null): Promise<void>
+  setShowcase(ids: string[]): Promise<void>
+  /** Petits compteurs pour les succès secrets (sans effet si pas connecté). */
+  trackEvent(kind: string, key?: string): Promise<void>
 
   listPending(): Promise<PendingTime[]>
   /** Liens vidéo qui attendent la vérification du staff. */

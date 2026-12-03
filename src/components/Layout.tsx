@@ -3,12 +3,22 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { flag } from '../lib/rules'
 import { Coin, useSession, useWallet } from './common'
+import { Champi, SecretsProvider, useLogoClicks } from './Secrets'
 
 export const YOUTUBE_URL = 'https://www.youtube.com/@NYKOMKX'
 export const TWITCH_URL = 'https://www.twitch.tv/nykomkx'
 export const DISCORD_URL = 'https://discord.gg/2F49pYzCfT'
 
 export default function Layout() {
+  return (
+    <SecretsProvider>
+      <LayoutInner />
+    </SecretsProvider>
+  )
+}
+
+function LayoutInner() {
+  const logoClick = useLogoClicks()
   const { session } = useSession()
   const { wallet, daily, clearDaily, refreshWallet } = useWallet()
   const [open, setOpen] = useState(false)
@@ -26,7 +36,7 @@ export default function Layout() {
       )}
       <header className="topbar">
         <div className="wrap topbar-inner">
-          <Link to="/" className="logo" onClick={close}>
+          <Link to="/" className="logo" onClick={() => { close(); logoClick() }}>
             <span className="logo-word">MK<i>RECORDS</i></span>
           </Link>
           <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -84,7 +94,7 @@ export default function Layout() {
       <footer className="footer">
         <div className="wrap footer-inner">
           <div className="support">
-            <span className="support-title">Envie de soutenir MK Records ?</span>
+            <span className="support-title">Envie de soutenir MK Records ? <Champi spot="pied" /></span>
             <span className="support-text">Le site est gratuit et le restera. Si tu veux me soutenir, viens me faire un petit coucou sur YouTube, Twitch ou Discord&nbsp;! <b className="sign">Nyko</b></span>
             <span className="support-links">
               <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>

@@ -1,5 +1,6 @@
 import { COURSES } from '../lib/courses'
 import { MEDALS } from '../lib/medals'
+import { Champi } from '../components/Secrets'
 
 const COINS: [string, string][] = [
   ['Venir sur le site', '10 par jour'],
@@ -16,7 +17,7 @@ export default function Rules() {
   return (
     <>
       <div className="page-head">
-        <h1>Règles</h1>
+        <h1>Règles <Champi spot="regles" /></h1>
         <p className="lead">Contre-la-montre de Mario Kart World, 150cc, sur les {COURSES.length} circuits.</p>
       </div>
 

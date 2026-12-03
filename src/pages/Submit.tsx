@@ -7,6 +7,7 @@ import { compressImage } from '../lib/image'
 import { coinLines, MEDAL_SHADES, medalFor, VIDEO_COINS, type Medal } from '../lib/medals'
 import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
+import { Champi } from '../components/Secrets'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
 const BY_NAME = [...COURSES].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
@@ -132,7 +133,7 @@ export default function Submit() {
   return (
     <div className="submit-page">
       <div className="page-head">
-        <h1>Poster un temps</h1>
+        <h1>Poster un temps <Champi spot="poster" /></h1>
         <p className="lead">Contre-la-montre, 150cc. Seul ton meilleur temps sur chaque circuit compte.</p>
       </div>
       <form className="submit-form" onSubmit={onSubmit}>

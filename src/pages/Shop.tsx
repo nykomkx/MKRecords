@@ -4,6 +4,7 @@ import { Banner } from '../components/Banner'
 import { Coin, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { formatLeft, MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
+import { Champi } from '../components/Secrets'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
 
@@ -15,6 +16,10 @@ export default function Shop() {
     const t = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(t)
   }, [])
+  const meId = session?.profile?.id
+  useEffect(() => {
+    if (meId) void api.trackEvent('shop_day')
+  }, [meId])
   const { featured, slots, mythic } = shopItems(now)
   const clock = shopClock(now)
 
@@ -22,7 +27,7 @@ export default function Shop() {
     <div className="shop">
       <div className="page-head shop-top">
         <div>
-          <h1>Boutique</h1>
+          <h1>Boutique <Champi spot="boutique" /></h1>
           <p className="lead">Des bannières pour ton profil, à acheter avec tes pièces. La boutique est la même pour tout le monde.</p>
         </div>
         {wallet ? (

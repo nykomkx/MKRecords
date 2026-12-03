@@ -4,6 +4,7 @@ import { Banner } from '../components/Banner'
 import { Coin, Loading, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { BANNERS, RARITY_LABEL } from '../lib/banners'
+import { Champi } from '../components/Secrets'
 
 // Familles rangées de la plus commune à la plus rare (commune → mythique).
 const RANK = { commun: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4 }
@@ -34,7 +35,7 @@ export default function Collection() {
     <>
       <div className="page-head shop-top">
         <div>
-          <h1>Ma collection</h1>
+          <h1>Ma collection <Champi spot="collection" /></h1>
           <p className="lead">
             {wallet.owned.length} bannière{wallet.owned.length > 1 ? 's' : ''} sur {BANNERS.length}. Touche une bannière que tu as pour la mettre sur ton profil.
           </p>

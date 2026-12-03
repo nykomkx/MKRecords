@@ -4,11 +4,12 @@ import { Loading, PlayerLink, RankCell, useData } from '../components/common'
 import { api } from '../lib/api'
 import { COURSES } from '../lib/courses'
 import { computeRankings, formatTotal, RANKING_KINDS, type GeneralRow, type RankingKind } from '../lib/rankings'
+import { Champi } from '../components/Secrets'
 
 export function useRankings() {
   const { data, error } = useData(() => api.getAllEntries(), [])
   const rankings = useMemo(() => (data ? computeRankings(data) : null), [data])
-  return { rankings, error }
+  return { rankings, entries: data, error }
 }
 
 export function RankingTabs({ kind, onChange }: { kind: RankingKind; onChange: (k: RankingKind) => void }) {
@@ -81,7 +82,7 @@ export default function Ranking() {
   return (
     <>
       <div className="page-head">
-        <h1>Classements</h1>
+        <h1>Classements <Champi spot="classement" /></h1>
         <RankingTabs kind={kind} onChange={(k) => setParams({ type: k }, { replace: true })} />
         <p className="lead">
           {info.help} <Link to="/regles">Voir les règles</Link>

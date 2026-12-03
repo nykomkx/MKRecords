@@ -4,6 +4,7 @@ import { api } from '../lib/api'
 import { COURSE_BY_ID, RECORD_TITLES } from '../lib/courses'
 import { formatDate, formatTime } from '../lib/rules'
 import { medalFor } from '../lib/medals'
+import { Champi } from '../components/Secrets'
 
 export default function CoursePage() {
   const { id = '' } = useParams()
@@ -18,7 +19,7 @@ export default function CoursePage() {
       <div className="course-head">
         <div>
           <p className="eyebrow">{course.cup}</p>
-          <h1>{course.name}</h1>
+          <h1>{course.name} <Champi spot="circuit" /></h1>
           <p className="record-title" title="Titre gagné pour toujours dès que tu postes un temps sur ce circuit">
             🏷️ Titre du circuit : <b>{RECORD_TITLES[id]}</b> (débloqué en postant un temps ici)
           </p>
@@ -59,7 +60,7 @@ export default function CoursePage() {
                   <td className="num"><span className="medal-chip"><span className="medal-dot" style={{ background: medalFor(e.courseId, e.timeMs).color }} /> {medalFor(e.courseId, e.timeMs).name}</span></td>
                   <td className="hide-sm proofs">
                     {e.proofUrl && <a href={e.proofUrl} target="_blank" rel="noreferrer" title="Photo">📷</a>}
-                    {e.videoUrl && <a href={e.videoUrl} target="_blank" rel="noreferrer" title="Vidéo">🎥</a>}
+                    {e.videoUrl && <a href={e.videoUrl} target="_blank" rel="noreferrer" title="Vidéo" onClick={() => void api.trackEvent('video_watch', String(e.timeId))}>🎥</a>}
                   </td>
                   <td className="hide-sm muted">{formatDate(e.createdAt)}</td>
                 </tr>

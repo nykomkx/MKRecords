@@ -7,6 +7,7 @@ import { formatNumber, formatTime } from '../lib/rules'
 import type { RankingKind } from '../lib/rankings'
 import { RankingTable, RankingTabs, useRankings } from './Ranking'
 import mkwLogo from '../assets/mario-kart-world-logo.webp'
+import { Champi } from '../components/Secrets'
 
 export default function Home() {
   const { session } = useSession()
@@ -20,7 +21,7 @@ export default function Home() {
       <section className="hero hero-gp">
         <div className="hero-text">
           <img className="hero-logo" src={mkwLogo} alt="Mario Kart World" width={520} height={270} />
-          <p className="eyebrow">Classement francophone contre-la-montre</p>
+          <p className="eyebrow">Classement francophone contre-la-montre <Champi spot="accueil" /></p>
           <h1 className="sr-only">MK Records, le classement contre-la-montre de Mario Kart World</h1>
           <p className="lead">
             Poste tes meilleurs temps sur les {COURSES.length} circuits, décroche des médailles, gagne des pièces
