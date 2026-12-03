@@ -1,0 +1,70 @@
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { CourseThumb, Loading, PlayerLink, RankCell, useData, useSession } from '../components/common'
+import { api } from '../lib/api'
+import { COURSE_BY_ID } from '../lib/courses'
+import { formatDate, formatNumber, formatTime } from '../lib/rules'
+
+export default function CoursePage() {
+  const { id = '' } = useParams()
+  const course = COURSE_BY_ID[id]
+  const { session } = useSession()
+  const { data, error } = useData(() => api.getCourseLeaderboard(id), [id])
+  if (!course) return <Navigate to="/circuits" replace />
+  const leader = data?.[0]
+
+  return (
+    <>
+      <div className="course-head">
+        <CourseThumb id={id} />
+        <div>
+          <p className="eyebrow">{course.cup}</p>
+          <h1>{course.name}</h1>
+          {leader && (
+            <p className="lead">
+              Record : <span className="mono strong">{formatTime(leader.timeMs)}</span> par {leader.pseudo}
+            </p>
+          )}
+        </div>
+        <Link to={`/poster?circuit=${id}`} className="btn btn-primary">Poster un temps ici</Link>
+      </div>
+
+      {!data ? (
+        <Loading error={error} />
+      ) : data.length === 0 ? (
+        <p className="empty">Aucun temps sur ce circuit. Le record est à prendre !</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th className="num">#</th>
+                <th>Joueur</th>
+                <th className="num">Temps</th>
+                <th className="num hide-sm">Écart</th>
+                <th className="num">Points</th>
+                <th className="hide-sm">Preuve</th>
+                <th className="hide-sm">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((e) => (
+                <tr key={e.timeId} className={e.playerId === session?.userId ? 'is-me' : ''}>
+                  <td className="num"><RankCell rank={e.rank} /></td>
+                  <td><PlayerLink id={e.playerId} pseudo={e.pseudo} country={e.country} xp={e.peakXp} /></td>
+                  <td className="num mono strong">{formatTime(e.timeMs)}</td>
+                  <td className="num mono muted hide-sm">{leader && e.rank > 1 ? `+${((e.timeMs - leader.timeMs) / 1000).toFixed(3)}` : ''}</td>
+                  <td className="num">{formatNumber(e.points)}</td>
+                  <td className="hide-sm proofs">
+                    {e.proofUrl && <a href={e.proofUrl} target="_blank" rel="noreferrer" title="Photo">📷</a>}
+                    {e.videoUrl && <a href={e.videoUrl} target="_blank" rel="noreferrer" title="Vidéo">🎥</a>}
+                  </td>
+                  <td className="hide-sm muted">{formatDate(e.createdAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  )
+}

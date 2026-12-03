@@ -1,0 +1,90 @@
+// Circuits de Mario Kart World jouables en contre-la-montre (150cc).
+// 30 circuits au lancement + 8 circuits "2" ajoutés par la mise à jour 1.9.0 (24 novembre 2026).
+// Pour ajouter un circuit : l'ajouter ici ET dans supabase/migrations (table courses).
+
+export interface Course {
+  id: string
+  name: string
+  cup: string
+}
+
+export interface Cup {
+  name: string
+  emoji: string
+  courses: string[] // ids, dans l'ordre de la coupe
+}
+
+export const CUPS: Cup[] = [
+  { name: 'Coupe Champignon', emoji: '🍄', courses: ['mario-bros-circuit', 'crown-city', 'whistlestop-summit', 'dk-spaceport'] },
+  { name: 'Coupe Fleur', emoji: '🌸', courses: ['desert-hills', 'shy-guy-bazaar', 'wario-stadium', 'airship-fortress'] },
+  { name: 'Coupe Étoile', emoji: '⭐', courses: ['dk-pass', 'starview-peak', 'sky-high-sundae', 'wario-shipyard'] },
+  { name: 'Coupe Carapace', emoji: '🐢', courses: ['koopa-troopa-beach', 'faraway-oasis', 'crown-city', 'peach-stadium'] },
+  { name: 'Coupe Banane', emoji: '🍌', courses: ['peach-beach', 'salty-salty-speedway', 'dino-dino-jungle', 'great-block-ruins'] },
+  { name: 'Coupe Feuille', emoji: '🍃', courses: ['cheep-cheep-falls', 'dandelion-depths', 'boo-cinema', 'dry-bones-burnout'] },
+  { name: 'Coupe Éclair', emoji: '⚡', courses: ['moo-moo-meadows', 'choco-mountain', 'toads-factory', 'bowsers-castle'] },
+  { name: 'Coupe Spéciale', emoji: '👑', courses: ['acorn-heights', 'mario-circuit', 'peach-stadium', 'rainbow-road'] },
+]
+
+// Coupes servant au badge « Roi de la coupe » (les circuits "2" n'ont pas encore de coupe connue).
+export const NEW_GROUP = 'Nouveautés 1.9'
+
+export const COURSES: Course[] = [
+  { id: 'mario-bros-circuit', name: 'Mario Bros. Circuit', cup: 'Coupe Champignon' },
+  { id: 'crown-city', name: 'Crown City', cup: 'Coupe Champignon' },
+  { id: 'whistlestop-summit', name: 'Whistlestop Summit', cup: 'Coupe Champignon' },
+  { id: 'dk-spaceport', name: 'DK Spaceport', cup: 'Coupe Champignon' },
+  { id: 'desert-hills', name: 'Desert Hills', cup: 'Coupe Fleur' },
+  { id: 'shy-guy-bazaar', name: 'Shy Guy Bazaar', cup: 'Coupe Fleur' },
+  { id: 'wario-stadium', name: 'Wario Stadium', cup: 'Coupe Fleur' },
+  { id: 'airship-fortress', name: 'Airship Fortress', cup: 'Coupe Fleur' },
+  { id: 'dk-pass', name: 'DK Pass', cup: 'Coupe Étoile' },
+  { id: 'starview-peak', name: 'Starview Peak', cup: 'Coupe Étoile' },
+  { id: 'sky-high-sundae', name: 'Sky-High Sundae', cup: 'Coupe Étoile' },
+  { id: 'wario-shipyard', name: 'Wario Shipyard', cup: 'Coupe Étoile' },
+  { id: 'koopa-troopa-beach', name: 'Koopa Troopa Beach', cup: 'Coupe Carapace' },
+  { id: 'faraway-oasis', name: 'Faraway Oasis', cup: 'Coupe Carapace' },
+  { id: 'peach-stadium', name: 'Peach Stadium', cup: 'Coupe Carapace' },
+  { id: 'peach-beach', name: 'Peach Beach', cup: 'Coupe Banane' },
+  { id: 'salty-salty-speedway', name: 'Salty Salty Speedway', cup: 'Coupe Banane' },
+  { id: 'dino-dino-jungle', name: 'Dino Dino Jungle', cup: 'Coupe Banane' },
+  { id: 'great-block-ruins', name: 'Great ? Block Ruins', cup: 'Coupe Banane' },
+  { id: 'cheep-cheep-falls', name: 'Cheep Cheep Falls', cup: 'Coupe Feuille' },
+  { id: 'dandelion-depths', name: 'Dandelion Depths', cup: 'Coupe Feuille' },
+  { id: 'boo-cinema', name: 'Boo Cinema', cup: 'Coupe Feuille' },
+  { id: 'dry-bones-burnout', name: 'Dry Bones Burnout', cup: 'Coupe Feuille' },
+  { id: 'moo-moo-meadows', name: 'Moo Moo Meadows', cup: 'Coupe Éclair' },
+  { id: 'choco-mountain', name: 'Choco Mountain', cup: 'Coupe Éclair' },
+  { id: 'toads-factory', name: "Toad's Factory", cup: 'Coupe Éclair' },
+  { id: 'bowsers-castle', name: "Bowser's Castle", cup: 'Coupe Éclair' },
+  { id: 'acorn-heights', name: 'Acorn Heights', cup: 'Coupe Spéciale' },
+  { id: 'mario-circuit', name: 'Mario Circuit', cup: 'Coupe Spéciale' },
+  { id: 'rainbow-road', name: 'Rainbow Road', cup: 'Coupe Spéciale' },
+  { id: 'mario-bros-circuit-2', name: 'Mario Bros. Circuit 2', cup: NEW_GROUP },
+  { id: 'desert-hills-2', name: 'Desert Hills 2', cup: NEW_GROUP },
+  { id: 'shy-guy-bazaar-2', name: 'Shy Guy Bazaar 2', cup: NEW_GROUP },
+  { id: 'wario-stadium-2', name: 'Wario Stadium 2', cup: NEW_GROUP },
+  { id: 'airship-fortress-2', name: 'Airship Fortress 2', cup: NEW_GROUP },
+  { id: 'dk-pass-2', name: 'DK Pass 2', cup: NEW_GROUP },
+  { id: 'koopa-troopa-beach-2', name: 'Koopa Troopa Beach 2', cup: NEW_GROUP },
+  { id: 'salty-salty-speedway-2', name: 'Salty Salty Speedway 2', cup: NEW_GROUP },
+]
+
+export const COURSE_BY_ID: Record<string, Course> = Object.fromEntries(COURSES.map((c) => [c.id, c]))
+
+/** Groupes pour l'affichage : chaque circuit n'apparaît qu'une fois. */
+export function courseGroups(): { name: string; emoji: string; courses: Course[] }[] {
+  const emojiOf = Object.fromEntries(CUPS.map((c) => [c.name, c.emoji]))
+  const names = [...CUPS.map((c) => c.name), NEW_GROUP]
+  return names.map((name) => ({
+    name,
+    emoji: emojiOf[name] ?? '✨',
+    courses: COURSES.filter((c) => c.cup === name),
+  }))
+}
+
+/** Petite couleur stable par circuit, pour les vignettes (pas d'images Nintendo). */
+export function courseHue(id: string): number {
+  let h = 0
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 360
+  return h
+}

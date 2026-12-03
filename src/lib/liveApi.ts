@@ -1,0 +1,182 @@
+// Mode réel : données stockées dans Supabase.
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { ApiError, type Api, type CourseEntry, type MyProfile, type RankedPlayer } from './types'
+
+const ERRORS: Record<string, string> = {
+  not_logged_in: 'Tu dois être connecté.',
+  no_profile: 'Termine ton inscription avant de poster un temps.',
+  banned: 'Ce compte est suspendu.',
+  unknown_course: 'Circuit inconnu.',
+  too_many: "Trop de temps envoyés aujourd'hui, réessaie demain.",
+  bad_proof: 'Photo invalide.',
+  not_a_pb: 'Tu as déjà un temps égal ou meilleur sur ce circuit.',
+  proof_required: 'Une photo est obligatoire pour entrer dans le top 10.',
+  pseudo_taken: 'Ce pseudo est déjà pris.',
+  friend_code_taken: 'Ce code ami est déjà utilisé par un autre compte.',
+  forbidden: "Tu n'as pas accès à cette page.",
+  review_faster_first: "Un temps plus rapide attend sur ce circuit : vérifie-le d'abord.",
+}
+
+function fail(error: { message: string } | null): never {
+  const key = Object.keys(ERRORS).find((k) => error?.message.includes(k))
+  if (key) throw new ApiError(ERRORS[key])
+  if (error?.message.includes('profiles_pseudo')) throw new ApiError('Ce pseudo est déjà pris.')
+  if (error?.message.includes('check constraint')) throw new ApiError('Une des informations est mal écrite.')
+  throw new ApiError("Oups, quelque chose n'a pas marché. Réessaie dans un instant.")
+}
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export function createLiveApi(url: string, anonKey: string): Api {
+  const sb: SupabaseClient = createClient(url, anonKey)
+  const proofUrl = (path: string | null) => (path ? sb.storage.from('proofs').getPublicUrl(path).data.publicUrl : null)
+
+  const toEntry = (r: any): CourseEntry => ({
+    timeId: r.time_id,
+    courseId: r.course_id,
+    rank: r.rank,
+    points: r.points,
+    timeMs: r.time_ms,
+    playerId: r.player_id,
+    pseudo: r.pseudo,
+    country: r.country,
+    peakXp: r.peak_xp,
+    videoUrl: r.video_url,
+    proofUrl: proofUrl(r.proof_path),
+    createdAt: r.created_at,
+  })
+  const toRanked = (r: any): RankedPlayer => ({
+    id: r.id,
+    pseudo: r.pseudo,
+    country: r.country,
+    score: r.score,
+    peakXp: r.peak_xp,
+    createdAt: r.created_at,
+    youtubeUrl: r.youtube_url,
+    twitchUrl: r.twitch_url,
+    mkcUrl: r.mkc_url,
+    position: r.position,
+    coursesPlayed: r.courses_played,
+    records: r.records,
+    top10s: r.top10s,
+  })
+
+  const api: Api = {
+    mode: 'live',
+    async getStats() {
+      const [p, t] = await Promise.all([
+        sb.from('player_summary').select('id', { count: 'exact', head: true }),
+        sb.from('times').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
+      ])
+      return { players: p.count ?? 0, times: t.count ?? 0, records: 0 }
+    },
+    async getGlobalRanking(limit = 100) {
+      const { data, error } = await sb.from('player_summary').select('*').order('score', { ascending: false }).order('created_at').limit(limit)
+      if (error) fail(error)
+      return (data ?? []).map(toRanked)
+    },
+    async getCourseLeaderboard(courseId) {
+      const { data, error } = await sb.from('course_leaderboard').select('*').eq('course_id', courseId).order('rank').order('created_at')
+      if (error) fail(error)
+      return (data ?? []).map(toEntry)
+    },
+    async getRecentRecords(limit = 6) {
+      const { data, error } = await sb.from('course_leaderboard').select('*').eq('rank', 1).order('created_at', { ascending: false }).limit(limit)
+      if (error) fail(error)
+      return (data ?? []).map(toEntry)
+    },
+    async getPlayer(id) {
+      const { data: p } = await sb
+        .from('profiles')
+        .select('id, pseudo, country, score, peak_xp, created_at, youtube_url, twitch_url, mkc_url')
+        .eq('id', id)
+        .maybeSingle()
+      if (!p) return null
+      const [entries, badges, summary, user] = await Promise.all([
+        sb.from('course_leaderboard').select('*').eq('player_id', id),
+        sb.from('player_badges').select('badge_id, earned_at').eq('player_id', id),
+        sb.from('player_summary').select('position').eq('id', id).maybeSingle(),
+        sb.auth.getUser(),
+      ])
+      let myTimes = null
+      if (user.data.user?.id === id) {
+        const { data } = await sb.from('times').select('id, course_id, time_ms, status, created_at, review_note').eq('player_id', id).order('created_at', { ascending: false })
+        myTimes = (data ?? []).map((t: any) => ({ id: t.id, courseId: t.course_id, timeMs: t.time_ms, status: t.status, createdAt: t.created_at, reviewNote: t.review_note }))
+      }
+      return {
+        player: { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url },
+        position: summary.data?.position ?? null,
+        entries: (entries.data ?? []).map(toEntry),
+        badges: (badges.data ?? []).map((b: any) => ({ id: b.badge_id, earnedAt: b.earned_at })),
+        myTimes,
+      }
+    },
+    async previewRank(courseId, timeMs) {
+      const { data, error } = await sb.rpc('preview_rank', { p_course: courseId, p_time_ms: timeMs })
+      if (error) fail(error)
+      return data as number
+    },
+
+    async getSession() {
+      const { data } = await sb.auth.getSession()
+      const user = data.session?.user
+      if (!user) return null
+      const { data: prof } = await sb.rpc('my_profile')
+      const p = prof as any
+      const profile: MyProfile | null = p
+        ? { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, friendCode: p.friend_code, isAdmin: p.is_admin }
+        : null
+      return { userId: user.id, email: user.email ?? null, profile }
+    },
+    onAuthChange(cb) {
+      const { data } = sb.auth.onAuthStateChange(() => cb())
+      return () => data.subscription.unsubscribe()
+    },
+    async signInWithDiscord() {
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'discord', options: { redirectTo: window.location.origin } })
+      if (error) fail(error)
+    },
+    async signInWithEmail(email) {
+      const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
+      if (error) fail(error)
+    },
+    async signOut() {
+      await sb.auth.signOut()
+    },
+    async saveProfile(i) {
+      const { error } = await sb.rpc('save_profile', {
+        p_pseudo: i.pseudo,
+        p_country: i.country,
+        p_friend_code: i.friendCode,
+        p_youtube: i.youtubeUrl ?? '',
+        p_twitch: i.twitchUrl ?? '',
+        p_mkc: i.mkcUrl ?? '',
+      })
+      if (error) fail(error)
+    },
+    async submitTime(i) {
+      let path: string | null = null
+      if (i.photo) {
+        const { data: u } = await sb.auth.getUser()
+        if (!u.user) throw new ApiError('Tu dois être connecté.')
+        path = `${u.user.id}/${i.courseId}-${Date.now()}.jpg`
+        const { error } = await sb.storage.from('proofs').upload(path, i.photo, { contentType: 'image/jpeg' })
+        if (error) throw new ApiError("La photo n'a pas pu être envoyée. Réessaie.")
+      }
+      const { data, error } = await sb.rpc('submit_time', { p_course: i.courseId, p_time_ms: i.timeMs, p_proof_path: path, p_video_url: i.videoUrl ?? '' })
+      if (error) fail(error)
+      const r = data as any
+      return { status: r.status, rank: r.rank }
+    },
+
+    async listPending() {
+      const { data, error } = await sb.rpc('list_pending')
+      if (error) fail(error)
+      return ((data ?? []) as any[]).map((t) => ({ id: t.id, courseId: t.course_id, timeMs: t.time_ms, playerId: t.player_id, pseudo: t.pseudo, country: t.country, proofUrl: proofUrl(t.proof_path), videoUrl: t.video_url, createdAt: t.created_at }))
+    },
+    async reviewTime(id, approve, note) {
+      const { error } = await sb.rpc('review_time', { p_id: id, p_approve: approve, p_note: note })
+      if (error) fail(error)
+    },
+  }
+  return api
+}
