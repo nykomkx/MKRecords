@@ -338,3 +338,7 @@ input:disabled { opacity: 0.7; }
 .support-text .sign::before { content: '— '; font-weight: 400; color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hero-gp .lead { color: #1d2b52; font-weight: 600; }
+
+/* Règles : sous-titres et exemples */
+.card h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+.example { background: #f3f7ff; border-left: 4px solid #2bb3ff; padding: 10px 12px; border-radius: 8px; font-size: .95rem; }

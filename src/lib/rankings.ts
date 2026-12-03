@@ -14,7 +14,7 @@ export const RANKING_KINDS: { id: RankingKind; label: string; help: string }[] =
   {
     id: 'records',
     label: 'Records',
-    help: "Le nombre de circuits où tu es n°1. À égalité, on regarde les 2e places, puis les 3e places.",
+    help: "Le nombre de circuits où tu es n°1. À égalité, on regarde les 2e places, puis les 3e places. Il faut au moins une 1re place pour y apparaître.",
   },
   {
     id: 'medailles',

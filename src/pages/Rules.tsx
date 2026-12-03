@@ -1,6 +1,5 @@
 import { COURSES } from '../lib/courses'
 import { MEDALS } from '../lib/medals'
-import { RANKING_KINDS } from '../lib/rankings'
 
 const COINS: [string, string][] = [
   ['Venir sur le site', '10 par jour'],
@@ -19,27 +18,54 @@ export default function Rules() {
       </div>
 
       <section className="card">
-        <h2>Trois classements généraux</h2>
-        <ul className="plain">
-          {RANKING_KINDS.map((k) => (
-            <li key={k.id}><b>{k.label} :</b> {k.help}</li>
-          ))}
-        </ul>
+        <h2>Les trois classements</h2>
+        <p>Chaque classement récompense une façon différente d'être fort. Tu peux être bien placé dans l'un sans l'être dans les autres.</p>
+
+        <h3>⏱️ Temps total</h3>
+        <p>
+          On additionne tes meilleurs temps sur les {COURSES.length} circuits. Le plus petit total gagne. Pour apparaître dans ce
+          classement, il faut avoir posté un temps sur <b>chacun des {COURSES.length} circuits</b> : c'est le classement des joueurs complets.
+        </p>
+
+        <h3>👑 Records</h3>
+        <p>
+          On regarde ta <b>place</b> sur chaque circuit, face aux autres joueurs. Ce qui compte d'abord, c'est le nombre de circuits où
+          tu es <b>n°1</b>. À égalité de n°1, on départage au nombre de 2e places, puis au nombre de 3e places.
+        </p>
+        <p className="example">
+          Exemple : Léa est n°1 sur 3 circuits. Tom est n°1 sur 2 circuits mais 2e sur 10 circuits. Léa passe devant, car les n°1
+          comptent avant tout. Il faut au moins une première place pour apparaître dans ce classement.
+        </p>
+
+        <h3>🏅 Médailles</h3>
+        <p>
+          Sur chaque circuit, ta meilleure médaille rapporte des points : <b>Diamant 5</b>, <b>Or 3</b>, <b>Argent 2</b>, <b>Bronze 1</b>.
+          On additionne tout, le plus gros total gagne. À égalité, celui qui a le plus de Diamant passe devant, puis le plus d'Or.
+          Ici, les autres joueurs ne comptent pas : seul ton temps face au temps de référence compte.
+        </p>
+        <p className="example">
+          Exemple : un joueur avec 47 médailles d'Argent et aucune d'Or a 47 × 2 = <b>94 points</b>. Il passe devant un joueur qui
+          a 20 Or (60 points), mais derrière un joueur qui a 20 Diamant (100 points).
+        </p>
       </section>
 
       <div className="grid-2">
         <section className="card">
           <h2>Médailles</h2>
           <p>
-            Sur chaque circuit, ton meilleur temps est comparé au temps de référence (le record de France). Plus tu en es proche,
+            Sur chaque circuit, ton meilleur temps est comparé au <b>temps de référence</b> (le record de France). Plus tu en es proche,
             meilleure est la médaille. Une médaille gagnée est à toi pour toujours, et elle compte aussi pour celles en dessous.
+          </p>
+          <p className="example">
+            Exemple sur un circuit dont la référence est 2:00.000 : Diamant jusqu'à 2:01.500, Or jusqu'à 2:03.000, Argent jusqu'à
+            2:06.000, Bronze jusqu'à 2:12.000.
           </p>
           <table className="table small-table">
             <tbody>
               {MEDALS.map((m) => (
                 <tr key={m.id}>
                   <td><span className="medal-dot" style={{ background: m.color }} /> {m.name}</td>
-                  <td className="num">{m.pct === Infinity ? 'n’importe quel temps' : `jusqu’à ${String(m.pct).replace('.', ',')} % du record`}</td>
+                  <td className="num">{m.pct === Infinity ? 'n’importe quel temps' : `jusqu’à ${String(m.pct).replace('.', ',')} % plus lent`}</td>
                 </tr>
               ))}
             </tbody>
