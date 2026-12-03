@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES, pickerGroups } from '../lib/courses'
 import { compressImage } from '../lib/image'
 import { coinLines, MEDAL_SHADES, medalFor, VIDEO_COINS, type Medal } from '../lib/medals'
-import { formatTime, parseTime, PROOF_RANK } from '../lib/rules'
+import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
@@ -184,13 +184,15 @@ export default function Submit() {
           <input
             id="time"
             className="time-big"
-            inputMode="decimal"
+            inputMode="numeric"
+            pattern="[0-9:.]*"
             autoComplete="off"
+            maxLength={8}
             placeholder="1:52.384"
             value={timeText}
-            onChange={(e) => setTimeText(e.target.value)}
+            onChange={(e) => setTimeText(formatTimeInput(e.target.value))}
           />
-          <p className="hint">Minutes, secondes et millièmes, comme sur l’écran de fin.</p>
+          <p className="hint">Tape seulement les chiffres, par exemple 152384 pour 1:52.384. Les : et le . se mettent tout seuls.</p>
           <div className={`live ${needsProof ? 'hot' : ''}`} aria-live="polite">
             {!courseId ? (
               <div><strong>Choisis d’abord un circuit</strong></div>

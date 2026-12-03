@@ -149,3 +149,11 @@ export function flag(country: string): string {
   if (!/^[A-Z]{2}$/.test(country)) return '🏳️'
   return String.fromCodePoint(...[...country].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
 }
+
+/** Tape seulement des chiffres : « 152384 » devient « 1:52.384 » (les : et le . se mettent tout seuls). */
+export function formatTimeInput(input: string): string {
+  const d = input.replace(/\D/g, '').slice(0, 6)
+  if (d.length <= 1) return d
+  if (d.length <= 3) return `${d[0]}:${d.slice(1)}`
+  return `${d[0]}:${d.slice(1, 3)}.${d.slice(3)}`
+}
