@@ -334,3 +334,5 @@ input:disabled { opacity: 0.7; }
 .card-band .card-head .more { color: #fff; opacity: 0.9; }
 .card-band.band-warm .card-head { background: linear-gradient(90deg, var(--orange), var(--yellow)); }
 @media (prefers-reduced-motion: reduce) { .hero-logo { animation: none; } }
+.support-text .sign { white-space: nowrap; color: var(--text); }
+.support-text .sign::before { content: '— '; font-weight: 400; color: var(--muted); }
