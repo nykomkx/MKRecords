@@ -4,7 +4,8 @@ import { Loading, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, courseGroups } from '../lib/courses'
 import { compressImage } from '../lib/image'
-import { formatNumber, formatTime, parseTime, pointsForRank, PROOF_RANK } from '../lib/rules'
+import { formatTime, parseTime, PROOF_RANK } from '../lib/rules'
+import { medalFor } from '../lib/medals'
 import type { SubmitResult } from '../lib/types'
 
 export default function Submit() {
@@ -86,8 +87,8 @@ export default function Submit() {
             <div className="result-emoji">🏁</div>
             <h1>Temps validé !</h1>
             <p className="lead">
-              Tu es <b>n°{result.rank}</b> sur {COURSE_BY_ID[courseId]?.name} et tu gagnes{' '}
-              <b>{formatNumber(pointsForRank(result.rank))} points</b>.
+              Tu es <b>n°{result.rank}</b> sur {COURSE_BY_ID[courseId]?.name} : médaille{' '}
+              <b>{medalFor(courseId, timeMs ?? 0).name}</b>.
             </p>
           </>
         ) : (
@@ -145,7 +146,7 @@ export default function Submit() {
 
         {timeMs && courseId && rank !== null && (
           <div className={`preview ${needsProof ? 'hot' : ''}`}>
-            {formatTime(timeMs)} te placerait <b>n°{rank}</b> : <b>{formatNumber(pointsForRank(rank))} points</b>.
+            {formatTime(timeMs)} te placerait <b>n°{rank}</b> : médaille <b>{medalFor(courseId, timeMs).name}</b>.
             {needsProof ? ' C’est le top 10 : la photo est obligatoire.' : ' Publié tout de suite.'}
           </div>
         )}
@@ -167,7 +168,7 @@ export default function Submit() {
         </div>
 
         <label className="field">
-          <span>Lien vidéo <em>facultatif, +20 % d'XP</em></span>
+          <span>Lien vidéo <em>facultatif, +10 pièces une fois vérifié par le staff</em></span>
           <input type="url" placeholder="https://youtu.be/…" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
         </label>
 

@@ -45,7 +45,7 @@ function makeData() {
     const base = REF_TIMES[c.id] || 95_000 + ((ci * 7919) % 50_000)
     players.forEach((p, pi) => {
       const skill = pi / players.length // les premiers pseudos sont les plus rapides
-      if (r() > 0.85 - skill * 0.5) return
+      if (pi >= 12 && r() > 0.85 - skill * 0.5) return // les 12 premiers ont joué les 48 circuits
       const timeMs = Math.round(base * (1.002 + skill * 0.11 + r() * 0.02))
       times.push({
         id: id++,

@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { CourseThumb, LevelBar, Loading, RankCell, useData, useSession } from '../components/common'
+import { CourseThumb, Loading, RankCell, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES } from '../lib/courses'
 import { countryName } from '../lib/countries'
@@ -48,7 +48,6 @@ export default function Player() {
             {isMe && <button className="pill" onClick={() => api.signOut()}>Se déconnecter</button>}
           </p>
         </div>
-        <LevelBar xp={player.peakXp} />
       </section>
 
       <div className="stat-row">

@@ -50,7 +50,7 @@ export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow
           {rows.map((r) => (
             <tr key={r.playerId}>
               <td className="num"><RankCell rank={r.position} /></td>
-              <td><PlayerLink id={r.playerId} pseudo={r.pseudo} country={r.country} xp={r.peakXp} /></td>
+              <td><PlayerLink id={r.playerId} pseudo={r.pseudo} country={r.country} /></td>
               {kind === 'temps' && <td className="num mono strong">{formatTotal(r.totalMs)}</td>}
               {kind === 'temps' && !compact && (
                 <td className="num mono muted hide-sm">{r.position > 1 ? `+${((r.totalMs - leader.totalMs) / 1000).toFixed(3)}` : ''}</td>

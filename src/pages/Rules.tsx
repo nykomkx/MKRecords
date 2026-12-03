@@ -1,9 +1,13 @@
-import { BADGES, formatNumber, TIERS } from '../lib/rules'
 import { COURSES } from '../lib/courses'
+import { MEDALS } from '../lib/medals'
 import { RANKING_KINDS } from '../lib/rankings'
 
-const POINTS: [string, number][] = [
-  ['1er', 2000], ['2e', 800], ['3e', 650], ['4e et 5e', 500], ['6e à 10e', 350], ['11e à 25e', 150], ['26e à 50e', 75], ['51e et au-delà', 25],
+const COINS: [string, string][] = [
+  ['Venir sur le site', '10 par jour'],
+  ['7 jours de suite', '+50'],
+  ['Temps validé', '15'],
+  ['Lien vidéo validé par le staff', '+10'],
+  ['Médaille Bronze, Argent, Or, Diamant (une seule fois par circuit)', '10, 25, 50, 100'],
 ]
 
 export default function Rules() {
@@ -25,34 +29,30 @@ export default function Rules() {
 
       <div className="grid-2">
         <section className="card">
-          <h2>Points par place</h2>
+          <h2>Médailles</h2>
           <p>
-            Sur chaque circuit, seul ton meilleur temps compte. Il rapporte les points de ta place <b>actuelle</b> : si quelqu'un
-            te dépasse, tes points baissent. Ton score est la somme sur tous les circuits (maximum {formatNumber(COURSES.length * 2000)}).
+            Sur chaque circuit, ton meilleur temps est comparé au temps de référence (le record de France). Plus tu en es proche,
+            meilleure est la médaille. Une médaille gagnée est à toi pour toujours, et elle compte aussi pour celles en dessous.
           </p>
           <table className="table small-table">
             <tbody>
-              {POINTS.map(([r, p]) => (
-                <tr key={r}><td>{r}</td><td className="num mono strong">{formatNumber(p)}</td></tr>
+              {MEDALS.map((m) => (
+                <tr key={m.id}>
+                  <td><span className="medal-dot" style={{ background: m.color }} /> {m.name}</td>
+                  <td className="num">{m.pct === Infinity ? 'n’importe quel temps' : `jusqu’à ${String(m.pct).replace('.', ',')} % du record`}</td>
+                </tr>
               ))}
             </tbody>
           </table>
         </section>
 
         <section className="card">
-          <h2>Niveaux</h2>
-          <p>
-            Ton niveau suit le meilleur score que tu aies jamais atteint : il ne redescend jamais. Une vidéo ajoute 20 % des points
-            du circuit, pour le niveau seulement.
-          </p>
+          <h2>Pièces</h2>
+          <p>Les pièces servent à acheter des bannières dans la boutique. Pas de vrai argent : tout se gagne en jouant.</p>
           <table className="table small-table">
             <tbody>
-              {TIERS.map((t) => (
-                <tr key={t.name}>
-                  <td><span className="tier-dot" style={{ background: t.color }} /> {t.name}</td>
-                  <td className="muted">niv. {t.from === t.to ? t.from : `${t.from} à ${t.to}`}</td>
-                  <td className="num mono">{formatNumber(t.xp)} XP</td>
-                </tr>
+              {COINS.map(([what, much]) => (
+                <tr key={what}><td>{what}</td><td className="num mono strong">{much}</td></tr>
               ))}
             </tbody>
           </table>
@@ -64,22 +64,9 @@ export default function Rules() {
         <ul className="plain">
           <li>Hors du top 10, ton temps est publié tout de suite. La photo est facultative.</li>
           <li>Pour entrer dans le top 10 d'un circuit, une photo de l'écran de fin est obligatoire (le temps et le circuit doivent se lire). Le temps est publié après vérification.</li>
-          <li>Une vidéo n'est jamais obligatoire, mais elle rapporte de l'XP en plus.</li>
+          <li>Une vidéo n'est jamais obligatoire. Le staff regarde chaque vidéo avant de la publier, et les 10 pièces arrivent une fois la vidéo validée.</li>
           <li>Un seul compte par joueur : ton code ami Switch ne peut servir qu'à un compte. Les doubles comptes et les faux temps sont exclus.</li>
         </ul>
-      </section>
-
-      <section className="card">
-        <h2>Badges</h2>
-        <div className="badge-grid">
-          {BADGES.map((b) => (
-            <div key={b.id} className="badge on">
-              <span className="badge-icon" aria-hidden>{b.icon}</span>
-              <span className="badge-name">{b.name}</span>
-              <span className="badge-how">{b.how}</span>
-            </div>
-          ))}
-        </div>
       </section>
     </>
   )

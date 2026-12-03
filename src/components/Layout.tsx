@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { flag } from '../lib/rules'
-import { LevelChip, useSession } from './common'
+import { useSession } from './common'
 
 export const YOUTUBE_URL = 'https://www.youtube.com/@NYKOMKX'
 export const TWITCH_URL = 'https://www.twitch.tv/nykomkx'
@@ -39,7 +39,7 @@ export default function Layout() {
             </Link>
             {session?.profile ? (
               <Link to={`/joueur/${session.profile.id}`} className="me" onClick={close}>
-                <span aria-hidden>{flag(session.profile.country)}</span> {session.profile.pseudo} <LevelChip xp={session.profile.peakXp} />
+                <span aria-hidden>{flag(session.profile.country)}</span> {session.profile.pseudo}
               </Link>
             ) : session ? (
               <Link to="/bienvenue" className="me" onClick={close}>Terminer l'inscription</Link>

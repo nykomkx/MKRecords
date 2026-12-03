@@ -9,7 +9,7 @@ export const RANKING_KINDS: { id: RankingKind; label: string; help: string }[] =
   {
     id: 'temps',
     label: 'Temps total',
-    help: "La somme de tes meilleurs temps sur tous les circuits. Un circuit pas encore joué compte comme le temps le plus lent posté dessus, plus 5 secondes.",
+    help: "La somme de tes meilleurs temps sur les 48 circuits. Pour y apparaître, il faut avoir posté un temps sur chacun des 48 circuits.",
   },
   {
     id: 'records',
@@ -22,9 +22,6 @@ export const RANKING_KINDS: { id: RankingKind; label: string; help: string }[] =
     help: 'Ta meilleure médaille sur chaque circuit : Diamant vaut 5, Or 3, Argent 2, Bronze 1. À égalité, on regarde le nombre de Diamant, puis d’Or.',
   },
 ]
-
-/** Pénalité pour un circuit pas joué : temps le plus lent posté dessus + 5 secondes. */
-export const PENALTY_MS = 5000
 
 export interface GeneralRow {
   playerId: string
@@ -46,9 +43,6 @@ export interface GeneralRow {
 }
 
 export function computeRankings(entries: CourseEntry[]): Record<RankingKind, GeneralRow[]> {
-  const slowest = new Map<string, number>()
-  for (const e of entries) slowest.set(e.courseId, Math.max(slowest.get(e.courseId) ?? 0, e.timeMs))
-
   const rows = new Map<string, GeneralRow & { times: Map<string, number> }>()
   for (const e of entries) {
     let r = rows.get(e.playerId)
@@ -71,11 +65,7 @@ export function computeRankings(entries: CourseEntry[]): Record<RankingKind, Gen
   }
   for (const r of rows.values()) {
     let total = 0
-    for (const c of COURSES) {
-      const worst = slowest.get(c.id)
-      if (worst === undefined) continue // personne n'a joué ce circuit : même pénalité pour tous, on l'ignore
-      total += r.times.get(c.id) ?? worst + PENALTY_MS
-    }
+    for (const t of r.times.values()) total += t
     r.totalMs = total
   }
   const all: GeneralRow[] = [...rows.values()].map(({ times: _t, ...rest }) => rest)
@@ -90,7 +80,8 @@ export function computeRankings(entries: CourseEntry[]): Record<RankingKind, Gen
       return r
     })
 
-  const byTime = [...all].sort((a, b) => a.totalMs - b.totalMs || b.coursesPlayed - a.coursesPlayed)
+  // Temps total : seulement les pilotes qui ont un temps sur tous les circuits.
+  const byTime = all.filter((r) => r.coursesPlayed >= COURSES.length).sort((a, b) => a.totalMs - b.totalMs)
   const byRecords = all
     .filter((r) => r.firsts > 0)
     .sort((a, b) => b.firsts - a.firsts || b.seconds - a.seconds || b.thirds - a.thirds)

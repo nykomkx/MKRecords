@@ -2,7 +2,8 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { CourseThumb, Loading, PlayerLink, RankCell, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, RECORD_TITLES } from '../lib/courses'
-import { formatDate, formatNumber, formatTime } from '../lib/rules'
+import { formatDate, formatTime } from '../lib/rules'
+import { medalFor } from '../lib/medals'
 
 export default function CoursePage() {
   const { id = '' } = useParams()
@@ -44,7 +45,7 @@ export default function CoursePage() {
                 <th>Joueur</th>
                 <th className="num">Temps</th>
                 <th className="num hide-sm">Écart</th>
-                <th className="num">Points</th>
+                <th className="num">Médaille</th>
                 <th className="hide-sm">Preuve</th>
                 <th className="hide-sm">Date</th>
               </tr>
@@ -53,10 +54,10 @@ export default function CoursePage() {
               {data.map((e) => (
                 <tr key={e.timeId} className={e.playerId === session?.userId ? 'is-me' : ''}>
                   <td className="num"><RankCell rank={e.rank} /></td>
-                  <td><PlayerLink id={e.playerId} pseudo={e.pseudo} country={e.country} xp={e.peakXp} /></td>
+                  <td><PlayerLink id={e.playerId} pseudo={e.pseudo} country={e.country} /></td>
                   <td className="num mono strong">{formatTime(e.timeMs)}</td>
                   <td className="num mono muted hide-sm">{leader && e.rank > 1 ? `+${((e.timeMs - leader.timeMs) / 1000).toFixed(3)}` : ''}</td>
-                  <td className="num">{formatNumber(e.points)}</td>
+                  <td className="num"><span className="medal-chip"><span className="medal-dot" style={{ background: medalFor(e.courseId, e.timeMs).color }} /> {medalFor(e.courseId, e.timeMs).name}</span></td>
                   <td className="hide-sm proofs">
                     {e.proofUrl && <a href={e.proofUrl} target="_blank" rel="noreferrer" title="Photo">📷</a>}
                     {e.videoUrl && <a href={e.videoUrl} target="_blank" rel="noreferrer" title="Vidéo">🎥</a>}
