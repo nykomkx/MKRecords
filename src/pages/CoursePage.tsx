@@ -1,7 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { CourseThumb, Loading, PlayerLink, RankCell, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
-import { COURSE_BY_ID } from '../lib/courses'
+import { COURSE_BY_ID, RECORD_TITLES } from '../lib/courses'
 import { formatDate, formatNumber, formatTime } from '../lib/rules'
 
 export default function CoursePage() {
@@ -19,6 +19,9 @@ export default function CoursePage() {
         <div>
           <p className="eyebrow">{course.cup}</p>
           <h1>{course.name}</h1>
+          <p className="record-title" title="Titre porté par le détenteur du record de France">
+            👑 Titre du record : <b>{RECORD_TITLES[id]}</b>
+          </p>
           {leader && (
             <p className="lead">
               Record : <span className="mono strong">{formatTime(leader.timeMs)}</span> par {leader.pseudo}

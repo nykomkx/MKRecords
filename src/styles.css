@@ -295,3 +295,14 @@ input:disabled { opacity: 0.7; }
 .tab-records[aria-selected='true'] { background: var(--pink); }
 .tab-points[aria-selected='true'] { background: var(--green); }
 .card .tabs { margin-top: 2px; }
+
+/* Titre temporaire du record de France d'un circuit */
+.record-title { margin: 2px 0 6px; font-size: 0.95rem; color: var(--muted, #5d6685); }
+.record-title b {
+  background: linear-gradient(90deg, #ffb300, #ff7a1a, #ff2e7e, #ffb300);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: record-title-flow 4s linear infinite;
+}
+@keyframes record-title-flow { to { background-position: 250% 0; } }
+@media (prefers-reduced-motion: reduce) { .record-title b { animation: none; } }
