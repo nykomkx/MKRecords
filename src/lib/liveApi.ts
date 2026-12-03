@@ -14,6 +14,12 @@ const ERRORS: Record<string, string> = {
   pseudo_taken: 'Ce pseudo est déjà pris.',
   friend_code_taken: 'Ce code ami est déjà utilisé par un autre compte.',
   forbidden: "Tu n'as pas accès à cette page.",
+  not_enough_coins: 'Pas assez de pièces.',
+  not_in_shop: 'Cette bannière n’est plus en vente.',
+  already_owned: 'Tu as déjà cette bannière.',
+  not_owned: 'Tu n’as pas encore cette bannière.',
+  needs_courses: 'Il faut avoir posté un temps sur plus de circuits pour acheter cette bannière.',
+  unknown_banner: 'Bannière introuvable.',
   review_faster_first: "Un temps plus rapide attend sur ce circuit : vérifie-le d'abord.",
 }
 
@@ -97,7 +103,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
     async getPlayer(id) {
       const { data: p } = await sb
         .from('profiles')
-        .select('id, pseudo, country, score, peak_xp, created_at, youtube_url, twitch_url, mkc_url')
+        .select('id, pseudo, country, score, peak_xp, created_at, youtube_url, twitch_url, mkc_url, banner_id')
         .eq('id', id)
         .maybeSingle()
       if (!p) return null
@@ -113,7 +119,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
         myTimes = (data ?? []).map((t: any) => ({ id: t.id, courseId: t.course_id, timeMs: t.time_ms, status: t.status, createdAt: t.created_at, reviewNote: t.review_note }))
       }
       return {
-        player: { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url },
+        player: { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, bannerId: p.banner_id },
         position: summary.data?.position ?? null,
         entries: (entries.data ?? []).map(toEntry),
         badges: (badges.data ?? []).map((b: any) => ({ id: b.badge_id, earnedAt: b.earned_at })),
@@ -176,6 +182,39 @@ export function createLiveApi(url: string, anonKey: string): Api {
       if (error) fail(error)
       const r = data as any
       return { status: r.status, rank: r.rank }
+    },
+
+    async getWallet() {
+      const { data, error } = await sb.rpc('my_wallet')
+      if (error) fail(error)
+      const w = data as any
+      if (!w) return null
+      return { coins: w.coins, owned: w.owned ?? [], equipped: w.equipped, coursesPlayed: w.courses_played, streak: w.streak, pendingVideos: w.pending_videos }
+    },
+    async claimDaily() {
+      const { data, error } = await sb.rpc('claim_daily')
+      if (error) fail(error)
+      const r = data as any
+      return { coins: r?.coins ?? 0, streak: r?.streak ?? 0 }
+    },
+    async buyBanner(id) {
+      // La boutique du moment est calculée sur le site ; la base vérifie le prix, les pièces et les conditions.
+      const { error } = await sb.rpc('buy_banner', { p_banner: id })
+      if (error) fail(error)
+    },
+    async equipBanner(id) {
+      const { error } = await sb.rpc('equip_banner', { p_banner: id })
+      if (error) fail(error)
+    },
+
+    async listVideos() {
+      const { data, error } = await sb.rpc('list_videos')
+      if (error) fail(error)
+      return ((data ?? []) as any[]).map((t) => ({ id: t.id, courseId: t.course_id, timeMs: t.time_ms, playerId: t.player_id, pseudo: t.pseudo, country: t.country, videoUrl: t.video_url, createdAt: t.created_at }))
+    },
+    async reviewVideo(id, ok) {
+      const { error } = await sb.rpc('review_video', { p_id: id, p_ok: ok })
+      if (error) fail(error)
     },
 
     async listPending() {

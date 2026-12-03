@@ -110,3 +110,15 @@ export const MEDAL_SHADES: Record<MedalId, [string, string, string]> = {
   bronze: ['#ffe0c4', '#ff9a52', '#c2611d'],
   fer: ['#eef0f4', '#9aa3b2', '#5f6878'],
 }
+
+/** Pièces gagnées par les temps : 15 par temps validé, + les médailles (une fois par circuit, en cascade). */
+export function coinsFromTimes(times: { courseId: string; timeMs: number }[], bestByCourse: Map<string, number>): number {
+  let coins = times.length * TIME_COINS
+  for (const [courseId, ms] of bestByCourse) coins += newMedals(medalFor(courseId, ms), null).reduce((a, m) => a + m.coins, 0)
+  return coins
+}
+
+/** Pièces du jour : 10, et 50 de plus le 7e, 14e, 21e… jour de suite. */
+export function dailyCoins(streak: number): number {
+  return 10 + (streak > 0 && streak % 7 === 0 ? 50 : 0)
+}

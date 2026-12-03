@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { flag } from '../lib/rules'
-import { useSession } from './common'
+import { Coin, useSession, useWallet } from './common'
 
 export const YOUTUBE_URL = 'https://www.youtube.com/@NYKOMKX'
 export const TWITCH_URL = 'https://www.twitch.tv/nykomkx'
@@ -10,9 +10,14 @@ export const DISCORD_URL = 'https://discord.gg/2F49pYzCfT'
 
 export default function Layout() {
   const { session } = useSession()
+  const { wallet, daily, clearDaily, refreshWallet } = useWallet()
   const [open, setOpen] = useState(false)
   const loc = useLocation()
   const close = () => setOpen(false)
+  // Le solde peut changer ailleurs (temps validé, vidéo vérifiée) : on le relit à chaque page.
+  useEffect(() => {
+    void refreshWallet()
+  }, [loc.pathname, refreshWallet])
 
   return (
     <div className="app">
@@ -32,11 +37,17 @@ export default function Layout() {
           <nav className={`nav ${open ? 'open' : ''}`} key={loc.pathname}>
             <NavLink to="/classement" onClick={close}>Classements</NavLink>
             <NavLink to="/circuits" onClick={close}>Circuits</NavLink>
+            <NavLink to="/boutique" onClick={close}>Boutique</NavLink>
             <NavLink to="/regles" onClick={close}>Règles</NavLink>
             {session?.profile?.isAdmin && <NavLink to="/moderation" onClick={close}>Modération</NavLink>}
             <Link to="/poster" className="btn btn-primary nav-cta" onClick={close}>
               Poster un temps
             </Link>
+            {wallet && (
+              <Link to="/collection" className="wallet-pill" onClick={close} title="Mes pièces et ma collection">
+                <Coin /> {wallet.coins.toLocaleString('fr-FR')}
+              </Link>
+            )}
             {session?.profile ? (
               <Link to={`/joueur/${session.profile.id}`} className="me" onClick={close}>
                 <span aria-hidden>{flag(session.profile.country)}</span> {session.profile.pseudo}
@@ -50,6 +61,15 @@ export default function Layout() {
         </div>
       </header>
 
+      {daily && (
+        <div className="daily-toast" role="status">
+          <Coin size={20} />
+          <span>
+            <b>+{daily.coins} pièces</b> {daily.coins > 10 ? `: bonus ${daily.streak} jours de suite !` : daily.streak > 1 ? `· ${daily.streak} jours de suite` : '· visite du jour'}
+          </span>
+          <button aria-label="Fermer" onClick={clearDaily}>×</button>
+        </div>
+      )}
       <main className="wrap main">
         <Outlet />
       </main>

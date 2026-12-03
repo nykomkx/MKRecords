@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, GROUP_COLORS } from '../lib/courses'
 import { flag, levelInfo } from '../lib/rules'
-import type { Session } from '../lib/types'
+import type { DailyResult, Session, Wallet } from '../lib/types'
 
 /* ---------- Session ---------- */
 
@@ -29,6 +29,54 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 }
 
 export const useSession = () => useContext(Ctx)
+
+/* ---------- Porte-monnaie ---------- */
+
+interface WalletCtx {
+  wallet: Wallet | null
+  refreshWallet: () => Promise<void>
+  /** Pièces du jour reçues à l'ouverture du site (pour le petit message). */
+  daily: DailyResult | null
+  clearDaily: () => void
+}
+const WCtx = createContext<WalletCtx>({ wallet: null, refreshWallet: async () => {}, daily: null, clearDaily: () => {} })
+
+export function WalletProvider({ children }: { children: ReactNode }) {
+  const { session } = useSession()
+  const [wallet, setWallet] = useState<Wallet | null>(null)
+  const [daily, setDaily] = useState<DailyResult | null>(null)
+  const hasProfile = !!session?.profile
+  const refreshWallet = useCallback(async () => {
+    setWallet(hasProfile ? await api.getWallet().catch(() => null) : null)
+  }, [hasProfile])
+  useEffect(() => {
+    if (!hasProfile) {
+      setWallet(null)
+      return
+    }
+    let alive = true
+    api
+      .claimDaily()
+      .then((d) => alive && d.coins > 0 && setDaily(d))
+      .catch(() => {})
+      .finally(() => alive && void refreshWallet())
+    return () => {
+      alive = false
+    }
+  }, [hasProfile, refreshWallet])
+  useEffect(() => {
+    if (!daily) return
+    const t = setTimeout(() => setDaily(null), 6000)
+    return () => clearTimeout(t)
+  }, [daily])
+  return <WCtx.Provider value={{ wallet, refreshWallet, daily, clearDaily: () => setDaily(null) }}>{children}</WCtx.Provider>
+}
+
+export const useWallet = () => useContext(WCtx)
+
+export function Coin({ size = 16 }: { size?: number }) {
+  return <span className="coin" style={{ width: size, height: size }} aria-hidden />
+}
 
 /* ---------- Chargement de données ---------- */
 

@@ -3,7 +3,8 @@ import { COURSES } from './courses'
 import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
 import { ApiError, type Api, type Session } from './types'
-import { REF_TIMES } from './medals'
+import { coinsFromTimes, dailyCoins, REF_TIMES, VIDEO_COINS } from './medals'
+import { BANNER_BY_ID, DEFAULT_BANNER, MIN_COURSES, MYTHICS, PRICE, shopItems } from './banners'
 
 function rng(seed: number) {
   return () => {
@@ -22,6 +23,7 @@ const PSEUDOS = [
 const COUNTRIES = ['FR', 'FR', 'FR', 'FR', 'BE', 'CH', 'CA', 'FR', 'LU', 'FR', 'MA', 'FR', 'SN']
 
 const ME = 'demo-me'
+const DEMO_BANNERS = ['galaxie', 'classique', 'aurore-feu', 'carbone-bleu', 'acide', 'lingot', 'onyx', 'turbo', 'hiver', 'arrivee', 'supernova']
 
 function makeData() {
   const r = rng(42)
@@ -55,6 +57,7 @@ function makeData() {
         status: 'approved',
         proofUrl: null,
         videoUrl: r() < 0.12 ? 'https://www.youtube.com/' : null,
+        videoOk: true,
         createdAt: new Date(start + r() * 30 * 86400_000).toISOString(),
         reviewNote: null,
       })
@@ -71,6 +74,23 @@ export function createDemoApi(): Api {
   const delay = <T,>(v: T) => new Promise<T>((res) => setTimeout(() => res(v), 120))
 
   const me = () => data.players.find((p) => p.id === ME)
+  // Porte-monnaie de démo : on part de 400 pièces pour pouvoir essayer la boutique.
+  const purse = { bonus: 400, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], daily: 0 }
+  const today = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
+  function wallet() {
+    const mine = data.times.filter((t) => t.playerId === ME && t.status === 'approved')
+    const best = new Map<string, number>()
+    for (const t of mine) best.set(t.courseId, Math.min(best.get(t.courseId) ?? Infinity, t.timeMs))
+    const videos = data.times.filter((t) => t.playerId === ME && t.videoUrl && !t.videoOk && t.status !== 'rejected').length
+    return {
+      coins: purse.bonus + purse.daily + coinsFromTimes(mine, best) + mine.filter((t) => t.videoUrl && t.videoOk).length * VIDEO_COINS - purse.spent,
+      owned: [...purse.owned],
+      equipped: purse.equipped,
+      coursesPlayed: best.size,
+      streak: purse.days.length,
+      pendingVideos: videos * VIDEO_COINS,
+    }
+  }
   const state = () => compute(data.players, data.times)
 
   const api: Api = {
@@ -103,7 +123,7 @@ export function createDemoApi(): Api {
       const entries = [...s.byCourse.values()].flat().filter((e) => e.playerId === id)
       const ranked = s.ranking.find((x) => x.id === id)
       return delay({
-        player: { ...p, score: s.scores.get(id)?.score ?? 0 },
+        player: { ...p, score: s.scores.get(id)?.score ?? 0, bannerId: id === ME ? purse.equipped : DEMO_BANNERS[Number(id.slice(1)) % DEMO_BANNERS.length] },
         position: ranked?.position ?? null,
         entries,
         badges: [...(s.badges.get(id) ?? [])].map((b) => ({ id: b, earnedAt: p.createdAt })),
@@ -184,6 +204,59 @@ export function createDemoApi(): Api {
       })
       notify()
       return { status: needsProof ? 'pending' : 'approved', rank }
+    },
+
+    async getWallet() {
+      return delay(me() ? wallet() : null)
+    },
+    async claimDaily() {
+      if (!me()) return delay({ coins: 0, streak: 0 })
+      if (purse.days.includes(today())) return delay({ coins: 0, streak: purse.days.length })
+      purse.days.push(today())
+      const coins = dailyCoins(purse.days.length)
+      purse.daily += coins
+      notify()
+      return delay({ coins, streak: purse.days.length })
+    },
+    async buyBanner(id) {
+      const b = BANNER_BY_ID[id]
+      if (!b || !me()) throw new ApiError('Bannière introuvable.')
+      const { featured, slots } = shopItems()
+      if (![...featured, ...slots, ...MYTHICS].includes(b)) throw new ApiError('Cette bannière n’est plus en vente.')
+      const w = wallet()
+      if (w.owned.includes(id)) throw new ApiError('Tu as déjà cette bannière.')
+      if (w.coursesPlayed < MIN_COURSES[b.rar]) throw new ApiError(`Il faut un temps sur ${MIN_COURSES[b.rar]} circuits pour l’acheter.`)
+      if (w.coins < PRICE[b.rar]) throw new ApiError('Pas assez de pièces.')
+      purse.spent += PRICE[b.rar]
+      purse.owned.push(id)
+      notify()
+      return delay(undefined)
+    },
+    async equipBanner(id) {
+      if (!purse.owned.includes(id)) throw new ApiError('Tu n’as pas encore cette bannière.')
+      purse.equipped = id
+      notify()
+      return delay(undefined)
+    },
+
+    async listVideos() {
+      return delay(
+        data.times
+          .filter((t) => t.videoUrl && !t.videoOk && t.status !== 'rejected')
+          .map((t) => {
+            const p = data.players.find((x) => x.id === t.playerId)!
+            return { id: t.id, courseId: t.courseId, timeMs: t.timeMs, playerId: p.id, pseudo: p.pseudo, country: p.country, videoUrl: t.videoUrl!, createdAt: t.createdAt }
+          }),
+      )
+    },
+    async reviewVideo(id, ok) {
+      const t = data.times.find((x) => x.id === id)
+      if (t) {
+        if (ok) t.videoOk = true
+        else t.videoUrl = null
+      }
+      notify()
+      return delay(undefined)
     },
 
     async listPending() {

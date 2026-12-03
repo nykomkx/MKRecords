@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { Loading, useSession } from '../components/common'
+import { Loading, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES, pickerGroups } from '../lib/courses'
 import { compressImage } from '../lib/image'
@@ -31,6 +31,7 @@ interface Win {
 
 export default function Submit() {
   const { session, loading, refresh } = useSession()
+  const { refreshWallet } = useWallet()
   const [params] = useSearchParams()
   const groups = useMemo(() => pickerGroups(), [])
   const [courseId, setCourseId] = useState(params.get('circuit') ?? '')
@@ -111,6 +112,7 @@ export default function Submit() {
       const result = await api.submitTime({ courseId, timeMs, photo, videoUrl: video || null })
       setWin({ result, timeMs, courseId, medal: medal!, lines, video: !!video })
       await refresh()
+      await refreshWallet()
     } catch (err) {
       setError((err as Error).message)
     } finally {

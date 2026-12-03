@@ -1,0 +1,135 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Banner } from '../components/Banner'
+import { Coin, useSession, useWallet } from '../components/common'
+import { api } from '../lib/api'
+import { formatLeft, MIN_COURSES, MYTHICS, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
+
+const nf = (n: number) => n.toLocaleString('fr-FR')
+
+export default function Shop() {
+  const { session } = useSession()
+  const { wallet } = useWallet()
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30000)
+    return () => clearInterval(t)
+  }, [])
+  const { featured, slots } = shopItems(now)
+  const clock = shopClock(now)
+
+  return (
+    <div className="shop">
+      <div className="page-head shop-top">
+        <div>
+          <h1>Boutique</h1>
+          <p className="lead">Des bannières pour ton profil, à acheter avec tes pièces. La boutique est la même pour tout le monde.</p>
+        </div>
+        {wallet ? (
+          <Link to="/collection" className="wallet-big" title="Ma collection">
+            <Coin size={22} /> {nf(wallet.coins)} <small>pièces</small>
+          </Link>
+        ) : (
+          !session?.profile && <Link to="/connexion" className="btn btn-primary">Connecte-toi pour acheter</Link>
+        )}
+      </div>
+
+      <div className="timers">
+        <span>Vedettes : nouvelles dans <b>{formatLeft(clock.leftDay)}</b></span>
+        <span>Cases : nouvelles dans <b>{formatLeft(clock.leftHalf)}</b></span>
+      </div>
+
+      <h2 className="shop-title">★ Vedettes du jour</h2>
+      <div className="shop-feat">
+        {featured.map((b) => (
+          <ShopCard key={b.id} b={b} big />
+        ))}
+      </div>
+
+      <h2 className="shop-title">En ce moment</h2>
+      <div className="shop-grid">
+        {slots.map((b) => (
+          <ShopCard key={b.id} b={b} />
+        ))}
+      </div>
+
+      <h2 className="shop-title">Mythiques <small>toujours en vente</small></h2>
+      <div className="shop-feat">
+        {MYTHICS.map((b) => (
+          <ShopCard key={b.id} b={b} />
+        ))}
+      </div>
+
+      <div className="odds card">
+        <b>Comment marche la boutique</b>
+        <span>Les 2 vedettes changent chaque matin à 8 h. Les 4 autres cases changent à 8 h et à 20 h. C'est tiré au hasard, mais aucune bannière ne reste absente trop longtemps :</span>
+        <span><i className="rar-dot commun" />Commune : <b>17 %</b> de chances à chaque changement, revient au plus tard en 10 jours</span>
+        <span><i className="rar-dot rare" />Rare : <b>11 %</b> à chaque changement, au plus tard en 10 jours</span>
+        <span><i className="rar-dot epique" />Épique : <b>4 %</b> par jour, au plus tard en 1 mois</span>
+        <span><i className="rar-dot legendaire" />Légendaire : <b>14 %</b> par jour, au plus tard en 2 semaines</span>
+        <span>Pas de vrai argent : les pièces se gagnent seulement en jouant. <Link to="/regles">Comment gagner des pièces</Link></span>
+      </div>
+    </div>
+  )
+}
+
+function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
+  const { session } = useSession()
+  const { wallet, refreshWallet } = useWallet()
+  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const price = PRICE[b.rar]
+  const owned = !!wallet?.owned.includes(b.id)
+  const need = MIN_COURSES[b.rar]
+  const locked = !!wallet && wallet.coursesPlayed < need
+  const miss = wallet ? price - wallet.coins : 0
+
+  async function buy() {
+    setBusy(true)
+    setError(null)
+    try {
+      await api.buyBanner(b.id)
+      await refreshWallet()
+      setConfirm(false)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <article className={`shop-card r-${b.rar} ${big ? 'featured' : ''} ${owned ? 'owned' : ''}`}>
+      {session?.profile && <span className={`own-tag ${owned ? 'yes' : 'no'}`}>{owned ? '✓ Possédée' : 'Nouveau'}</span>}
+      <Banner id={b.id} />
+      <div className="shop-info">
+        <h3>{b.name}</h3>
+        <span className={`rar-chip r-${b.rar}`}>{RARITY_LABEL[b.rar]}</span>
+      </div>
+      {need > 0 && !owned && (
+        <p className={`cond ${locked ? 'locked' : 'ok'}`}>
+          {locked ? '🔒' : '✓'} Un temps sur {need === 48 ? 'les 48' : need} circuits{wallet ? ` (toi : ${wallet.coursesPlayed})` : ''}
+        </p>
+      )}
+      {error && <p className="miss">{error}</p>}
+      {owned ? (
+        <Link to="/collection" className="shop-owned">Dans ta collection</Link>
+      ) : !session?.profile ? (
+        <span className="price"><Coin /> {nf(price)}</span>
+      ) : confirm ? (
+        <div className="confirm">
+          <button className="buy" disabled={busy} onClick={buy}>{busy ? '…' : `Acheter pour ${nf(price)}`}</button>
+          <button className="btn btn-ghost" onClick={() => setConfirm(false)}>Annuler</button>
+        </div>
+      ) : (
+        <div className="row-end">
+          {miss > 0 && <b className="miss">Il te manque {nf(miss)} pièces</b>}
+          <button className={`buy ${miss > 0 || locked ? 'poor' : ''}`} disabled={miss > 0 || locked} onClick={() => setConfirm(true)}>
+            <Coin /> {nf(price)}
+          </button>
+        </div>
+      )}
+    </article>
+  )
+}

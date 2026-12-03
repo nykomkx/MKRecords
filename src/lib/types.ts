@@ -10,6 +10,8 @@ export interface PlayerPublic {
   youtubeUrl: string | null
   twitchUrl: string | null
   mkcUrl: string | null
+  /** Bannière affichée sur le profil. */
+  bannerId?: string | null
 }
 
 export interface RankedPlayer extends PlayerPublic {
@@ -95,6 +97,17 @@ export interface PendingTime {
   createdAt: string
 }
 
+export interface PendingVideo {
+  id: number
+  courseId: string
+  timeMs: number
+  playerId: string
+  pseudo: string
+  country: string
+  videoUrl: string
+  createdAt: string
+}
+
 export interface SiteStats {
   players: number
   times: number
@@ -121,8 +134,36 @@ export interface Api {
   saveProfile(input: ProfileInput): Promise<void>
   submitTime(input: SubmitInput): Promise<SubmitResult>
 
+  getWallet(): Promise<Wallet | null>
+  /** Pièces du jour (10, + 50 tous les 7 jours de suite). Sans effet si déjà prises aujourd'hui. */
+  claimDaily(): Promise<DailyResult>
+  buyBanner(id: string): Promise<void>
+  equipBanner(id: string): Promise<void>
+
   listPending(): Promise<PendingTime[]>
+  /** Liens vidéo qui attendent la vérification du staff. */
+  listVideos(): Promise<PendingVideo[]>
+  reviewVideo(id: number, ok: boolean): Promise<void>
   reviewTime(id: number, approve: boolean, note: string | null): Promise<void>
+}
+
+/** Porte-monnaie et collection du joueur connecté. */
+export interface Wallet {
+  coins: number
+  owned: string[]
+  equipped: string
+  /** Circuits avec au moins un temps validé (conditions d'achat). */
+  coursesPlayed: number
+  /** Jours de suite où le joueur est venu (le jour en cours compris). */
+  streak: number
+  /** Pièces en attente : vidéos pas encore vérifiées par le staff. */
+  pendingVideos: number
+}
+
+export interface DailyResult {
+  /** 0 si les pièces du jour étaient déjà prises. */
+  coins: number
+  streak: number
 }
 
 export class ApiError extends Error {}

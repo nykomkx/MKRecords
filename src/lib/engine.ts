@@ -19,6 +19,8 @@ export interface RawTime {
   status: TimeStatus
   proofUrl: string | null
   videoUrl: string | null
+  /** Vidéo vérifiée par le staff (sinon le lien n'est pas montré). */
+  videoOk?: boolean
   createdAt: string
   reviewNote: string | null
 }
@@ -55,7 +57,7 @@ export function compute(players: RawPlayer[], times: RawTime[]): Computed {
       pseudo: p.pseudo,
       country: p.country,
       peakXp: 0,
-      videoUrl: t.videoUrl,
+      videoUrl: t.videoOk ? t.videoUrl : null,
       proofUrl: t.proofUrl,
       createdAt: t.createdAt,
     })

@@ -1,11 +1,12 @@
 import { Link, useParams } from 'react-router-dom'
+import { Banner } from '../components/Banner'
 import { CourseThumb, Loading, RankCell, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES } from '../lib/courses'
 import { countryName } from '../lib/countries'
 import { formatTotal } from '../lib/rankings'
 import { useRankings } from './Ranking'
-import { BADGES, flag, formatDate, formatTime } from '../lib/rules'
+import { flag, formatDate, formatTime } from '../lib/rules'
 import { medalFor } from '../lib/medals'
 
 const STATUS: Record<string, string> = { approved: 'Validé', pending: 'En vérification', rejected: 'Refusé' }
@@ -22,16 +23,16 @@ export default function Player() {
   const { rankings } = useRankings()
   if (!res) return <Loading error={error} />
   if (!res.d) return <p className="empty">Ce joueur n'existe pas.</p>
-  const { player, entries, badges, myTimes } = res.d
+  const { player, entries, myTimes } = res.d
   const pos = (k: 'temps' | 'records' | 'medailles') => rankings?.[k].find((r) => r.playerId === player.id)
   const tTotal = pos('temps')
   const isMe = session?.userId === player.id
-  const owned = new Map(badges.map((b) => [b.id, b.earnedAt]))
   const sorted = [...entries].sort((a, b) => a.rank - b.rank || a.courseId.localeCompare(b.courseId))
 
   return (
     <>
-      <section className="profile-head card">
+      <section className="profile-head card with-banner">
+        <Banner id={player.bannerId} className="profile-banner" />
         <div className="avatar" aria-hidden>
           {player.pseudo.slice(0, 1).toUpperCase()}
         </div>
@@ -45,6 +46,7 @@ export default function Player() {
             {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
             {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
             {isMe && <Link to="/mon-profil" className="pill">Modifier mon profil</Link>}
+            {isMe && <Link to="/collection" className="pill">Changer de bannière</Link>}
             {isMe && <button className="pill" onClick={() => api.signOut()}>Se déconnecter</button>}
           </p>
         </div>
@@ -65,19 +67,6 @@ export default function Player() {
         </div>
         <div className="stat"><span className="stat-num">{entries.length}/{COURSES.length}</span><span className="stat-label">circuits joués</span></div>
       </div>
-
-      <section className="card">
-        <h2>Badges <span className="muted small">{owned.size}/{BADGES.length}</span></h2>
-        <div className="badge-grid">
-          {BADGES.map((b) => (
-            <div key={b.id} className={`badge ${owned.has(b.id) ? 'on' : 'off'}`} title={b.how}>
-              <span className="badge-icon" aria-hidden>{b.icon}</span>
-              <span className="badge-name">{b.name}</span>
-              <span className="badge-how">{b.how}</span>
-            </div>
-          ))}
-        </div>
-      </section>
 
       <section className="card">
         <h2>Meilleurs temps</h2>
