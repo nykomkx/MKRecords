@@ -43,6 +43,7 @@ Pour brancher la vraie base, copier `.env.example` en `.env.local` et remplir `V
 
 1. Coller le contenu de `supabase/migrations/0001_init.sql` dans SQL Editor et l'exécuter une fois.
 2. Activer les connexions Discord et e-mail dans Authentication.
+   (Base déjà installée sur le projet Supabase « MKRecords », réglages publics dans `.env.production`.)
 3. Se donner le rôle admin : `update profiles set is_admin = true where pseudo = 'TonPseudo';`
 
 ## À venir

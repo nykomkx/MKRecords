@@ -127,7 +127,7 @@ create table public.player_badges (
 -- Points et classements
 ------------------------------------------------------------
 create function public.points_for_rank(r int) returns int
-language sql immutable as $$
+language sql immutable set search_path = public as $$
   select case
     when r = 1 then 2000 when r = 2 then 800 when r = 3 then 650
     when r <= 5 then 500 when r <= 10 then 350 when r <= 25 then 150
@@ -135,7 +135,7 @@ language sql immutable as $$
 $$;
 
 -- Meilleur temps validé de chaque joueur sur chaque circuit
-create view public.best_times as
+create view public.best_times with (security_invoker = true) as
 select distinct on (t.player_id, t.course_id) t.*
 from public.times t
 join public.profiles p on p.id = t.player_id
@@ -143,7 +143,7 @@ where t.status = 'approved' and not p.is_banned
 order by t.player_id, t.course_id, t.time_ms, t.created_at;
 
 -- Classement par circuit
-create view public.course_leaderboard as
+create view public.course_leaderboard with (security_invoker = true) as
 select
   b.id as time_id, b.course_id, b.player_id, b.time_ms, b.video_url, b.proof_path, b.created_at,
   rank() over (partition by b.course_id order by b.time_ms) :: int as rank,
@@ -153,7 +153,7 @@ from public.best_times b
 join public.profiles p on p.id = b.player_id;
 
 -- Résumé par joueur pour le classement général
-create view public.player_summary as
+create view public.player_summary with (security_invoker = true) as
 select
   p.id, p.pseudo, p.country, p.score, p.peak_xp, p.created_at, p.youtube_url, p.twitch_url, p.mkc_url,
   (rank() over (order by p.score desc)) :: int as position,
@@ -366,12 +366,12 @@ create policy "temps validés ou les miens" on public.times for select
 
 -- Le code ami reste privé : on ne donne accès qu'aux colonnes publiques.
 revoke all on public.profiles from anon, authenticated;
-grant select (id, pseudo, country, youtube_url, twitch_url, mkc_url, score, level_xp, peak_xp, created_at)
+grant select (id, pseudo, country, youtube_url, twitch_url, mkc_url, score, level_xp, peak_xp, is_banned, created_at)
   on public.profiles to anon, authenticated;
 revoke insert, update, delete on public.times, public.player_badges, public.courses, public.cup_courses from anon, authenticated;
 
-grant select on public.course_leaderboard, public.player_summary to anon, authenticated;
-revoke all on public.best_times from anon, authenticated;
+-- Les vues s'exécutent avec les droits de la personne qui lit (seuls les temps validés sont visibles).
+grant select on public.best_times, public.course_leaderboard, public.player_summary to anon, authenticated;
 revoke execute on function public.recompute_all() from public, anon, authenticated;
 
 ------------------------------------------------------------
@@ -382,3 +382,19 @@ values ('proofs', 'proofs', true, 600000, array['image/jpeg', 'image/webp', 'ima
 
 create policy "envoyer ses photos" on storage.objects for insert to authenticated
   with check (bucket_id = 'proofs' and (storage.foldername(name))[1] = auth.uid()::text);
+
+------------------------------------------------------------
+-- Les actions qui écrivent demandent d'être connecté
+------------------------------------------------------------
+revoke execute on function public.on_profile_created() from public, anon, authenticated;
+revoke execute on function public.my_profile(), public.save_profile(text, text, text, text, text, text),
+  public.submit_time(text, int, text, text), public.list_pending(), public.review_time(bigint, boolean, text),
+  public.set_banned(uuid, boolean) from public, anon;
+grant execute on function public.my_profile(), public.save_profile(text, text, text, text, text, text),
+  public.submit_time(text, int, text, text), public.list_pending(), public.review_time(bigint, boolean, text),
+  public.set_banned(uuid, boolean) to authenticated;
+
+-- Les nouveaux projets Supabase ne donnent plus ces droits de lecture d'office.
+grant usage on schema public to anon, authenticated;
+grant select on public.courses, public.cup_courses, public.times, public.player_badges to anon, authenticated;
+grant execute on function public.points_for_rank(int), public.is_admin(), public.preview_rank(text, int) to anon, authenticated;
