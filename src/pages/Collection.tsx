@@ -55,7 +55,7 @@ export default function Collection() {
               const on = wallet.equipped === b.id
               return (
                 <button key={b.id} className={`coll-card ${own ? 'own' : 'missing'} ${on ? 'on' : ''}`} disabled={!own || on} onClick={() => equip(b.id)}>
-                  <Banner id={b.id} />
+                  {own ? <Banner id={b.id} /> : <div className={`bn-hidden r-${b.rar}`} aria-hidden><span>?</span></div>}
                   <span className="coll-name">{b.name}</span>
                   <span className={`rar-chip r-${b.rar}`}>{RARITY_LABEL[b.rar]}</span>
                   {on ? <span className="coll-state on">✓ Sur ton profil</span> : own ? <span className="coll-state">Mettre</span> : <span className="coll-state">🔒 À la boutique</span>}
