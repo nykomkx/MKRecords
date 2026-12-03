@@ -502,3 +502,9 @@ input:disabled { opacity: 0.7; }
 .bn-hidden span { font-size: 34px; font-weight: 900; color: color-mix(in srgb, var(--rc, #8a93a8) 80%, #fff); text-shadow: 0 0 14px var(--rc, #8a93a8); }
 .bn-hidden.r-commun { --rc: #8a93a8; }
 .bn-hidden.r-mythique { --rc: #ff2bd6; }
+/* Profil et pièces côte à côte ; en haut du menu sur téléphone */
+.nav-me { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 860px) {
+  .nav-me { order: -1; justify-content: space-between; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .nav-me .wallet-pill { padding: 6px 14px 6px 8px; }
+}

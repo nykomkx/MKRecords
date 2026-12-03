@@ -43,11 +43,7 @@ export default function Layout() {
             <Link to="/poster" className="btn btn-primary nav-cta" onClick={close}>
               Poster un temps
             </Link>
-            {wallet && (
-              <Link to="/collection" className="wallet-pill" onClick={close} title="Mes pièces et ma collection">
-                <Coin /> {wallet.coins.toLocaleString('fr-FR')}
-              </Link>
-            )}
+            <div className="nav-me">
             {session?.profile ? (
               <Link to={`/joueur/${session.profile.id}`} className="me" onClick={close}>
                 <span aria-hidden>{flag(session.profile.country)}</span> {session.profile.pseudo}
@@ -57,6 +53,12 @@ export default function Layout() {
             ) : (
               <Link to="/connexion" className="me" onClick={close}>Connexion</Link>
             )}
+            {wallet && (
+              <Link to="/collection" className="wallet-pill" onClick={close} title="Mes pièces et ma collection">
+                <Coin /> {wallet.coins.toLocaleString('fr-FR')}
+              </Link>
+            )}
+            </div>
           </nav>
         </div>
       </header>
