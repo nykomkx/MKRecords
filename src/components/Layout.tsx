@@ -21,7 +21,7 @@ export default function Layout() {
       <header className="topbar">
         <div className="wrap topbar-inner">
           <Link to="/" className="logo" onClick={close}>
-            <span className="logo-word">MK <i>RECORDS</i></span>
+            <span className="logo-word">MK<i>RECORDS</i></span>
           </Link>
           <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
             <span />
@@ -56,8 +56,8 @@ export default function Layout() {
       <footer className="footer">
         <div className="wrap footer-inner">
           <div className="support">
-            <span className="support-title">Soutenir le créateur</span>
-            <span className="support-text">MK Records est gratuit. Pour donner un coup de pouce, passe voir NYKOMKX :</span>
+            <span className="support-title">Envie de soutenir MK Records ?</span>
+            <span className="support-text">Le site est gratuit et le restera. Si tu veux me soutenir, viens faire un petit coucou à Nyko sur YouTube ou sur Twitch !</span>
             <span className="support-links">
               <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>
               <a href={TWITCH_URL} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>
