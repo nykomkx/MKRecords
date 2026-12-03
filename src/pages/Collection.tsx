@@ -5,7 +5,11 @@ import { Coin, Loading, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { BANNERS, RARITY_LABEL } from '../lib/banners'
 
-const CATS = [...new Set(BANNERS.map((b) => b.cat))]
+// Familles rangées de la plus commune à la plus rare (commune → mythique).
+const RANK = { commun: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4 }
+const CATS = [...new Set(BANNERS.map((b) => b.cat))].sort(
+  (a, b) => RANK[BANNERS.find((x) => x.cat === a)!.rar] - RANK[BANNERS.find((x) => x.cat === b)!.rar],
+)
 
 export default function Collection() {
   const { session, loading } = useSession()
@@ -48,7 +52,9 @@ export default function Collection() {
       {error && <p className="notice error">{error}</p>}
       {CATS.map((cat) => (
         <section key={cat}>
-          <h2 className="shop-title">{cat}</h2>
+          <h2 className="shop-title">
+            {cat} <span className={`rar-chip r-${BANNERS.find((b) => b.cat === cat)!.rar}`}>{RARITY_LABEL[BANNERS.find((b) => b.cat === cat)!.rar]}</span>
+          </h2>
           <div className="collection-grid">
             {BANNERS.filter((b) => b.cat === cat).map((b) => {
               const own = wallet.owned.includes(b.id)

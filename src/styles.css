@@ -508,3 +508,4 @@ input:disabled { opacity: 0.7; }
   .nav-me { order: -1; justify-content: space-between; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
   .nav-me .wallet-pill { padding: 6px 14px 6px 8px; }
 }
+.shop-title .rar-chip { vertical-align: middle; margin-left: 6px; }
