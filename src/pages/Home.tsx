@@ -21,12 +21,10 @@ export default function Home() {
         <div className="hero-text">
           <img className="hero-logo" src={mkwLogo} alt="Mario Kart World" width={520} height={270} />
           <p className="eyebrow">Contre-la-montre · 150cc · {COURSES.length} circuits</p>
-          <h1>
-            Chaque milliseconde <em>compte</em>.
-          </h1>
+          <h1 className="sr-only">MK Records, le classement contre-la-montre de Mario Kart World</h1>
           <p className="lead">
             Poste tes meilleurs temps sur les {COURSES.length} circuits, décroche des médailles, gagne des pièces
-            et débloque bannières, titres et succès.
+            et débloque des récompenses.
           </p>
           <div className="hero-actions">
             <Link to="/poster" className="btn btn-hot btn-lg">Poster un temps</Link>
@@ -103,7 +101,7 @@ export default function Home() {
             <b>Décroche des médailles</b> sur chaque circuit, de Fer à Diamant, selon ton écart avec le record de France.
           </li>
           <li>
-            <b>Gagne des pièces</b> et débloque bannières, titres et succès.
+            <b>Gagne des pièces</b> et débloque des récompenses.
           </li>
         </ol>
       </section>
