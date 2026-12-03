@@ -57,7 +57,7 @@ export default function Layout() {
         <div className="wrap footer-inner">
           <div className="support">
             <span className="support-title">Envie de soutenir MK Records ?</span>
-            <span className="support-text">Le site est gratuit et le restera. Si tu veux me soutenir, viens me faire un petit coucou sur YouTube ou sur Twitch ! <b className="sign">Nyko</b></span>
+            <span className="support-text">Le site est gratuit et le restera. Si tu veux me soutenir, viens me faire un petit coucou sur YouTube ou sur Twitch&nbsp;! <b className="sign">Nyko</b></span>
             <span className="support-links">
               <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>
               <a href={TWITCH_URL} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>

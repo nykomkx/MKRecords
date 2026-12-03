@@ -20,8 +20,8 @@ export default function CoursePage() {
         <div>
           <p className="eyebrow">{course.cup}</p>
           <h1>{course.name}</h1>
-          <p className="record-title" title="Titre porté par le détenteur du record de France">
-            👑 Titre du record : <b>{RECORD_TITLES[id]}</b>
+          <p className="record-title" title="Titre gagné pour toujours dès que tu postes un temps sur ce circuit">
+            🏷️ Titre du circuit : <b>{RECORD_TITLES[id]}</b> (débloqué en postant un temps ici)
           </p>
           {leader && (
             <p className="lead">

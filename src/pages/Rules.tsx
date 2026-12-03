@@ -6,7 +6,10 @@ const COINS: [string, string][] = [
   ['7 jours de suite', '+50'],
   ['Temps validé', '15'],
   ['Lien vidéo validé par le staff', '+10'],
-  ['Médaille Bronze, Argent, Or, Diamant (une seule fois par circuit)', '10, 25, 50, 100'],
+  ['Médaille Bronze, une seule fois par circuit', '10'],
+  ['Médaille Argent', '+25'],
+  ['Médaille Or', '+50'],
+  ['Médaille Diamant', '+100'],
 ]
 
 export default function Rules() {
@@ -75,6 +78,7 @@ export default function Rules() {
         <section className="card">
           <h2>Pièces</h2>
           <p>Les pièces servent à acheter des bannières dans la boutique. Pas de vrai argent : tout se gagne en jouant.</p>
+          <p className="example">Une médaille donne aussi les pièces de celles en dessous : un Diamant du premier coup rapporte 10 + 25 + 50 + 100 = 185 pièces. Si tu passes ensuite d'Or à Diamant, tu touches les 100 qui manquent.</p>
           <table className="table small-table">
             <tbody>
               {COINS.map(([what, much]) => (

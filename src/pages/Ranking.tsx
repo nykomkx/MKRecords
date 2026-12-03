@@ -39,6 +39,7 @@ export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow
             {kind === 'records' && <th className="num">🥇</th>}
             {kind === 'records' && <th className="num">🥈</th>}
             {kind === 'records' && <th className="num">🥉</th>}
+            {kind === 'medailles' && <th className="num">Points</th>}
             {kind === 'medailles' && <th className="num" title="Diamant"><span className="medal-dot" style={{ background: '#2bb3ff' }} /></th>}
             {kind === 'medailles' && <th className="num" title="Or"><span className="medal-dot" style={{ background: '#ffc41f' }} /></th>}
             {kind === 'medailles' && !compact && <th className="num hide-sm" title="Argent"><span className="medal-dot" style={{ background: '#a9b6cf' }} /></th>}
@@ -58,7 +59,8 @@ export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow
               {kind === 'records' && <td className="num strong">{r.firsts}</td>}
               {kind === 'records' && <td className="num">{r.seconds}</td>}
               {kind === 'records' && <td className="num">{r.thirds}</td>}
-              {kind === 'medailles' && <td className="num strong">{r.diamants}</td>}
+              {kind === 'medailles' && <td className="num strong">{r.medalScore}</td>}
+              {kind === 'medailles' && <td className="num">{r.diamants}</td>}
               {kind === 'medailles' && <td className="num">{r.ors}</td>}
               {kind === 'medailles' && !compact && <td className="num hide-sm">{r.argents}</td>}
               {kind === 'medailles' && !compact && <td className="num hide-sm">{r.bronzes}</td>}
