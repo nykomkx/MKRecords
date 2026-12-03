@@ -46,7 +46,12 @@ export default function Layout() {
             <div className="nav-me">
             {session?.profile ? (
               <Link to={`/joueur/${session.profile.id}`} className="me" onClick={close}>
-                <span aria-hidden>{flag(session.profile.country)}</span> {session.profile.pseudo}
+                {session.profile.avatarUrl ? (
+                  <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                  <span aria-hidden>{flag(session.profile.country)}</span>
+                )}{' '}
+                {session.profile.pseudo}
               </Link>
             ) : session ? (
               <Link to="/bienvenue" className="me" onClick={close}>Terminer l'inscription</Link>

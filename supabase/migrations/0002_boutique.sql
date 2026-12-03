@@ -293,3 +293,26 @@ end $$;
 
 revoke execute on function public.list_videos(), public.review_video(bigint, boolean) from public, anon;
 grant execute on function public.list_videos(), public.review_video(bigint, boolean) to authenticated;
+
+------------------------------------------------------------
+-- Avatar = photo Discord du joueur (choix de Nicolas, 2026-12-04). Les comptes e-mail gardent leur initiale.
+------------------------------------------------------------
+alter table public.profiles add column if not exists avatar_url text
+  check (avatar_url is null or avatar_url ~ '^https://cdn\.discordapp\.com/');
+grant select (avatar_url) on public.profiles to anon, authenticated;
+
+create or replace function public.sync_avatar() returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid();
+  url text;
+begin
+  if uid is null then return null; end if;
+  select coalesce(raw_user_meta_data->>'avatar_url', raw_user_meta_data->>'picture') into url from auth.users where id = uid;
+  if url is null or url !~ '^https://cdn\.discordapp\.com/' then url := null; end if;
+  update public.profiles set avatar_url = url where id = uid and avatar_url is distinct from url;
+  return url;
+end $$;
+
+revoke execute on function public.sync_avatar() from public, anon;
+grant execute on function public.sync_avatar() to authenticated;

@@ -34,7 +34,7 @@ export default function Player() {
       <section className="profile-head card with-banner">
         <Banner id={player.bannerId} className="profile-banner" />
         <div className="avatar" aria-hidden>
-          {player.pseudo.slice(0, 1).toUpperCase()}
+          {player.avatarUrl ? <img src={player.avatarUrl} alt="" referrerPolicy="no-referrer" /> : player.pseudo.slice(0, 1).toUpperCase()}
         </div>
         <div className="profile-id">
           <h1>{player.pseudo}</h1>

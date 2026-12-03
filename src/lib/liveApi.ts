@@ -103,7 +103,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
     async getPlayer(id) {
       const { data: p } = await sb
         .from('profiles')
-        .select('id, pseudo, country, score, peak_xp, created_at, youtube_url, twitch_url, mkc_url, banner_id')
+        .select('id, pseudo, country, score, peak_xp, created_at, youtube_url, twitch_url, mkc_url, banner_id, avatar_url')
         .eq('id', id)
         .maybeSingle()
       if (!p) return null
@@ -119,7 +119,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
         myTimes = (data ?? []).map((t: any) => ({ id: t.id, courseId: t.course_id, timeMs: t.time_ms, status: t.status, createdAt: t.created_at, reviewNote: t.review_note }))
       }
       return {
-        player: { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, bannerId: p.banner_id },
+        player: { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, bannerId: p.banner_id, avatarUrl: p.avatar_url },
         position: summary.data?.position ?? null,
         entries: (entries.data ?? []).map(toEntry),
         badges: (badges.data ?? []).map((b: any) => ({ id: b.badge_id, earnedAt: b.earned_at })),
@@ -138,8 +138,10 @@ export function createLiveApi(url: string, anonKey: string): Api {
       if (!user) return null
       const { data: prof } = await sb.rpc('my_profile')
       const p = prof as any
+      // Reprend la photo Discord (elle peut changer d'une connexion à l'autre).
+      if (p) p.avatar_url = (await sb.rpc('sync_avatar')).data ?? null
       const profile: MyProfile | null = p
-        ? { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, friendCode: p.friend_code, isAdmin: p.is_admin }
+        ? { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, avatarUrl: p.avatar_url, friendCode: p.friend_code, isAdmin: p.is_admin }
         : null
       return { userId: user.id, email: user.email ?? null, profile }
     },
@@ -168,6 +170,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
         p_mkc: i.mkcUrl ?? '',
       })
       if (error) fail(error)
+      await sb.rpc('sync_avatar')
     },
     async submitTime(i) {
       let path: string | null = null

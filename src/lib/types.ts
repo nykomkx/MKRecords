@@ -12,6 +12,8 @@ export interface PlayerPublic {
   mkcUrl: string | null
   /** Bannière affichée sur le profil. */
   bannerId?: string | null
+  /** Photo Discord (sinon on montre l'initiale du pseudo). */
+  avatarUrl?: string | null
 }
 
 export interface RankedPlayer extends PlayerPublic {
