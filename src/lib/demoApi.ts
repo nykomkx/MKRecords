@@ -4,7 +4,7 @@ import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
 import { ApiError, type Api, type Session } from './types'
 import { coinsFromTimes, dailyCoins, REF_TIMES, VIDEO_COINS } from './medals'
-import { BANNER_BY_ID, DEFAULT_BANNER, MIN_COURSES, MYTHICS, PRICE, shopItems } from './banners'
+import { BANNER_BY_ID, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems } from './banners'
 
 function rng(seed: number) {
   return () => {
@@ -221,8 +221,8 @@ export function createDemoApi(): Api {
     async buyBanner(id) {
       const b = BANNER_BY_ID[id]
       if (!b || !me()) throw new ApiError('Bannière introuvable.')
-      const { featured, slots } = shopItems()
-      if (![...featured, ...slots, ...MYTHICS].includes(b)) throw new ApiError('Cette bannière n’est plus en vente.')
+      const { featured, slots, mythic } = shopItems()
+      if (![...featured, ...slots, mythic].includes(b)) throw new ApiError('Cette bannière n’est plus en vente.')
       const w = wallet()
       if (w.owned.includes(id)) throw new ApiError('Tu as déjà cette bannière.')
       if (w.coursesPlayed < MIN_COURSES[b.rar]) throw new ApiError(`Il faut un temps sur ${MIN_COURSES[b.rar]} circuits pour l’acheter.`)

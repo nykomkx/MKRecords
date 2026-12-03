@@ -512,3 +512,6 @@ input:disabled { opacity: 0.7; }
 .avatar { overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .me-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.rar-dot.mythique { background: linear-gradient(90deg, #ff2bd6, #7c5cff, #00d4ff); }
+.mythic-title { background: linear-gradient(90deg, #ff2bd6, #7c5cff, #00b8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mythic-title small { -webkit-text-fill-color: var(--muted); }

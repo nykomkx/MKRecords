@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Banner } from '../components/Banner'
 import { Coin, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
-import { formatLeft, MIN_COURSES, MYTHICS, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
+import { formatLeft, MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
 
@@ -15,7 +15,7 @@ export default function Shop() {
     const t = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(t)
   }, [])
-  const { featured, slots } = shopItems(now)
+  const { featured, slots, mythic } = shopItems(now)
   const clock = shopClock(now)
 
   return (
@@ -39,6 +39,15 @@ export default function Shop() {
         <span>Cases : nouvelles dans <b>{formatLeft(clock.leftHalf)}</b></span>
       </div>
 
+      {mythic && (
+        <>
+          <h2 className="shop-title mythic-title">✦ Mythique du jour <small>rare : profites-en !</small></h2>
+          <div className="shop-feat">
+            <ShopCard b={mythic} big />
+          </div>
+        </>
+      )}
+
       <h2 className="shop-title">★ Vedettes du jour</h2>
       <div className="shop-feat">
         {featured.map((b) => (
@@ -53,13 +62,6 @@ export default function Shop() {
         ))}
       </div>
 
-      <h2 className="shop-title">Mythiques <small>toujours en vente</small></h2>
-      <div className="shop-feat">
-        {MYTHICS.map((b) => (
-          <ShopCard key={b.id} b={b} />
-        ))}
-      </div>
-
       <div className="odds card">
         <b>Comment marche la boutique</b>
         <span>Les 2 vedettes changent chaque matin à 8 h. Les 4 autres cases changent à 8 h et à 20 h. C'est tiré au hasard, mais aucune bannière ne reste absente trop longtemps :</span>
@@ -67,6 +69,7 @@ export default function Shop() {
         <span><i className="rar-dot rare" />Rare : <b>11 %</b> à chaque changement, au plus tard en 10 jours</span>
         <span><i className="rar-dot epique" />Épique : <b>4 %</b> par jour, au plus tard en 1 mois</span>
         <span><i className="rar-dot legendaire" />Légendaire : <b>14 %</b> par jour, au plus tard en 2 semaines</span>
+        <span><i className="rar-dot mythique" />Mythique : une seule à la fois, environ <b>1 jour par semaine</b> (jamais plus de 12 jours sans). Chacune revient au plus tard en 1 mois</span>
         <span>Pas de vrai argent : les pièces se gagnent seulement en jouant. <Link to="/regles">Comment gagner des pièces</Link></span>
       </div>
     </div>

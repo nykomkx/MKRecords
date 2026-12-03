@@ -67,6 +67,9 @@ export const MIN_COURSES: Record<Rarity, number> = { commun: 0, rare: 0, epique:
 /** Bannière offerte à tout le monde. */
 export const DEFAULT_BANNER = 'classique'
 
+/** Les 3 mythiques (une seule en vente, certains jours). */
+export const MYTHICS = BANNERS.filter((b) => b.rar === 'mythique')
+
 /* ---------- Boutique : 2 vedettes par jour (8 h), 4 cases (8 h et 20 h), heure de Paris ---------- */
 const SHOP_CATS = ['Sobres', 'Lignes', 'Carbone', 'Dégradés', 'Vitesse', 'Galaxies', 'Prestige', 'Aurores', 'Saisons']
 const GUAR: Record<string, number> = { commun: 14, rare: 14, epique: 18, legendaire: 14 }
@@ -117,9 +120,19 @@ export function shopClock(now = Date.now()) {
   }
 }
 
-const cache = new Map<number, { featured: BannerDef[]; slots: BannerDef[] }>()
+export interface ShopNow {
+  featured: BannerDef[]
+  slots: BannerDef[]
+  /** Une seule mythique, certains jours seulement (sinon null). */
+  mythic: BannerDef | null
+}
+const MYTHIC_CHANCE = 1 / 10 // avec les garanties : environ un jour par semaine
+const MYTHIC_MAX_GAP = 12 // jamais plus de 12 jours sans mythique
+const MYTHIC_GUAR = 30 // chaque mythique revient au plus tard en 30 jours
+
+const cache = new Map<number, ShopNow>()
 /** Ce qui est en vente en ce moment (identique pour tout le monde). */
-export function shopItems(now = Date.now()): { featured: BannerDef[]; slots: BannerDef[] } {
+export function shopItems(now = Date.now()): ShopNow {
   const { half } = shopClock(now)
   const hit = cache.get(half)
   if (hit) return hit
@@ -129,13 +142,23 @@ export function shopItems(now = Date.now()): { featured: BannerDef[]; slots: Ban
   POOL.epique.concat(POOL.legendaire).forEach((b) => (last[b.id] = Math.floor(start / 2) - 1))
   let feat: BannerDef[] = []
   let featDay: number | null = null
-  let items = { featured: feat, slots: [] as BannerDef[] }
+  let mythic: BannerDef | null = null
+  let lastMythicDay = Math.floor(start / 2) - 1
+  MYTHICS.forEach((b) => (last[b.id] = Math.floor(start / 2) - 1))
+  let items: ShopNow = { featured: feat, slots: [], mythic: null }
   for (let h = start; h <= half; h++) {
     const d = Math.floor(h / 2)
     if (d !== featDay) {
       featDay = d
       const r = rng(d * 104729 + 7)
       feat = [pick(POOL.legendaire, last, d, GUAR.legendaire, [], r), pick(POOL.epique, last, d, GUAR.epique, [], r)]
+      const rm = rng(d * 31337 + 11)
+      mythic = null
+      const late = MYTHICS.some((b) => d - last[b.id] >= MYTHIC_GUAR)
+      if (late || d - lastMythicDay >= MYTHIC_MAX_GAP || rm() < MYTHIC_CHANCE) {
+        mythic = pick(MYTHICS, last, d, MYTHIC_GUAR, [], rm)
+        lastMythicDay = d
+      }
     }
     const r = rng(h * 7919 + 3)
     const taken: BannerDef[] = []
@@ -143,14 +166,12 @@ export function shopItems(now = Date.now()): { featured: BannerDef[]; slots: Ban
       const rar = r() < 0.6 ? 'commun' : 'rare'
       taken.push(pick(POOL[rar], last, h, GUAR[rar], taken, r))
     }
-    items = { featured: feat, slots: taken }
+    items = { featured: feat, slots: taken, mythic }
   }
   cache.set(half, items)
   return items
 }
 
-/** Les mythiques sont toujours en vente. */
-export const MYTHICS = BANNERS.filter((b) => b.rar === 'mythique')
 
 export function formatLeft(ms: number): string {
   const m = Math.ceil(ms / 60000)
