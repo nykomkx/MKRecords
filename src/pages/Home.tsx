@@ -6,6 +6,7 @@ import { COURSE_BY_ID, COURSES } from '../lib/courses'
 import { formatNumber, formatTime } from '../lib/rules'
 import type { RankingKind } from '../lib/rankings'
 import { RankingTable, RankingTabs, useRankings } from './Ranking'
+import mkwLogo from '../assets/mario-kart-world-logo.webp'
 
 export default function Home() {
   const { session } = useSession()
@@ -16,11 +17,12 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero">
+      <section className="hero hero-gp">
         <div className="hero-text">
-          <p className="eyebrow">Mario Kart World · Contre-la-montre · 150cc</p>
+          <img className="hero-logo" src={mkwLogo} alt="Mario Kart World" width={520} height={270} />
+          <p className="eyebrow">Contre-la-montre · 150cc · {COURSES.length} circuits</p>
           <h1>
-            Chaque milliseconde <span className="accent">compte</span>.
+            Chaque milliseconde <em>compte</em>.
           </h1>
           <p className="lead">
             Poste tes meilleurs temps sur les {COURSES.length} circuits, décroche des médailles, gagne des pièces
@@ -49,7 +51,7 @@ export default function Home() {
       </section>
 
       <div className="grid-2">
-        <section className="card">
+        <section className="card card-band">
           <div className="card-head">
             <h2>Top 10</h2>
             <Link to={`/classement?type=${kind}`} className="more">Tout voir →</Link>
@@ -58,7 +60,7 @@ export default function Home() {
           {rankings ? <RankingTable rows={rankings[kind].slice(0, 10)} kind={kind} compact /> : <Loading error={rankError} />}
         </section>
 
-        <section className="card" style={{ '--dot': 'var(--pink)' } as React.CSSProperties}>
+        <section className="card card-band band-warm">
           <div className="card-head">
             <h2>Derniers records</h2>
             <Link to="/circuits" className="more">Circuits →</Link>

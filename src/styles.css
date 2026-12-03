@@ -308,3 +308,29 @@ input:disabled { opacity: 0.7; }
 @media (prefers-reduced-motion: reduce) { .record-title b { animation: none; } }
 .medal-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); vertical-align: middle; }
 .medal-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+
+/* ===== Accueil « Grand Prix » (2026-12-03) : ciel, route, logo qui flotte ===== */
+.logo-word { font-family: 'Lilita One', var(--font-display); font-weight: 400; font-size: 1.6rem; letter-spacing: 0.01em; color: var(--blue); line-height: 1; text-shadow: 2px 2px 0 var(--yellow); }
+.logo-word i { font-style: normal; color: var(--text); }
+.hero-gp { display: block; text-align: center; padding: 26px 20px 66px; background: linear-gradient(180deg, #7fd3ff 0%, #c9efff 62%, #ffffff 100%); }
+.hero-gp::before { content: ''; position: absolute; left: -20%; right: -20%; top: auto; bottom: -56px; width: auto; height: 100px; border-radius: 50% 50% 0 0; background: #3a3f55; opacity: 1; box-shadow: inset 0 6px 0 #fff, inset 0 11px 0 #ff3b3b; }
+.hero-gp::after { display: none; }
+.hero-gp .hero-text { max-width: 640px; margin: 0 auto; }
+.hero-logo { display: block; width: min(420px, 86%); height: auto; margin: 0 auto 6px; filter: drop-shadow(0 8px 12px rgba(0, 40, 120, 0.25)); animation: logoFloat 5s ease-in-out infinite; }
+@keyframes logoFloat { 50% { transform: translateY(-7px) rotate(-1deg); } }
+.hero-gp .eyebrow { color: #1c4fd6; }
+.hero-gp h1 { font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: -0.03em; }
+.hero-gp h1 em { font-style: normal; color: var(--pink); }
+.hero-gp .hero-actions { justify-content: center; }
+.hero-gp .hero-stats { width: min(560px, 100%); margin: 22px auto 0; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hero-gp .hero-stats .stat { background: #fff !important; color: var(--text); border: 1px solid var(--line); box-shadow: 0 6px 16px rgba(18, 26, 51, 0.08); text-align: center; padding: 10px 8px; }
+.hero-gp .hero-stats .stat-label { color: var(--muted); }
+.hero-gp .hero-stats .stat-num { font-size: 1.4rem; }
+.hero-gp::before { border-radius: 50% 50% 28px 28px; }
+.card-band { padding-top: 0; overflow: hidden; }
+.card-band .card-head { margin: 0 -20px 12px; padding: 12px 20px; color: #fff; background: linear-gradient(90deg, var(--blue), #00b8ff); }
+.card-band .card-head h2 { margin: 0; }
+.card-band .card-head h2::before { display: none; }
+.card-band .card-head .more { color: #fff; opacity: 0.9; }
+.card-band.band-warm .card-head { background: linear-gradient(90deg, var(--orange), var(--yellow)); }
+@media (prefers-reduced-motion: reduce) { .hero-logo { animation: none; } }
