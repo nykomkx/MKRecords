@@ -34,7 +34,7 @@ export default function Rules() {
         </p>
         <p className="example">
           Exemple : Léa est n°1 sur 3 circuits. Tom est n°1 sur 2 circuits mais 2e sur 10 circuits. Léa passe devant, car les n°1
-          comptent avant tout. Il faut au moins une première place pour apparaître dans ce classement.
+          comptent avant tout. Il suffit d'une place sur un podium (1re, 2e ou 3e) pour apparaître dans ce classement.
         </p>
 
         <h3>🏅 Médailles</h3>

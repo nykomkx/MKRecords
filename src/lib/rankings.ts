@@ -14,7 +14,7 @@ export const RANKING_KINDS: { id: RankingKind; label: string; help: string }[] =
   {
     id: 'records',
     label: 'Records',
-    help: "Le nombre de circuits où tu es n°1. À égalité, on regarde les 2e places, puis les 3e places. Il faut au moins une 1re place pour y apparaître.",
+    help: "Le nombre de circuits où tu es n°1. À égalité, on regarde les 2e places, puis les 3e places. Il suffit d’une place sur un podium (1re, 2e ou 3e) pour y apparaître.",
   },
   {
     id: 'medailles',
@@ -83,7 +83,7 @@ export function computeRankings(entries: CourseEntry[]): Record<RankingKind, Gen
   // Temps total : seulement les pilotes qui ont un temps sur tous les circuits.
   const byTime = all.filter((r) => r.coursesPlayed >= COURSES.length).sort((a, b) => a.totalMs - b.totalMs)
   const byRecords = all
-    .filter((r) => r.firsts > 0)
+    .filter((r) => r.firsts + r.seconds + r.thirds > 0)
     .sort((a, b) => b.firsts - a.firsts || b.seconds - a.seconds || b.thirds - a.thirds)
   const byMedals = all
     .filter((r) => r.medalScore > 0)
