@@ -24,7 +24,7 @@ export default function Home() {
             et débloque des badges.
           </p>
           <div className="hero-actions">
-            <Link to="/poster" className="btn btn-primary btn-lg">Poster un temps</Link>
+            <Link to="/poster" className="btn btn-hot btn-lg">Poster un temps</Link>
             {!session && <Link to="/connexion" className="btn btn-ghost btn-lg">Créer mon compte</Link>}
             {session && <Link to="/circuits" className="btn btn-ghost btn-lg">Voir les circuits</Link>}
           </div>
@@ -54,7 +54,7 @@ export default function Home() {
           {top.data ? <RankingTable rows={top.data} compact /> : <Loading error={top.error} />}
         </section>
 
-        <section className="card">
+        <section className="card" style={{ '--dot': 'var(--pink)' } as React.CSSProperties}>
           <div className="card-head">
             <h2>Derniers records</h2>
             <Link to="/circuits" className="more">Circuits →</Link>

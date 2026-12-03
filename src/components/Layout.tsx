@@ -21,10 +21,8 @@ export default function Layout() {
       <header className="topbar">
         <div className="wrap topbar-inner">
           <Link to="/" className="logo" onClick={close}>
-            <span className="logo-flag" aria-hidden />
-            <span>
-              MK<b>Records</b>
-            </span>
+            <span className="logo-mk">MK</span>
+            <b>Records</b>
           </Link>
           <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
             <span />
