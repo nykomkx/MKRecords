@@ -1,14 +1,17 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CourseThumb, Loading, PlayerLink, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES } from '../lib/courses'
 import { formatNumber, formatTime } from '../lib/rules'
-import { RankingTable } from './Ranking'
+import type { RankingKind } from '../lib/rankings'
+import { RankingTable, RankingTabs, useRankings } from './Ranking'
 
 export default function Home() {
   const { session } = useSession()
   const stats = useData(() => api.getStats(), [])
-  const top = useData(() => api.getGlobalRanking(10), [])
+  const { rankings, error: rankError } = useRankings()
+  const [kind, setKind] = useState<RankingKind>('temps')
   const recent = useData(() => api.getRecentRecords(6), [])
 
   return (
@@ -48,10 +51,11 @@ export default function Home() {
       <div className="grid-2">
         <section className="card">
           <div className="card-head">
-            <h2>Top 10 général</h2>
-            <Link to="/classement" className="more">Tout voir →</Link>
+            <h2>Top 10</h2>
+            <Link to={`/classement?type=${kind}`} className="more">Tout voir →</Link>
           </div>
-          {top.data ? <RankingTable rows={top.data} compact /> : <Loading error={top.error} />}
+          <RankingTabs kind={kind} onChange={setKind} />
+          {rankings ? <RankingTable rows={rankings[kind].slice(0, 10)} kind={kind} compact /> : <Loading error={rankError} />}
         </section>
 
         <section className="card" style={{ '--dot': 'var(--pink)' } as React.CSSProperties}>

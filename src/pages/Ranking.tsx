@@ -1,12 +1,33 @@
-import { Link } from 'react-router-dom'
+import { useMemo } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Loading, PlayerLink, RankCell, useData } from '../components/common'
 import { api } from '../lib/api'
 import { COURSES } from '../lib/courses'
+import { computeRankings, formatTotal, RANKING_KINDS, type GeneralRow, type RankingKind } from '../lib/rankings'
 import { formatNumber } from '../lib/rules'
-import type { RankedPlayer } from '../lib/types'
 
-export function RankingTable({ rows, compact = false }: { rows: RankedPlayer[]; compact?: boolean }) {
-  if (rows.length === 0) return <p className="empty">Personne n'a encore posté de temps. Sois le premier !</p>
+export function useRankings() {
+  const { data, error } = useData(() => api.getAllEntries(), [])
+  const rankings = useMemo(() => (data ? computeRankings(data) : null), [data])
+  return { rankings, error }
+}
+
+export function RankingTabs({ kind, onChange }: { kind: RankingKind; onChange: (k: RankingKind) => void }) {
+  return (
+    <div className="tabs" role="tablist">
+      {RANKING_KINDS.map((k) => (
+        <button key={k.id} role="tab" aria-selected={kind === k.id} className={`tab tab-${k.id}`} onClick={() => onChange(k.id)}>
+          {k.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow[]; kind: RankingKind; compact?: boolean }) {
+  if (rows.length === 0)
+    return <p className="empty">{kind === 'records' ? 'Aucun record pour l’instant.' : 'Personne n’a encore posté de temps. Sois le premier !'}</p>
+  const leader = rows[0]
   return (
     <div className="table-wrap">
       <table className="table">
@@ -14,21 +35,29 @@ export function RankingTable({ rows, compact = false }: { rows: RankedPlayer[]; 
           <tr>
             <th className="num">#</th>
             <th>Joueur</th>
-            <th className="num">Score</th>
+            {kind === 'temps' && <th className="num">Temps total</th>}
+            {kind === 'temps' && !compact && <th className="num hide-sm">Écart</th>}
+            {kind === 'records' && <th className="num">🥇</th>}
+            {kind === 'records' && <th className="num">🥈</th>}
+            {kind === 'records' && <th className="num">🥉</th>}
+            {kind === 'points' && <th className="num">Points</th>}
             {!compact && <th className="num hide-sm">Circuits</th>}
-            {!compact && <th className="num hide-sm">Top 10</th>}
-            <th className="num">🏆</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.id}>
+            <tr key={r.playerId}>
               <td className="num"><RankCell rank={r.position} /></td>
-              <td><PlayerLink id={r.id} pseudo={r.pseudo} country={r.country} xp={r.peakXp} /></td>
-              <td className="num mono strong">{formatNumber(r.score)}</td>
+              <td><PlayerLink id={r.playerId} pseudo={r.pseudo} country={r.country} xp={r.peakXp} /></td>
+              {kind === 'temps' && <td className="num mono strong">{formatTotal(r.totalMs)}</td>}
+              {kind === 'temps' && !compact && (
+                <td className="num mono muted hide-sm">{r.position > 1 ? `+${((r.totalMs - leader.totalMs) / 1000).toFixed(3)}` : ''}</td>
+              )}
+              {kind === 'records' && <td className="num strong">{r.firsts}</td>}
+              {kind === 'records' && <td className="num">{r.seconds}</td>}
+              {kind === 'records' && <td className="num">{r.thirds}</td>}
+              {kind === 'points' && <td className="num mono strong">{formatNumber(r.score)}</td>}
               {!compact && <td className="num hide-sm">{r.coursesPlayed}/{COURSES.length}</td>}
-              {!compact && <td className="num hide-sm">{r.top10s}</td>}
-              <td className="num">{r.records || '–'}</td>
             </tr>
           ))}
         </tbody>
@@ -38,17 +67,20 @@ export function RankingTable({ rows, compact = false }: { rows: RankedPlayer[]; 
 }
 
 export default function Ranking() {
-  const { data, error } = useData(() => api.getGlobalRanking(500), [])
+  const [params, setParams] = useSearchParams()
+  const kind = (RANKING_KINDS.find((k) => k.id === params.get('type'))?.id ?? 'temps') as RankingKind
+  const { rankings, error } = useRankings()
+  const info = RANKING_KINDS.find((k) => k.id === kind)!
   return (
     <>
       <div className="page-head">
-        <h1>Classement général</h1>
+        <h1>Classements</h1>
+        <RankingTabs kind={kind} onChange={(k) => setParams({ type: k }, { replace: true })} />
         <p className="lead">
-          Le score additionne les points de ton meilleur temps sur chaque circuit, selon ta place actuelle.
-          Il bouge à chaque nouveau temps, le tien ou celui des autres. <Link to="/regles">Voir le barème</Link>
+          {info.help} <Link to="/regles">Voir les règles</Link>
         </p>
       </div>
-      {data ? <RankingTable rows={data} /> : <Loading error={error} />}
+      {rankings ? <RankingTable rows={rankings[kind]} kind={kind} /> : <Loading error={error} />}
     </>
   )
 }

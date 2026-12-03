@@ -1,5 +1,6 @@
 import { BADGES, formatNumber, TIERS } from '../lib/rules'
 import { COURSES } from '../lib/courses'
+import { RANKING_KINDS } from '../lib/rankings'
 
 const POINTS: [string, number][] = [
   ['1er', 2000], ['2e', 800], ['3e', 650], ['4e et 5e', 500], ['6e à 10e', 350], ['11e à 25e', 150], ['26e à 50e', 75], ['51e et au-delà', 25],
@@ -12,6 +13,15 @@ export default function Rules() {
         <h1>Règles</h1>
         <p className="lead">Contre-la-montre de Mario Kart World, 150cc, sur les {COURSES.length} circuits.</p>
       </div>
+
+      <section className="card">
+        <h2>Trois classements généraux</h2>
+        <ul className="plain">
+          {RANKING_KINDS.map((k) => (
+            <li key={k.id}><b>{k.label} :</b> {k.help}</li>
+          ))}
+        </ul>
+      </section>
 
       <div className="grid-2">
         <section className="card">

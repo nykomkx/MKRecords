@@ -79,6 +79,16 @@ export function createLiveApi(url: string, anonKey: string): Api {
       if (error) fail(error)
       return (data ?? []).map(toEntry)
     },
+    async getAllEntries() {
+      const out: CourseEntry[] = []
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await sb.from('course_leaderboard').select('*').order('time_id').range(from, from + 999)
+        if (error) fail(error)
+        out.push(...(data ?? []).map(toEntry))
+        if (!data || data.length < 1000) break
+      }
+      return out
+    },
     async getRecentRecords(limit = 6) {
       const { data, error } = await sb.from('course_leaderboard').select('*').eq('rank', 1).order('created_at', { ascending: false }).limit(limit)
       if (error) fail(error)

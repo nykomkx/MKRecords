@@ -3,6 +3,8 @@ import { CourseThumb, LevelBar, Loading, RankCell, useData, useSession } from '.
 import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES } from '../lib/courses'
 import { countryName } from '../lib/countries'
+import { formatTotal } from '../lib/rankings'
+import { useRankings } from './Ranking'
 import { BADGES, flag, formatDate, formatNumber, formatTime } from '../lib/rules'
 
 const STATUS: Record<string, string> = { approved: 'Validé', pending: 'En vérification', rejected: 'Refusé' }
@@ -11,9 +13,12 @@ export default function Player() {
   const { id = '' } = useParams()
   const { session } = useSession()
   const { data: res, error } = useData(async () => ({ d: await api.getPlayer(id) }), [id, session?.profile?.score])
+  const { rankings } = useRankings()
   if (!res) return <Loading error={error} />
   if (!res.d) return <p className="empty">Ce joueur n'existe pas.</p>
-  const { player, entries, badges, position, myTimes } = res.d
+  const { player, entries, badges, myTimes } = res.d
+  const pos = (k: 'temps' | 'records' | 'points') => rankings?.[k].find((r) => r.playerId === player.id)
+  const tTotal = pos('temps')
   const isMe = session?.userId === player.id
   const owned = new Map(badges.map((b) => [b.id, b.earnedAt]))
   const sorted = [...entries].sort((a, b) => a.rank - b.rank || a.courseId.localeCompare(b.courseId))
@@ -41,10 +46,19 @@ export default function Player() {
       </section>
 
       <div className="stat-row">
-        <div className="stat"><span className="stat-num">{position ? `n°${position}` : '–'}</span><span className="stat-label">classement général</span></div>
-        <div className="stat"><span className="stat-num">{formatNumber(player.score)}</span><span className="stat-label">score</span></div>
+        <div className="stat">
+          <span className="stat-num">{tTotal ? `n°${tTotal.position}` : '–'}</span>
+          <span className="stat-label">au temps total{tTotal ? ` · ${formatTotal(tTotal.totalMs)}` : ''}</span>
+        </div>
+        <div className="stat">
+          <span className="stat-num">{entries.filter((e) => e.rank === 1).length}</span>
+          <span className="stat-label">records{pos('records') ? ` · n°${pos('records')!.position}` : ''}</span>
+        </div>
+        <div className="stat">
+          <span className="stat-num">{formatNumber(player.score)}</span>
+          <span className="stat-label">points{pos('points') ? ` · n°${pos('points')!.position}` : ''}</span>
+        </div>
         <div className="stat"><span className="stat-num">{entries.length}/{COURSES.length}</span><span className="stat-label">circuits joués</span></div>
-        <div className="stat"><span className="stat-num">{entries.filter((e) => e.rank === 1).length}</span><span className="stat-label">records</span></div>
       </div>
 
       <section className="card">

@@ -285,3 +285,13 @@ input:disabled { opacity: 0.7; }
 .support-text { color: var(--muted); font-size: 0.9rem; }
 .support-links { display: flex; gap: 8px; }
 .legal { color: var(--muted); font-size: 0.8rem; margin: 0; }
+
+/* ---------- Onglets des classements ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.tab { font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; }
+.tab:hover { color: var(--text); border-color: var(--text); }
+.tab[aria-selected='true'] { color: #fff; border-color: transparent; }
+.tab-temps[aria-selected='true'] { background: var(--blue); }
+.tab-records[aria-selected='true'] { background: var(--pink); }
+.tab-points[aria-selected='true'] { background: var(--green); }
+.card .tabs { margin-top: 2px; }

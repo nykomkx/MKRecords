@@ -30,7 +30,7 @@ export default function Layout() {
             <span />
           </button>
           <nav className={`nav ${open ? 'open' : ''}`} key={loc.pathname}>
-            <NavLink to="/classement" onClick={close}>Classement</NavLink>
+            <NavLink to="/classement" onClick={close}>Classements</NavLink>
             <NavLink to="/circuits" onClick={close}>Circuits</NavLink>
             <NavLink to="/regles" onClick={close}>Règles</NavLink>
             {session?.profile?.isAdmin && <NavLink to="/moderation" onClick={close}>Modération</NavLink>}

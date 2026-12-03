@@ -106,6 +106,8 @@ export interface Api {
   getStats(): Promise<SiteStats>
   getGlobalRanking(limit?: number): Promise<RankedPlayer[]>
   getCourseLeaderboard(courseId: string): Promise<CourseEntry[]>
+  /** Tous les meilleurs temps de tous les circuits (pour les classements généraux). */
+  getAllEntries(): Promise<CourseEntry[]>
   getRecentRecords(limit?: number): Promise<CourseEntry[]>
   getPlayer(id: string): Promise<PlayerDetail | null>
   /** Place qu'aurait ce temps (pour savoir si une photo est obligatoire). */

@@ -88,6 +88,9 @@ export function createDemoApi(): Api {
     async getCourseLeaderboard(courseId) {
       return delay(state().byCourse.get(courseId) ?? [])
     },
+    async getAllEntries() {
+      return delay([...state().byCourse.values()].flat())
+    },
     async getRecentRecords(limit = 6) {
       const firsts = [...state().byCourse.values()].map((l) => l[0]).filter(Boolean)
       return delay(firsts.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit))
