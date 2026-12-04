@@ -31,7 +31,6 @@ export default function Shop() {
       <div className="page-head shop-top">
         <div>
           <h1>Boutique <Champi spot="boutique" /></h1>
-          <p className="lead">Bannières et titres pour ton profil, à acheter avec tes pièces.</p>
         </div>
         {wallet ? (
           <span className="wallet-big" title="Tes pièces">
