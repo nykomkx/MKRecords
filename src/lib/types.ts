@@ -1,3 +1,5 @@
+import type { PlayerProgress } from './achievements'
+
 export type TimeStatus = 'approved' | 'pending' | 'rejected'
 
 export interface PlayerPublic {
@@ -10,6 +12,10 @@ export interface PlayerPublic {
   youtubeUrl: string | null
   twitchUrl: string | null
   mkcUrl: string | null
+  /** Bannière affichée sur le profil. */
+  bannerId?: string | null
+  /** Photo Discord (sinon on montre l'initiale du pseudo). */
+  avatarUrl?: string | null
 }
 
 export interface RankedPlayer extends PlayerPublic {
@@ -95,6 +101,28 @@ export interface PendingTime {
   createdAt: string
 }
 
+/** Retour d'un testeur (bouton « Un souci ? »). */
+export type FeedbackKind = 'bug' | 'idee' | 'autre'
+export interface Feedback {
+  id: number
+  kind: FeedbackKind
+  message: string
+  page: string
+  pseudo: string | null
+  createdAt: string
+}
+
+export interface PendingVideo {
+  id: number
+  courseId: string
+  timeMs: number
+  playerId: string
+  pseudo: string
+  country: string
+  videoUrl: string
+  createdAt: string
+}
+
 export interface SiteStats {
   players: number
   times: number
@@ -121,8 +149,58 @@ export interface Api {
   saveProfile(input: ProfileInput): Promise<void>
   submitTime(input: SubmitInput): Promise<SubmitResult>
 
+  getWallet(): Promise<Wallet | null>
+  /** Pièces du jour (10, + 50 tous les 7 jours de suite). Sans effet si déjà prises aujourd'hui. */
+  claimDaily(): Promise<DailyResult>
+  /** Encaisser les pièces des succès débloqués (une seule fois chacun). Renvoie les pièces gagnées maintenant. */
+  claimSuccesses(ids: string[]): Promise<number>
+  buyBanner(id: string): Promise<void>
+  /** Acheter le titre d'un circuit (il faut un temps validé dessus). */
+  buyTitle(courseId: string): Promise<void>
+  equipBanner(id: string): Promise<void>
+
+  /** Historique nécessaire au calcul des titres et succès d'un joueur. */
+  getProgress(playerId: string): Promise<PlayerProgress | null>
+  setTitle(id: string | null): Promise<void>
+  setShowcase(ids: string[]): Promise<void>
+  /** Petits compteurs pour les succès secrets (sans effet si pas connecté). */
+  trackEvent(kind: string, key?: string): Promise<void>
+
   listPending(): Promise<PendingTime[]>
+  /** Liens vidéo qui attendent la vérification du staff. */
+  listVideos(): Promise<PendingVideo[]>
+  reviewVideo(id: number, ok: boolean): Promise<void>
   reviewTime(id: number, approve: boolean, note: string | null): Promise<void>
+
+  /** Retours des testeurs : envoi (tout le monde), lecture et classement (staff). */
+  sendFeedback(kind: FeedbackKind, message: string, page: string): Promise<void>
+  listFeedback(): Promise<Feedback[]>
+  closeFeedback(id: number): Promise<void>
+}
+
+/** Porte-monnaie et collection du joueur connecté. */
+export interface Wallet {
+  coins: number
+  owned: string[]
+  equipped: string
+  /** Circuits avec au moins un temps validé (conditions d'achat). */
+  coursesPlayed: number
+  /** Jours de suite où le joueur est venu (le jour en cours compris). */
+  streak: number
+  /** Pièces en attente : vidéos pas encore vérifiées par le staff. */
+  pendingVideos: number
+  /** Circuits où le joueur a un temps validé (pour acheter les titres de circuit). */
+  played?: string[]
+  /** Améliorations déjà payées aujourd'hui (5 au maximum). */
+  paidToday?: number
+  /** Titres de circuit achetés (id du circuit). */
+  titles?: string[]
+}
+
+export interface DailyResult {
+  /** 0 si les pièces du jour étaient déjà prises. */
+  coins: number
+  streak: number
 }
 
 export class ApiError extends Error {}

@@ -11,6 +11,9 @@ export default function Moderation() {
   const [notes, setNotes] = useState<Record<number, string>>({})
   const [busy, setBusy] = useState<number | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  const videos = useData(() => (session?.profile?.isAdmin ? api.listVideos() : Promise.resolve([])), [session?.profile?.isAdmin])
+  const fb = useData(() => (session?.profile?.isAdmin ? api.listFeedback() : Promise.resolve([])), [session?.profile?.isAdmin])
+  const [fbDone, setFbDone] = useState<number[]>([])
 
   if (loading) return <Loading />
   if (!session?.profile?.isAdmin) return <Navigate to="/" replace />
@@ -21,6 +24,19 @@ export default function Moderation() {
     try {
       await api.reviewTime(id, ok, notes[id]?.trim() || null)
       reload()
+    } catch (e) {
+      setMsg((e as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function reviewVideo(id: number, ok: boolean) {
+    setBusy(id)
+    setMsg(null)
+    try {
+      await api.reviewVideo(id, ok)
+      videos.reload()
     } catch (e) {
       setMsg((e as Error).message)
     } finally {
@@ -61,6 +77,51 @@ export default function Moderation() {
                   <button className="btn btn-primary" disabled={busy === t.id} onClick={() => review(t.id, true)}>Valider</button>
                   <button className="btn btn-danger" disabled={busy === t.id} onClick={() => review(t.id, false)}>Refuser</button>
                 </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <h2 className="shop-title">Retours des testeurs</h2>
+      <p className="lead">Envoyés avec le bouton « Un souci ? ». « C’est lu » les retire de la liste.</p>
+      {!fb.data ? (
+        <Loading error={fb.error} />
+      ) : fb.data.filter((f) => !fbDone.includes(f.id)).length === 0 ? (
+        <p className="empty">Aucun retour pour l’instant.</p>
+      ) : (
+        <div className="fb-list">
+          {fb.data.filter((f) => !fbDone.includes(f.id)).map((f) => (
+            <article key={f.id} className="card fb-row">
+              <div>
+                <p><span className={`fb-kind ${f.kind}`}>{f.kind === 'bug' ? 'Bug' : f.kind === 'idee' ? 'Idée' : 'Autre'}</span>{f.message}</p>
+                <p className="fb-meta">{f.pseudo ?? 'Visiteur'} · page {f.page} · {formatDate(f.createdAt)}</p>
+              </div>
+              <button className="btn btn-ghost" onClick={() => { setFbDone((d) => [...d, f.id]); void api.closeFeedback(f.id) }}>C’est lu</button>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <h2 className="shop-title">Vidéos à vérifier</h2>
+      <p className="lead">Le lien n'est montré aux autres joueurs qu'une fois validé. Valider donne 10 pièces au joueur ; refuser retire le lien.</p>
+      {!videos.data ? (
+        <Loading error={videos.error} />
+      ) : videos.data.length === 0 ? (
+        <p className="empty">Aucune vidéo à vérifier.</p>
+      ) : (
+        <div className="video-list">
+          {videos.data.map((v) => (
+            <article key={v.id} className="card video-row">
+              <div>
+                <p className="eyebrow">{COURSE_BY_ID[v.courseId]?.name}</p>
+                <p className="mono strong">{formatTime(v.timeMs)}</p>
+                <PlayerLink id={v.playerId} pseudo={v.pseudo} country={v.country} />
+              </div>
+              <a href={v.videoUrl} target="_blank" rel="noreferrer" className="video-link">🎥 {v.videoUrl}</a>
+              <div className="row">
+                <button className="btn btn-primary" disabled={busy === v.id} onClick={() => reviewVideo(v.id, true)}>Valider (+10)</button>
+                <button className="btn btn-danger" disabled={busy === v.id} onClick={() => reviewVideo(v.id, false)}>Refuser</button>
               </div>
             </article>
           ))}

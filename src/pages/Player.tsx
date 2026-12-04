@@ -1,114 +1,200 @@
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CourseThumb, LevelBar, Loading, RankCell, useData, useSession } from '../components/common'
+import { Banner } from '../components/Banner'
+import { CourseThumb, Loading, RankCell, useData, useSession, useWallet } from '../components/common'
+import { Champi, useSecrets } from '../components/Secrets'
+import { ShowcaseBar, SuccessGrid, TitleList, TitleText } from '../components/Trophies'
+import { completion, computeUnlocks, shownShowcase, shownTitle, SUCCESSES, TITLES } from '../lib/achievements'
 import { api } from '../lib/api'
-import { COURSE_BY_ID, COURSES } from '../lib/courses'
-import { countryName } from '../lib/countries'
+import { COURSE_BY_ID } from '../lib/courses'
 import { formatTotal } from '../lib/rankings'
 import { useRankings } from './Ranking'
-import { BADGES, flag, formatDate, formatNumber, formatTime } from '../lib/rules'
+import { formatDate, formatTime } from '../lib/rules'
+import { medalFor } from '../lib/medals'
 
 const STATUS: Record<string, string> = { approved: 'Validé', pending: 'En vérification', rejected: 'Refusé' }
+type Tab = 'temps' | 'succes' | 'titres'
+
+function MedalChip({ courseId, timeMs }: { courseId: string; timeMs: number }) {
+  const m = medalFor(courseId, timeMs)
+  return <span className="medal-chip" title={m.name}><span className="medal-dot" style={{ background: m.color }} /> <span className="mc-long">{m.name}</span><span className="mc-short">{m.name.length > 3 ? `${m.name.slice(0, 3)}.` : m.name}</span></span>
+}
 
 export default function Player() {
   const { id = '' } = useParams()
   const { session } = useSession()
+  const { unlock } = useSecrets()
+  const [tab, setTab] = useState<Tab>('temps')
   const { data: res, error } = useData(async () => ({ d: await api.getPlayer(id) }), [id, session?.profile?.score])
-  const { rankings } = useRankings()
+  const prog = useData(() => api.getProgress(id), [id])
+  const { rankings, entries: allEntries } = useRankings()
+  const progress = prog.data
+  const d = res?.d
+  const unlocks = useMemo(
+    () => (progress && d ? computeUnlocks({ playerId: id, progress, entries: d.entries, allEntries: allEntries ?? undefined, rankings }) : null),
+    [progress, d, id, allEntries, rankings],
+  )
+
+  // Pièces des succès : encaissées quand le joueur regarde son propre profil (une seule fois par succès).
+  const { refreshWallet } = useWallet()
+  const [gain, setGain] = useState(0)
+  useEffect(() => {
+    if (!unlocks || !session?.profile || session.profile.id !== id) return
+    let alive = true
+    api.claimSuccesses([...unlocks.successes]).then((n) => {
+      if (alive && n > 0) { setGain(n); void refreshWallet(); setTimeout(() => alive && setGain(0), 6000) }
+    }).catch(() => {})
+    return () => { alive = false }
+  }, [unlocks, session?.profile, id, refreshWallet])
+
+  // Petits secrets : profils regardés, profil de Nyko, profil de l'Empereur, son propre profil.
+  const meId = session?.profile?.id
+  // Tant que le nouveau profil charge, on garde l'ancien à l'écran : on attend le bon.
+  const pseudo = d?.player.id === id ? d.player.pseudo : undefined
+  useEffect(() => setTab('temps'), [id])
+  const isEmperor = !!pseudo && rankings?.temps[0]?.playerId === id
+  useEffect(() => {
+    if (!meId || !pseudo) return
+    if (meId === id) void api.trackEvent('self_view')
+    else {
+      void api.trackEvent('profile', id)
+      if (pseudo.toLowerCase() === 'nyko') unlock('chez-nyko')
+    }
+  }, [meId, id, pseudo]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (meId && meId !== id && isEmperor) unlock('fan')
+  }, [meId, id, isEmperor, unlock])
+
   if (!res) return <Loading error={error} />
-  if (!res.d) return <p className="empty">Ce joueur n'existe pas.</p>
-  const { player, entries, badges, myTimes } = res.d
-  const pos = (k: 'temps' | 'records' | 'points') => rankings?.[k].find((r) => r.playerId === player.id)
+  if (!d) return <p className="empty">Ce joueur n'existe pas.</p>
+  const { player, entries, myTimes } = d
+  const pos = (k: 'temps' | 'records' | 'medailles') => rankings?.[k].find((r) => r.playerId === player.id)
   const tTotal = pos('temps')
   const isMe = session?.userId === player.id
-  const owned = new Map(badges.map((b) => [b.id, b.earnedAt]))
   const sorted = [...entries].sort((a, b) => a.rank - b.rank || a.courseId.localeCompare(b.courseId))
+  const title = progress && unlocks ? shownTitle(progress, unlocks) : null
+  const showcase = progress && unlocks ? shownShowcase(progress, unlocks) : []
+  const pct = progress && unlocks ? completion(progress, unlocks) : null
+  const rank = tTotal ? { n: tTotal.position, label: 'Place au classement temps total' }
+    : pos('medailles') ? { n: pos('medailles')!.position, label: 'Place au classement des médailles' } : null
+
+  const wear = async (tid: string | null) => {
+    await api.setTitle(tid)
+    prog.reload()
+  }
+  const setCase = async (ids: string[]) => {
+    await api.setShowcase(ids)
+    prog.reload()
+  }
 
   return (
     <>
-      <section className="profile-head card">
-        <div className="avatar" aria-hidden>
-          {player.pseudo.slice(0, 1).toUpperCase()}
+      {gain > 0 && <div className="daily-toast" role="status"><span className="coin" /> <span><b>+{gain} pièces</b> · exploits débloqués</span></div>}
+      <section className="pcard">
+        <div className={`hero-profile${showcase.length ? ' has-case' : ''}`}>
+          <Banner id={player.bannerId} className="hp-banner" />
+          <div className="hp-shade" />
+          <div className="hp-content">
+            <div className="hp-avatar" aria-hidden>
+              <b>{player.avatarUrl ? <img src={player.avatarUrl} alt="" referrerPolicy="no-referrer" /> : player.pseudo.slice(0, 1).toUpperCase()}</b>
+            </div>
+            <div className="hp-who">
+              <h1>
+                {player.pseudo}
+                {rank && <span className="hp-rank" title={rank.label}>#{rank.n}</span>}
+                <Champi spot="profil" />
+              </h1>
+              {title ? <span className={`hp-title r-${title.rar}`} style={{ ['--n' as string]: title.name.length }}><TitleText t={title} /></span>
+                : isMe ? <button className="hp-title hp-title-empty" onClick={() => setTab('titres')}>+ Choisir un titre</button> : null}
+            </div>
+          </div>
+          {showcase.length > 0 && (
+            <ShowcaseBar items={showcase} />
+          )}
         </div>
-        <div className="profile-id">
-          <h1>{player.pseudo}</h1>
-          <p className="muted">
-            {flag(player.country)} {countryName(player.country)} · inscrit le {formatDate(player.createdAt)}
-          </p>
-          <p className="links">
+        <div className="pstats">
+          <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total{tTotal ? <small>{formatTotal(tTotal.totalMs)}</small> : null}</span></div>
+          <div><b>{entries.filter((e) => e.rank === 1).length}</b><span>Records{pos('records') ? <small>#{pos('records')!.position} au classement</small> : null}</span></div>
+          <div><b>{entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length}</b><span>Diamant{pos('medailles') ? <small>#{pos('medailles')!.position} aux médailles</small> : null}</span></div>
+          <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Exploits cachés : bonus</small> : null}</span></div>
+        </div>
+        <div className="pmeta">
+          <span className="pmeta-id">Inscrit le {formatDate(player.createdAt)}</span>
+          <span className="pmeta-links">
             {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>}
             {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
             {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
-            {isMe && <Link to="/mon-profil" className="pill">Modifier mon profil</Link>}
-            {isMe && <button className="pill" onClick={() => api.signOut()}>Se déconnecter</button>}
-          </p>
+            {isMe && <Link to="/collection" className="pill">Bannière</Link>}
+            {isMe && <button className="pill" onClick={() => setTab('titres')}>Titre</button>}
+            {isMe && <button className="pill" onClick={() => setTab('succes')}>Exploits</button>}
+            {isMe && <Link to="/mon-profil" className="pill">Mon profil</Link>}
+            {isMe && <button className="pill pill-quiet" onClick={() => api.signOut()}>Se déconnecter</button>}
+          </span>
         </div>
-        <LevelBar xp={player.peakXp} />
       </section>
 
-      <div className="stat-row">
-        <div className="stat">
-          <span className="stat-num">{tTotal ? `n°${tTotal.position}` : '–'}</span>
-          <span className="stat-label">au temps total{tTotal ? ` · ${formatTotal(tTotal.totalMs)}` : ''}</span>
-        </div>
-        <div className="stat">
-          <span className="stat-num">{entries.filter((e) => e.rank === 1).length}</span>
-          <span className="stat-label">records{pos('records') ? ` · n°${pos('records')!.position}` : ''}</span>
-        </div>
-        <div className="stat">
-          <span className="stat-num">{formatNumber(player.score)}</span>
-          <span className="stat-label">points{pos('points') ? ` · n°${pos('points')!.position}` : ''}</span>
-        </div>
-        <div className="stat"><span className="stat-num">{entries.length}/{COURSES.length}</span><span className="stat-label">circuits joués</span></div>
+      <div className="seg" role="tablist">
+        <button role="tab" aria-selected={tab === 'temps'} onClick={() => setTab('temps')}>Meilleurs temps</button>
+        <button role="tab" aria-selected={tab === 'succes'} onClick={() => setTab('succes')}>
+          Exploits {unlocks && <small>{unlocks.successes.size}/{SUCCESSES.length}</small>}
+        </button>
+        <button role="tab" aria-selected={tab === 'titres'} onClick={() => setTab('titres')}>
+          Titres {unlocks && <small>{unlocks.titles.size}/{TITLES.length}</small>}
+        </button>
       </div>
 
-      <section className="card">
-        <h2>Badges <span className="muted small">{owned.size}/{BADGES.length}</span></h2>
-        <div className="badge-grid">
-          {BADGES.map((b) => (
-            <div key={b.id} className={`badge ${owned.has(b.id) ? 'on' : 'off'}`} title={b.how}>
-              <span className="badge-icon" aria-hidden>{b.icon}</span>
-              <span className="badge-name">{b.name}</span>
-              <span className="badge-how">{b.how}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="card">
-        <h2>Meilleurs temps</h2>
-        {sorted.length === 0 ? (
-          <p className="empty">{isMe ? <>Aucun temps validé pour l'instant. <Link to="/poster">Poste ton premier temps</Link> !</> : 'Aucun temps validé pour l’instant.'}</p>
-        ) : (
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Circuit</th>
-                  <th className="num">Place</th>
-                  <th className="num">Temps</th>
-                  <th className="num">Points</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sorted.map((e) => (
-                  <tr key={e.courseId}>
-                    <td>
-                      <Link to={`/circuit/${e.courseId}`} className="record-course">
-                        <CourseThumb id={e.courseId} size="sm" /> {COURSE_BY_ID[e.courseId]?.name}
-                      </Link>
-                    </td>
-                    <td className="num"><RankCell rank={e.rank} /></td>
-                    <td className="num mono strong">{formatTime(e.timeMs)}</td>
-                    <td className="num">{formatNumber(e.points)}</td>
+      {tab === 'temps' && (
+        <section className="card">
+          {sorted.length === 0 ? (
+            <p className="empty">{isMe ? <>Aucun temps validé pour l'instant. <Link to="/poster">Poste ton premier temps</Link> !</> : 'Aucun temps validé pour l’instant.'}</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Circuit</th>
+                    <th className="num">Place</th>
+                    <th className="num">Temps</th>
+                    <th className="num"><span className="mc-long">Médaille</span><span className="mc-short">Méd.</span></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                </thead>
+                <tbody>
+                  {sorted.map((e) => (
+                    <tr key={e.courseId}>
+                      <td>
+                        <Link to={`/circuit/${e.courseId}`} className="record-course">
+                          <CourseThumb id={e.courseId} size="sm" /> {COURSE_BY_ID[e.courseId]?.name}
+                        </Link>
+                      </td>
+                      <td className="num"><RankCell rank={e.rank} /></td>
+                      <td className="num mono strong">{formatTime(e.timeMs)}</td>
+                      <td className="num"><MedalChip courseId={e.courseId} timeMs={e.timeMs} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
 
-      {isMe && myTimes && myTimes.length > 0 && (
+      {tab === 'succes' && (
+        <section className="card">
+          {unlocks && progress ? (
+            <SuccessGrid unlocks={unlocks} isMe={isMe} showcase={progress.showcase.filter((x) => unlocks.successes.has(x))} onShowcase={isMe ? setCase : undefined} />
+          ) : <Loading error={prog.error} />}
+        </section>
+      )}
+
+      {tab === 'titres' && (
+        <section className="card">
+          {unlocks && progress ? (
+            <TitleList unlocks={unlocks} isMe={isMe} current={title?.id ?? null} onWear={isMe ? wear : undefined} lost={progress?.lostTitles ?? []} />
+          ) : <Loading error={prog.error} />}
+        </section>
+      )}
+
+      {tab === 'temps' && isMe && myTimes && myTimes.length > 0 && (
         <section className="card">
           <h2>Mes envois</h2>
           <ul className="sent-list">

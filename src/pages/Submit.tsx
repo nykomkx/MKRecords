@@ -1,27 +1,63 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { Loading, useSession } from '../components/common'
+import { Loading, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
-import { COURSE_BY_ID, courseGroups } from '../lib/courses'
+import { COURSE_BY_ID, COURSES, pickerGroups } from '../lib/courses'
 import { compressImage } from '../lib/image'
-import { formatNumber, formatTime, parseTime, pointsForRank, PROOF_RANK } from '../lib/rules'
+import { coinLines, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal } from '../lib/medals'
+import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
+import { Champi } from '../components/Secrets'
+
+const nf = (n: number) => n.toLocaleString('fr-FR')
+const BY_NAME = [...COURSES].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+
+function MedalBall({ medal, big = false }: { medal: Medal; big?: boolean }) {
+  const [a, b, c] = MEDAL_SHADES[medal.id]
+  return (
+    <span className={big ? 'medal-big' : 'medal-ball'} style={{ background: `radial-gradient(circle at 35% 30%, ${a}, ${b} 58%, ${c})`, '--glow': b } as React.CSSProperties} aria-hidden>
+      ★
+    </span>
+  )
+}
+
+interface Win {
+  result: SubmitResult
+  timeMs: number
+  courseId: string
+  medal: Medal
+  lines: [string, number][]
+  video: boolean
+}
 
 export default function Submit() {
   const { session, loading, refresh } = useSession()
+  const { wallet, refreshWallet } = useWallet()
   const [params] = useSearchParams()
+  const groups = useMemo(() => pickerGroups(), [])
   const [courseId, setCourseId] = useState(params.get('circuit') ?? '')
+  const [groupIdx, setGroupIdx] = useState(() => Math.max(0, groups.findIndex((g) => g.courses.some((c) => c.id === courseId))))
   const [timeText, setTimeText] = useState('')
   const [photo, setPhoto] = useState<Blob | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [photoBusy, setPhotoBusy] = useState(false)
   const [videoUrl, setVideoUrl] = useState('')
   const [rank, setRank] = useState<number | null>(null)
+  const [myBest, setMyBest] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [result, setResult] = useState<SubmitResult | null>(null)
+  const [win, setWin] = useState<Win | null>(null)
+  const cupsRef = useRef<HTMLDivElement>(null)
 
   const timeMs = parseTime(timeText)
+  const me = session?.profile?.id
+
+  // Mon meilleur temps actuel sur ce circuit (pour ne donner les pièces d'une médaille qu'une fois).
+  useEffect(() => {
+    setMyBest(null)
+    if (!courseId || !me) return
+    api.getCourseLeaderboard(courseId).then((list) => setMyBest(list.find((e) => e.playerId === me)?.timeMs ?? null)).catch(() => {})
+  }, [courseId, me])
 
   useEffect(() => {
     setRank(null)
@@ -34,7 +70,19 @@ export default function Submit() {
   if (!session) return <Navigate to="/connexion" replace />
   if (!session.profile) return <Navigate to="/bienvenue" replace />
 
+  const group = groups[groupIdx]
   const needsProof = rank !== null && rank <= PROOF_RANK
+  const medal = courseId && timeMs ? medalFor(courseId, timeMs) : null
+  const before = myBest !== null && courseId ? medalFor(courseId, myBest) : null
+  const notBetter = myBest !== null && timeMs !== null && timeMs >= myBest
+  const lines = medal ? coinLines(medal, before, wallet?.paidToday ?? 0, !!photo && !videoUrl.trim()) : []
+  const total = lines.reduce((a, l) => a + l[1], 0)
+
+  function chooseCourse(id: string) {
+    setCourseId(id)
+    const gi = groups.findIndex((g) => g.courses.some((c) => c.id === id))
+    if (gi >= 0 && !groups[gi].courses.some((c) => c.id === courseId)) setGroupIdx(gi)
+  }
 
   async function onPhoto(file: File | undefined) {
     setError(null)
@@ -56,13 +104,16 @@ export default function Submit() {
     setError(null)
     if (!courseId) return setError('Choisis un circuit.')
     if (!timeMs) return setError('Écris ton temps comme sur l’écran du jeu, par exemple 1:52.384.')
+    if (notBetter) return setError(`Ton meilleur temps ici est déjà ${formatTime(myBest!)}. Seul un temps plus rapide compte.`)
     if (needsProof && !photo) return setError('Ce temps entre dans le top 10 : ajoute une photo de l’écran de fin.')
     const video = videoUrl.trim()
     if (video && !/^https:\/\//.test(video)) return setError('Le lien vidéo doit commencer par https://')
     setBusy(true)
     try {
-      setResult(await api.submitTime({ courseId, timeMs, photo, videoUrl: video || null }))
+      const result = await api.submitTime({ courseId, timeMs, photo, videoUrl: video || null })
+      setWin({ result, timeMs, courseId, medal: medal!, lines, video: !!video && (lines[0]?.[1] ?? 0) > 0 })
       await refresh()
+      await refreshWallet()
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -70,112 +121,205 @@ export default function Submit() {
     }
   }
 
-  function reset() {
-    setResult(null)
+  function again() {
+    setWin(null)
     setTimeText('')
     setPhoto(null)
     setPhotoUrl(null)
     setVideoUrl('')
-  }
-
-  if (result) {
-    return (
-      <div className="card result-card">
-        {result.status === 'approved' ? (
-          <>
-            <div className="result-emoji">🏁</div>
-            <h1>Temps validé !</h1>
-            <p className="lead">
-              Tu es <b>n°{result.rank}</b> sur {COURSE_BY_ID[courseId]?.name} et tu gagnes{' '}
-              <b>{formatNumber(pointsForRank(result.rank))} points</b>.
-            </p>
-          </>
-        ) : (
-          <>
-            <div className="result-emoji">🔍</div>
-            <h1>Temps en vérification</h1>
-            <p className="lead">
-              Ce temps te placerait <b>n°{result.rank}</b> sur {COURSE_BY_ID[courseId]?.name}. Comme il entre dans le top 10,
-              ta photo va être vérifiée. Il apparaîtra au classement dès qu'il sera validé.
-            </p>
-          </>
-        )}
-        <div className="hero-actions center">
-          <button className="btn btn-primary" onClick={reset}>Poster un autre temps</button>
-          <Link to={`/circuit/${courseId}`} className="btn btn-ghost">Voir le classement du circuit</Link>
-          <Link to={`/joueur/${session.profile.id}`} className="btn btn-ghost">Mon profil</Link>
-        </div>
-      </div>
-    )
+    setMyBest(win?.timeMs ?? null)
   }
 
   return (
-    <>
+    <div className="submit-page">
       <div className="page-head">
-        <h1>Poster un temps</h1>
+        <h1>Poster un temps <Champi spot="poster" /></h1>
         <p className="lead">Contre-la-montre, 150cc. Seul ton meilleur temps sur chaque circuit compte.</p>
       </div>
-      <form className="card form" onSubmit={onSubmit}>
-        <label className="field">
-          <span>Circuit</span>
-          <select value={courseId} onChange={(e) => setCourseId(e.target.value)} required>
-            <option value="">Choisis un circuit…</option>
-            {courseGroups().map((g) => (
-              <optgroup key={g.name} label={g.name}>
-                {g.courses.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </optgroup>
+      <form className="submit-form" onSubmit={onSubmit}>
+        <section className="card step">
+          <div className="step-label"><b>1</b> Circuit</div>
+          <label className="pick">
+            <span className="sr-only">Choisir le circuit dans la liste</span>
+            <select value={courseId} onChange={(e) => chooseCourse(e.target.value)}>
+              <option value="">Choisis un circuit (A à Z)…</option>
+              {BY_NAME.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </label>
+          <div className="or"><span>ou par coupe</span></div>
+          <div className="cup-pills" ref={cupsRef} role="group" aria-label="Coupes">
+            {groups.map((g, i) => (
+              <button
+                type="button"
+                key={g.name}
+                className="cup-pill"
+                style={{ '--c': g.colors[0] } as React.CSSProperties}
+                aria-pressed={i === groupIdx}
+                onClick={(e) => { setGroupIdx(i); e.currentTarget.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }) }}
+              >
+                {g.emoji} {g.short}
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
+          <div className="tiles">
+            {group.courses.map((c) => (
+              <button
+                type="button"
+                key={c.id}
+                className="tile"
+                style={{ '--c': group.colors[0], '--c2': group.colors[1] } as React.CSSProperties}
+                aria-pressed={c.id === courseId}
+                onClick={() => setCourseId(c.id)}
+              >
+                <span className="nm">{c.name}</span>
+                <span className="ok">✓</span>
+              </button>
+            ))}
+          </div>
+        </section>
 
-        <label className="field">
-          <span>Ton temps</span>
+        <section className="card step">
+          <label className="step-label" htmlFor="time"><b>2</b> Ton temps</label>
           <input
-            className="mono time-input"
-            inputMode="decimal"
+            id="time"
+            className="time-big"
+            inputMode="numeric"
+            pattern="[0-9:.]*"
+            autoComplete="off"
+            maxLength={8}
             placeholder="1:52.384"
             value={timeText}
-            onChange={(e) => setTimeText(e.target.value)}
-            required
+            onChange={(e) => setTimeText(formatTimeInput(e.target.value))}
           />
-          <small>Minutes, secondes et millièmes, comme sur l'écran de fin.</small>
-        </label>
-
-        {timeMs && courseId && rank !== null && (
-          <div className={`preview ${needsProof ? 'hot' : ''}`}>
-            {formatTime(timeMs)} te placerait <b>n°{rank}</b> : <b>{formatNumber(pointsForRank(rank))} points</b>.
-            {needsProof ? ' C’est le top 10 : la photo est obligatoire.' : ' Publié tout de suite.'}
+          <p className="hint">Tape seulement les chiffres, par exemple 152384 pour 1:52.384. Les : et le . se mettent tout seuls.</p>
+          <div className={`live ${needsProof ? 'hot' : ''}`} aria-live="polite">
+            {!courseId ? (
+              <div><strong>Choisis d’abord un circuit</strong></div>
+            ) : !timeMs || !medal ? (
+              <div><strong>Écris ton temps</strong><small>Par exemple 1:52.384</small></div>
+            ) : notBetter ? (
+              <div><strong>Pas mieux que ton record</strong><small>Ton meilleur temps ici : {formatTime(myBest!)}</small></div>
+            ) : (
+              <>
+                <MedalBall medal={medal} />
+                <div>
+                  <strong>{rank === 1 && medal.id === 'diamant' ? 'Nouveau record de France !' : `Médaille ${medal.name}${rank ? ` · n°${rank}` : ''}`}</strong>
+                  <small>{needsProof ? 'Top 10 : la photo est obligatoire.' : 'Publié tout de suite.'}</small>
+                  <span className="gain"><span className="coin" />+{nf(total)} pièces</span>
+                </div>
+              </>
+            )}
           </div>
-        )}
+        </section>
 
-        <div className="field">
-          <span>Photo de l'écran de fin {needsProof ? <em className="req">obligatoire</em> : <em>facultative</em>}</span>
+        <section className="card step">
+          <div className="step-label">
+            <b>3</b> Preuves {needsProof ? <em className="req">photo obligatoire</em> : <em className="opt">photo facultative</em>} <span className="bonus"><span className="coin" />+{PHOTO_COINS} pièces</span>
+          </div>
           <label className="upload">
             <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
-            {photoUrl ? (
-              <img src={photoUrl} alt="Aperçu de la photo" />
-            ) : (
-              <span>{photoBusy ? 'Réduction de la photo…' : '📷 Prendre ou choisir une photo'}</span>
-            )}
+            {photoUrl ? <img src={photoUrl} alt="Aperçu de ta photo" /> : <span>{photoBusy ? 'Réduction de la photo…' : '📷 Prendre ou choisir une photo de l’écran de fin'}</span>}
           </label>
-          <small>
+          <p className="hint">
             Une photo au téléphone suffit, tant que le temps et le circuit se lisent bien.
             {photo && ` Photo réduite à ${Math.round(photo.size / 1024)} Ko.`}
-          </small>
-        </div>
-
-        <label className="field">
-          <span>Lien vidéo <em>facultatif, +20 % d'XP</em></span>
-          <input type="url" placeholder="https://youtu.be/…" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
-        </label>
+          </p>
+          <label className="video-label" htmlFor="video">
+            Lien vidéo <em className="opt">facultatif</em> <span className="bonus"><span className="coin" />+{VIDEO_COINS} pièces</span>
+          </label>
+          <input id="video" type="url" placeholder="https://youtu.be/…" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
+          <p className="hint">Le staff regarde chaque vidéo avant de la publier. Les {VIDEO_COINS} pièces arrivent une fois la vidéo validée, à la place des {PHOTO_COINS} de la photo. Les preuves rapportent seulement quand le temps rapporte.</p>
+        </section>
 
         {error && <p className="notice error">{error}</p>}
-        <button className="btn btn-primary btn-lg" disabled={busy || photoBusy}>
-          {busy ? 'Envoi…' : 'Envoyer mon temps'}
-        </button>
+        <button className="btn btn-primary btn-lg send" disabled={busy || photoBusy}>{busy ? 'Envoi…' : 'Envoyer mon temps'}</button>
       </form>
-    </>
+
+      {win && <WinScreen win={win} onAgain={again} />}
+    </div>
   )
+}
+
+function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const again = useRef<HTMLButtonElement>(null)
+  const pending = win.result.status === 'pending'
+  const record = win.result.rank === 1 && win.medal.id === 'diamant'
+  const total = win.lines.reduce((a, l) => a + l[1], 0)
+  const [count, setCount] = useState(0)
+  const course = COURSE_BY_ID[win.courseId]
+
+  useEffect(() => {
+    again.current?.focus()
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const t0 = performance.now()
+    let raf = 0
+    const tick = (now: number) => {
+      const k = reduce ? 1 : Math.min(1, Math.max(0, (now - t0 - 700) / 1100))
+      setCount(Math.round(total * (1 - Math.pow(1 - k, 3))))
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    if (!reduce && canvas.current) confetti(canvas.current, record ? 260 : win.medal.id === 'fer' ? 40 : 150, MEDAL_SHADES[win.medal.id])
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onAgain()
+    document.addEventListener('keydown', onKey)
+    return () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey) }
+  }, [])
+
+  return (
+    <div className="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <canvas ref={canvas} />
+      <div className="win-in">
+        <div className="rays" />
+        <MedalBall medal={win.medal} big />
+        <h2 id="winTitle">{pending ? 'Temps en vérification' : record ? 'Nouveau record de France !' : `Médaille ${win.medal.name} !`}</h2>
+        <p className="sub">
+          <span className="mono">{formatTime(win.timeMs)}</span> sur {course?.name} · n°{win.result.rank}
+        </p>
+        <div className="total"><span className="coin" />+{nf(count)}</div>
+        <div className="lines">
+          {win.lines.map(([label, n]) => (
+            <div className="line" key={label}><span>{label}</span><span>+{nf(n)}</span></div>
+          ))}
+          {pending && (
+            <div className="line wait"><span>Top 10 : ta photo va être vérifiée. Les pièces arrivent une fois le temps validé.</span></div>
+          )}
+          {win.video && (
+            <div className="line wait"><span>Lien vidéo · en vérification par le staff</span><span>+{VIDEO_COINS} plus tard</span></div>
+          )}
+        </div>
+        <div className="acts">
+          <button ref={again} className="p" onClick={onAgain}>Poster un autre temps</button>
+          <Link className="g" to={`/circuit/${win.courseId}`}>Voir le classement du circuit</Link>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function confetti(cv: HTMLCanvasElement, n: number, shades: [string, string, string]) {
+  const ctx = cv.getContext('2d')
+  if (!ctx) return
+  const d = Math.min(devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight
+  cv.width = W * d
+  cv.height = H * d
+  ctx.setTransform(d, 0, 0, d, 0, 0)
+  const cols = [shades[1], shades[0], '#ff2e7e', '#2457ff', '#ffc41f', '#10b981']
+  const P = Array.from({ length: n }, () => ({ x: W / 2, y: H * 0.3, vx: (Math.random() - 0.5) * 13, vy: -Math.random() * 13 - 3, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, s: 5 + Math.random() * 6, c: cols[(Math.random() * cols.length) | 0] }))
+  let last = performance.now(), life = 0
+  const step = (now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000) * 60
+    last = now
+    life += dt
+    ctx.clearRect(0, 0, W, H)
+    for (const p of P) {
+      p.vy += 0.32 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore()
+    }
+    if (life < 260 && cv.isConnected) requestAnimationFrame(step)
+    else ctx.clearRect(0, 0, W, H)
+  }
+  requestAnimationFrame(step)
 }

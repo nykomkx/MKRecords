@@ -1,58 +1,94 @@
-import { BADGES, formatNumber, TIERS } from '../lib/rules'
 import { COURSES } from '../lib/courses'
-import { RANKING_KINDS } from '../lib/rankings'
+import { MEDALS } from '../lib/medals'
+import { Champi } from '../components/Secrets'
 
-const POINTS: [string, number][] = [
-  ['1er', 2000], ['2e', 800], ['3e', 650], ['4e et 5e', 500], ['6e à 10e', 350], ['11e à 25e', 150], ['26e à 50e', 75], ['51e et au-delà', 25],
+const COINS: [string, string][] = [
+  ['Venir sur le site', '10 par jour'],
+  ['7 jours de suite', '+50'],
+  ['Premier temps sur un circuit', '15'],
+  ['Amélioration de ton temps (5 payées par jour)', '15'],
+  ['Photo de preuve (sur un temps qui rapporte)', '+5'],
+  ['Vidéo validée par le staff (remplace la photo)', '+10'],
+  ['Médaille Bronze, une seule fois par circuit', '10'],
+  ['Médaille Argent', '+25'],
+  ['Médaille Or', '+50'],
+  ['Médaille Diamant', '+100'],
+  ['Exploit commun / rare / épique', '10 / 30 / 75'],
+  ['Exploit légendaire / mythique', '250 / 1 000'],
 ]
 
 export default function Rules() {
   return (
     <>
       <div className="page-head">
-        <h1>Règles</h1>
+        <h1>Règles <Champi spot="regles" /></h1>
         <p className="lead">Contre-la-montre de Mario Kart World, 150cc, sur les {COURSES.length} circuits.</p>
       </div>
 
       <section className="card">
-        <h2>Trois classements généraux</h2>
-        <ul className="plain">
-          {RANKING_KINDS.map((k) => (
-            <li key={k.id}><b>{k.label} :</b> {k.help}</li>
-          ))}
-        </ul>
+        <h2>Les trois classements</h2>
+        <p>Chaque classement récompense une façon différente d'être fort. Tu peux être bien placé dans l'un sans l'être dans les autres.</p>
+
+        <h3>⏱️ Temps total</h3>
+        <p>
+          On additionne tes meilleurs temps sur les {COURSES.length} circuits. Le plus petit total gagne. Pour apparaître dans ce
+          classement, il faut avoir posté un temps sur <b>chacun des {COURSES.length} circuits</b> : c'est le classement des joueurs complets.
+        </p>
+
+        <h3>👑 Records</h3>
+        <p>
+          On regarde ta <b>place</b> sur chaque circuit, face aux autres joueurs. Ce qui compte d'abord, c'est le nombre de circuits où
+          tu es <b>n°1</b>. À égalité de n°1, on départage au nombre de 2e places, puis au nombre de 3e places.
+        </p>
+        <p className="example">
+          Exemple : Léa est n°1 sur 3 circuits. Tom est n°1 sur 2 circuits mais 2e sur 10 circuits. Léa passe devant, car les n°1
+          comptent avant tout. Il suffit d'une place sur un podium (1re, 2e ou 3e) pour apparaître dans ce classement.
+        </p>
+
+        <h3>🏅 Médailles</h3>
+        <p>
+          Sur chaque circuit, ta meilleure médaille rapporte des points : <b>Diamant 5</b>, <b>Or 3</b>, <b>Argent 2</b>, <b>Bronze 1</b>.
+          On additionne tout, le plus gros total gagne. À égalité, celui qui a le plus de Diamant passe devant, puis le plus d'Or.
+          Ici, les autres joueurs ne comptent pas : seul ton temps face au temps de référence compte.
+        </p>
+        <p className="example">
+          Exemple : un joueur avec 47 médailles d'Argent et aucune d'Or a 47 × 2 = <b>94 points</b>. Il passe devant un joueur qui
+          a 20 Or (60 points), mais derrière un joueur qui a 20 Diamant (100 points).
+        </p>
       </section>
 
       <div className="grid-2">
         <section className="card">
-          <h2>Points par place</h2>
+          <h2>Médailles</h2>
           <p>
-            Sur chaque circuit, seul ton meilleur temps compte. Il rapporte les points de ta place <b>actuelle</b> : si quelqu'un
-            te dépasse, tes points baissent. Ton score est la somme sur tous les circuits (maximum {formatNumber(COURSES.length * 2000)}).
+            Sur chaque circuit, ton meilleur temps est comparé au <b>temps de référence</b> (le record de France). Plus tu en es proche,
+            meilleure est la médaille. Une médaille gagnée est à toi pour toujours, et elle compte aussi pour celles en dessous.
+          </p>
+          <p className="example">
+            Exemple sur un circuit dont la référence est 2:00.000 : Diamant jusqu'à 2:01.500, Or jusqu'à 2:03.000, Argent jusqu'à
+            2:06.000, Bronze jusqu'à 2:12.000.
           </p>
           <table className="table small-table">
             <tbody>
-              {POINTS.map(([r, p]) => (
-                <tr key={r}><td>{r}</td><td className="num mono strong">{formatNumber(p)}</td></tr>
+              {MEDALS.map((m) => (
+                <tr key={m.id}>
+                  <td><span className="medal-dot" style={{ background: m.color }} /> {m.name}</td>
+                  <td className="num">{m.pct === Infinity ? 'n’importe quel temps' : `jusqu’à ${String(m.pct).replace('.', ',')} % plus lent`}</td>
+                </tr>
               ))}
             </tbody>
           </table>
         </section>
 
         <section className="card">
-          <h2>Niveaux</h2>
-          <p>
-            Ton niveau suit le meilleur score que tu aies jamais atteint : il ne redescend jamais. Une vidéo ajoute 20 % des points
-            du circuit, pour le niveau seulement.
-          </p>
+          <h2>Pièces</h2>
+          <p>Les pièces servent à acheter des bannières dans la boutique. Pas de vrai argent : tout se gagne en jouant.</p>
+          <p className="example">Tu peux poster autant de temps que tu veux. Seules les 5 premières améliorations de la journée rapportent 15 pièces (tous circuits confondus) ; les médailles, elles, sont toujours payées.</p>
+          <p className="example">Une médaille donne aussi les pièces de celles en dessous : un Diamant du premier coup rapporte 10 + 25 + 50 + 100 = 185 pièces. Si tu passes ensuite d'Or à Diamant, tu touches les 100 qui manquent.</p>
           <table className="table small-table">
             <tbody>
-              {TIERS.map((t) => (
-                <tr key={t.name}>
-                  <td><span className="tier-dot" style={{ background: t.color }} /> {t.name}</td>
-                  <td className="muted">niv. {t.from === t.to ? t.from : `${t.from} à ${t.to}`}</td>
-                  <td className="num mono">{formatNumber(t.xp)} XP</td>
-                </tr>
+              {COINS.map(([what, much]) => (
+                <tr key={what}><td>{what}</td><td className="num mono strong">{much}</td></tr>
               ))}
             </tbody>
           </table>
@@ -64,22 +100,9 @@ export default function Rules() {
         <ul className="plain">
           <li>Hors du top 10, ton temps est publié tout de suite. La photo est facultative.</li>
           <li>Pour entrer dans le top 10 d'un circuit, une photo de l'écran de fin est obligatoire (le temps et le circuit doivent se lire). Le temps est publié après vérification.</li>
-          <li>Une vidéo n'est jamais obligatoire, mais elle rapporte de l'XP en plus.</li>
+          <li>Une vidéo n'est jamais obligatoire. Le staff regarde chaque vidéo avant de la publier, et les 10 pièces arrivent une fois la vidéo validée.</li>
           <li>Un seul compte par joueur : ton code ami Switch ne peut servir qu'à un compte. Les doubles comptes et les faux temps sont exclus.</li>
         </ul>
-      </section>
-
-      <section className="card">
-        <h2>Badges</h2>
-        <div className="badge-grid">
-          {BADGES.map((b) => (
-            <div key={b.id} className="badge on">
-              <span className="badge-icon" aria-hidden>{b.icon}</span>
-              <span className="badge-name">{b.name}</span>
-              <span className="badge-how">{b.how}</span>
-            </div>
-          ))}
-        </div>
       </section>
     </>
   )

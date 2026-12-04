@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import { CourseThumb } from '../components/common'
 import { courseGroups } from '../lib/courses'
+import { Champi } from '../components/Secrets'
 
 export default function Courses() {
   return (
     <>
       <div className="page-head">
-        <h1>Circuits</h1>
+        <h1>Circuits <Champi spot="circuits" /></h1>
         <p className="lead">Choisis un circuit pour voir son classement et poster ton temps.</p>
       </div>
       {courseGroups().map((g) => (

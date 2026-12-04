@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
-import { COURSE_BY_ID, courseHue } from '../lib/courses'
-import { flag, levelInfo } from '../lib/rules'
-import type { Session } from '../lib/types'
+import { COURSE_BY_ID, GROUP_COLORS } from '../lib/courses'
+import { levelInfo } from '../lib/rules'
+import type { DailyResult, Session, Wallet } from '../lib/types'
 
 /* ---------- Session ---------- */
 
@@ -29,6 +29,54 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 }
 
 export const useSession = () => useContext(Ctx)
+
+/* ---------- Porte-monnaie ---------- */
+
+interface WalletCtx {
+  wallet: Wallet | null
+  refreshWallet: () => Promise<void>
+  /** Pièces du jour reçues à l'ouverture du site (pour le petit message). */
+  daily: DailyResult | null
+  clearDaily: () => void
+}
+const WCtx = createContext<WalletCtx>({ wallet: null, refreshWallet: async () => {}, daily: null, clearDaily: () => {} })
+
+export function WalletProvider({ children }: { children: ReactNode }) {
+  const { session } = useSession()
+  const [wallet, setWallet] = useState<Wallet | null>(null)
+  const [daily, setDaily] = useState<DailyResult | null>(null)
+  const hasProfile = !!session?.profile
+  const refreshWallet = useCallback(async () => {
+    setWallet(hasProfile ? await api.getWallet().catch(() => null) : null)
+  }, [hasProfile])
+  useEffect(() => {
+    if (!hasProfile) {
+      setWallet(null)
+      return
+    }
+    let alive = true
+    api
+      .claimDaily()
+      .then((d) => alive && d.coins > 0 && setDaily(d))
+      .catch(() => {})
+      .finally(() => alive && void refreshWallet())
+    return () => {
+      alive = false
+    }
+  }, [hasProfile, refreshWallet])
+  useEffect(() => {
+    if (!daily) return
+    const t = setTimeout(() => setDaily(null), 6000)
+    return () => clearTimeout(t)
+  }, [daily])
+  return <WCtx.Provider value={{ wallet, refreshWallet, daily, clearDaily: () => setDaily(null) }}>{children}</WCtx.Provider>
+}
+
+export const useWallet = () => useContext(WCtx)
+
+export function Coin({ size = 16 }: { size?: number }) {
+  return <span className="coin" style={{ width: size, height: size }} aria-hidden />
+}
 
 /* ---------- Chargement de données ---------- */
 
@@ -69,9 +117,6 @@ export function LevelChip({ xp }: { xp: number }) {
 export function PlayerLink({ id, pseudo, country, xp }: { id: string; pseudo: string; country: string; xp?: number }) {
   return (
     <Link to={`/joueur/${id}`} className="player-link">
-      <span className="flag" aria-hidden>
-        {flag(country)}
-      </span>
       <span className="pseudo">{pseudo}</span>
       {xp !== undefined && <LevelChip xp={xp} />}
     </Link>
@@ -83,21 +128,11 @@ export function RankCell({ rank }: { rank: number }) {
   return <span className={`rank ${cls}`}>{rank}</span>
 }
 
+/** Petit trait à la couleur de la coupe (pas d'icône, pas d'image du jeu). */
 export function CourseThumb({ id, size = 'md' }: { id: string; size?: 'sm' | 'md' }) {
   const c = COURSE_BY_ID[id]
-  const hue = courseHue(id)
-  const initials = (c?.name ?? id)
-    .replace(/[^A-Za-z0-9 ]/g, '')
-    .split(' ')
-    .filter(Boolean)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 3)
-  return (
-    <span className={`course-thumb ${size}`} style={{ '--h': hue } as React.CSSProperties} aria-hidden>
-      {initials}
-    </span>
-  )
+  const [c1, c2] = (c && GROUP_COLORS[c.cup]) || ['#8a93a3', '#c8d2e6']
+  return <span className={`course-bar ${size}`} style={{ background: `linear-gradient(180deg, ${c1}, ${c2})` }} aria-hidden />
 }
 
 export function LevelBar({ xp }: { xp: number }) {

@@ -2,6 +2,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { ApiError, type Api, type CourseEntry, type MyProfile, type RankedPlayer } from './types'
 
+import type { PlayerProgress } from './achievements'
+
 const ERRORS: Record<string, string> = {
   not_logged_in: 'Tu dois être connecté.',
   no_profile: 'Termine ton inscription avant de poster un temps.',
@@ -14,6 +16,13 @@ const ERRORS: Record<string, string> = {
   pseudo_taken: 'Ce pseudo est déjà pris.',
   friend_code_taken: 'Ce code ami est déjà utilisé par un autre compte.',
   forbidden: "Tu n'as pas accès à cette page.",
+  not_enough_coins: 'Pas assez de pièces.',
+  not_in_shop: 'Cette bannière n’est plus en vente.',
+  already_owned: 'Tu l’as déjà.',
+  needs_time: 'Poste d’abord un temps sur ce circuit pour acheter son titre.',
+  not_owned: 'Tu n’as pas encore cette bannière.',
+  needs_courses: 'Il faut avoir posté un temps sur plus de circuits pour acheter cette bannière.',
+  unknown_banner: 'Bannière introuvable.',
   review_faster_first: "Un temps plus rapide attend sur ce circuit : vérifie-le d'abord.",
 }
 
@@ -97,7 +106,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
     async getPlayer(id) {
       const { data: p } = await sb
         .from('profiles')
-        .select('id, pseudo, country, score, peak_xp, created_at, youtube_url, twitch_url, mkc_url')
+        .select('id, pseudo, country, score, peak_xp, created_at, youtube_url, twitch_url, mkc_url, banner_id, avatar_url')
         .eq('id', id)
         .maybeSingle()
       if (!p) return null
@@ -113,7 +122,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
         myTimes = (data ?? []).map((t: any) => ({ id: t.id, courseId: t.course_id, timeMs: t.time_ms, status: t.status, createdAt: t.created_at, reviewNote: t.review_note }))
       }
       return {
-        player: { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url },
+        player: { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, bannerId: p.banner_id, avatarUrl: p.avatar_url },
         position: summary.data?.position ?? null,
         entries: (entries.data ?? []).map(toEntry),
         badges: (badges.data ?? []).map((b: any) => ({ id: b.badge_id, earnedAt: b.earned_at })),
@@ -132,8 +141,10 @@ export function createLiveApi(url: string, anonKey: string): Api {
       if (!user) return null
       const { data: prof } = await sb.rpc('my_profile')
       const p = prof as any
+      // Reprend la photo Discord (elle peut changer d'une connexion à l'autre).
+      if (p) p.avatar_url = (await sb.rpc('sync_avatar')).data ?? null
       const profile: MyProfile | null = p
-        ? { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, friendCode: p.friend_code, isAdmin: p.is_admin }
+        ? { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, avatarUrl: p.avatar_url, friendCode: p.friend_code, isAdmin: p.is_admin }
         : null
       return { userId: user.id, email: user.email ?? null, profile }
     },
@@ -162,6 +173,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
         p_mkc: i.mkcUrl ?? '',
       })
       if (error) fail(error)
+      await sb.rpc('sync_avatar')
     },
     async submitTime(i) {
       let path: string | null = null
@@ -176,6 +188,85 @@ export function createLiveApi(url: string, anonKey: string): Api {
       if (error) fail(error)
       const r = data as any
       return { status: r.status, rank: r.rank }
+    },
+
+    async getWallet() {
+      const { data, error } = await sb.rpc('my_wallet')
+      if (error) fail(error)
+      const w = data as any
+      if (!w) return null
+      return { coins: w.coins, owned: w.owned ?? [], equipped: w.equipped, coursesPlayed: w.courses_played, streak: w.streak, pendingVideos: w.pending_videos, played: w.played ?? [], titles: w.titles ?? [], paidToday: w.paid_today ?? 0 }
+    },
+    async claimSuccesses(ids) {
+      // Le serveur recalcule lui-même les exploits du joueur avant de payer (fonction claim-exploits) :
+      // la liste envoyée par le site sert seulement à éviter un appel inutile.
+      if (!ids.length) return 0
+      const { data, error } = await sb.functions.invoke('claim-exploits', { body: {} })
+      if (error) return 0
+      return (data as { coins?: number })?.coins ?? 0
+    },
+    async claimDaily() {
+      const { data, error } = await sb.rpc('claim_daily')
+      if (error) fail(error)
+      const r = data as any
+      return { coins: r?.coins ?? 0, streak: r?.streak ?? 0 }
+    },
+    async buyBanner(id) {
+      // La boutique du moment est calculée sur le site ; la base vérifie le prix, les pièces et les conditions.
+      const { error } = await sb.rpc('buy_banner', { p_banner: id })
+      if (error) fail(error)
+    },
+    async buyTitle(courseId) {
+      const { error } = await sb.rpc('buy_title', { p_course: courseId })
+      if (error) fail(error)
+    },
+    async equipBanner(id) {
+      const { error } = await sb.rpc('equip_banner', { p_banner: id })
+      if (error) fail(error)
+    },
+
+    async getProgress(id) {
+      const [{ data, error }, lost] = await Promise.all([
+        sb.rpc('player_progress', { p_player: id }),
+        sb.rpc('lost_titles', { p_player: id }),
+      ])
+      if (error) fail(error)
+      if (!data) return null
+      return { ...(data as PlayerProgress), lostTitles: (lost.data as PlayerProgress['lostTitles']) ?? [] }
+    },
+    async setTitle(id) {
+      const { error } = await sb.rpc('set_title', { p_title: id ?? '' })
+      if (error) fail(error)
+    },
+    async setShowcase(ids) {
+      const { error } = await sb.rpc('set_showcase', { p_ids: ids })
+      if (error) fail(error)
+    },
+    async trackEvent(kind, key) {
+      await sb.rpc('track_event', { p_kind: kind, p_key: key ?? null })
+    },
+
+    async sendFeedback(kind, message, page) {
+      const { error } = await sb.rpc('send_feedback', { p_kind: kind, p_message: message, p_page: page })
+      if (error) fail(error)
+    },
+    async listFeedback() {
+      const { data, error } = await sb.rpc('list_feedback')
+      if (error) fail(error)
+      return ((data as any[]) ?? []).map((r) => ({ id: r.id, kind: r.kind, message: r.message, page: r.page, pseudo: r.pseudo, createdAt: r.created_at }))
+    },
+    async closeFeedback(id) {
+      const { error } = await sb.rpc('close_feedback', { p_id: id })
+      if (error) fail(error)
+    },
+    async listVideos() {
+      const { data, error } = await sb.rpc('list_videos')
+      if (error) fail(error)
+      return ((data ?? []) as any[]).map((t) => ({ id: t.id, courseId: t.course_id, timeMs: t.time_ms, playerId: t.player_id, pseudo: t.pseudo, country: t.country, videoUrl: t.video_url, createdAt: t.created_at }))
+    },
+    async reviewVideo(id, ok) {
+      const { error } = await sb.rpc('review_video', { p_id: id, p_ok: ok })
+      if (error) fail(error)
     },
 
     async listPending() {
