@@ -60,6 +60,8 @@ export interface PlayerDetail {
 export interface MyProfile extends PlayerPublic {
   friendCode: string
   isAdmin: boolean
+  /** Dernier changement de pseudo (null = jamais changé depuis l'inscription). */
+  pseudoChangedAt?: string | null
 }
 
 export interface Session {

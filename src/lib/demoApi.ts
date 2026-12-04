@@ -2,7 +2,7 @@
 import { COURSES, RECORD_TITLES } from './courses'
 import { SUCCESS_BY_ID, SUCCESS_COINS } from './achievements'
 import { compute, type RawPlayer, type RawTime } from './engine'
-import { PROOF_RANK } from './rules'
+import { PROOF_RANK, nextPseudoChange } from './rules'
 import { ApiError, type Api, type Feedback, type Session } from './types'
 import { dailyCoins, REF_TIMES, timeCoins } from './medals'
 import { BANNER_BY_ID, BANNERS, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
@@ -185,7 +185,11 @@ export function createDemoApi(): Api {
       if (taken) throw new ApiError('Ce pseudo est déjà pris.')
       const fc = data.players.find((p) => p.id !== ME && p.friendCode === input.friendCode)
       if (fc) throw new ApiError('Ce code ami est déjà utilisé par un autre compte.')
-      const existing = me()
+      const existing = me() as (ReturnType<typeof me> & { pseudoChangedAt?: string | null }) | undefined
+      if (existing && existing.pseudo.toLowerCase() !== input.pseudo.trim().toLowerCase()) {
+        if (nextPseudoChange(existing.pseudoChangedAt)) throw new ApiError('Tu as déjà changé de pseudo il y a moins de 3 mois.')
+        existing.pseudoChangedAt = new Date().toISOString()
+      }
       if (existing) Object.assign(existing, input)
       else
         data.players.push({

@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Loading, useSession } from '../components/common'
 import { DISCORD_URL } from '../components/Layout'
 import { api } from '../lib/api'
-import { formatFriendCodeInput, normalizeFriendCode } from '../lib/rules'
+import { formatFriendCodeInput, nextPseudoChange, normalizeFriendCode } from '../lib/rules'
 
 export default function ProfileForm() {
   const { session, loading, refresh } = useSession()
@@ -18,6 +18,7 @@ export default function ProfileForm() {
   const [mkc, setMkc] = useState(p?.mkcUrl ?? '')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const pseudoLocked = p ? nextPseudoChange(p.pseudoChangedAt) : null
 
   if (loading) return <Loading />
   if (!session) return <Navigate to="/connexion" replace />
@@ -64,7 +65,14 @@ export default function ProfileForm() {
       <form className="card form" onSubmit={onSubmit}>
         <label className="field">
           <span>Pseudo</span>
-          <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={20} placeholder="Ton pseudo de pilote" required />
+          <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={20} placeholder="Ton pseudo de pilote" required disabled={!!pseudoLocked} />
+          <small>
+            {pseudoLocked
+              ? <>Tu as changé de pseudo récemment. Prochain changement possible le {pseudoLocked.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.</>
+              : p
+                ? 'Tu peux changer de pseudo une fois tous les 3 mois.'
+                : 'Choisis-le bien : tu pourras le changer ensuite une fois tous les 3 mois.'}
+          </small>
         </label>
         <label className="field">
           <span>Code ami Switch</span>
