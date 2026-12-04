@@ -98,7 +98,7 @@ export default function Player() {
       {gain > 0 && <div className="daily-toast" role="status"><span className="coin" /> <span><b>+{gain} pièces</b> · exploits débloqués</span></div>}
       <section className="pcard">
         <div className={`hero-profile${showcase.length ? ' has-case' : ''}`}>
-          <Banner id={player.bannerId} className="hp-banner" />
+          <Banner id={isMe && wallet?.equipped ? wallet.equipped : player.bannerId} className="hp-banner" />
           <div className="hp-shade" />
           <div className="hp-content">
             <div className="hp-avatar" aria-hidden>
