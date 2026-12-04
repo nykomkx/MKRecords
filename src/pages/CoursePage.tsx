@@ -25,7 +25,7 @@ export default function CoursePage() {
           </p>
           {leader && (
             <p className="lead">
-              Record : <span className="mono strong">{formatTime(leader.timeMs)}</span> par {leader.pseudo}
+              Record : <span className="mono strong">{formatTime(leader.timeMs)}</span> par <Link to={`/joueur/${leader.playerId}`} className="strong">{leader.pseudo}</Link>
             </p>
           )}
         </div>
