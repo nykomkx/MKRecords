@@ -2,7 +2,7 @@
 // Tout est recalculé à partir de l'historique du joueur : rien ne se perd, sauf les titres de classement
 // (Empereur, Seigneur…) qui passent au nouveau n°1.
 import { COURSES, CUPS, NEW_GROUP, RECORD_TITLES, SNES_GROUP, COURSE_BY_ID } from './courses'
-import { MEDALS, medalFor, type MedalId } from './medals'
+import { MEDALS, isRecord, medalFor, type MedalId } from './medals'
 import { BANNERS, BANNER_BY_ID, DEFAULT_BANNER } from './banners'
 import type { CourseEntry } from './types'
 import type { GeneralRow, RankingKind } from './rankings'
@@ -322,7 +322,7 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
 
   // Titres de classement (temporaires)
   const pos = (k: RankingKind) => ctx.rankings?.[k].find((r) => r.playerId === ctx.playerId)?.position
-  const records = entries.filter((e) => e.rank === 1)
+  const records = entries.filter(isRecord)
   add('Empereur', pos('temps') === 1)
   add('Seigneur', pos('records') === 1)
   add('Monarque', pos('medailles') === 1)

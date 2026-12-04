@@ -4,7 +4,7 @@ import { SUCCESS_BY_ID, SUCCESS_COINS } from './achievements'
 import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
 import { ApiError, type Api, type Feedback, type Session } from './types'
-import { dailyCoins, REF_TIMES, timeCoins } from './medals'
+import { dailyCoins, isRecord, REF_TIMES, timeCoins } from './medals'
 import { BANNER_BY_ID, BANNERS, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
 
 function rng(seed: number) {
@@ -125,7 +125,7 @@ export function createDemoApi(): Api {
       return delay([...state().byCourse.values()].flat())
     },
     async getRecentRecords(limit = 6) {
-      const firsts = [...state().byCourse.values()].map((l) => l[0]).filter(Boolean)
+      const firsts = [...state().byCourse.values()].map((l) => l[0]).filter((e) => e && isRecord(e))
       return delay(firsts.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit))
     },
     async getPlayer(id) {

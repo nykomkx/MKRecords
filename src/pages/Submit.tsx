@@ -205,7 +205,7 @@ export default function Submit() {
               <>
                 <MedalBall medal={medal} />
                 <div>
-                  <strong>{rank === 1 ? 'Nouveau record de France !' : `Médaille ${medal.name}${rank ? ` · n°${rank}` : ''}`}</strong>
+                  <strong>{rank === 1 && medal.id === 'diamant' ? 'Nouveau record de France !' : `Médaille ${medal.name}${rank ? ` · n°${rank}` : ''}`}</strong>
                   <small>{needsProof ? 'Top 10 : la photo est obligatoire.' : 'Publié tout de suite.'}</small>
                   <span className="gain"><span className="coin" />+{nf(total)} pièces</span>
                 </div>
@@ -246,7 +246,7 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const again = useRef<HTMLButtonElement>(null)
   const pending = win.result.status === 'pending'
-  const record = win.result.rank === 1
+  const record = win.result.rank === 1 && win.medal.id === 'diamant'
   const total = win.lines.reduce((a, l) => a + l[1], 0)
   const [count, setCount] = useState(0)
   const course = COURSE_BY_ID[win.courseId]

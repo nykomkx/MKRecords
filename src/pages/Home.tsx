@@ -93,7 +93,7 @@ export default function Home() {
         <h2>Comment ça marche</h2>
         <ol className="steps">
           <li>
-            <b>Connecte-toi</b> avec Discord ou ton e-mail, puis donne ton pseudo, ton pays et ton code ami Switch.
+            <b>Connecte-toi</b> avec Discord ou ton e-mail, puis donne ton pseudo et ton code ami Switch.
           </li>
           <li>
             <b>Poste ton temps</b> en contre-la-montre 150cc. Pour entrer dans le top 10, ajoute une photo de l'écran de fin.

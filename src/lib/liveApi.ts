@@ -1,4 +1,5 @@
 // Mode réel : données stockées dans Supabase.
+import { isRecord } from './medals'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { ApiError, type Api, type CourseEntry, type MyProfile, type RankedPlayer } from './types'
 
@@ -99,9 +100,9 @@ export function createLiveApi(url: string, anonKey: string): Api {
       return out
     },
     async getRecentRecords(limit = 6) {
-      const { data, error } = await sb.from('course_leaderboard').select('*').eq('rank', 1).order('created_at', { ascending: false }).limit(limit)
+      const { data, error } = await sb.from('course_leaderboard').select('*').eq('rank', 1).order('created_at', { ascending: false }).limit(100)
       if (error) fail(error)
-      return (data ?? []).map(toEntry)
+      return (data ?? []).map(toEntry).filter(isRecord).slice(0, limit)
     },
     async getPlayer(id) {
       const { data: p } = await sb
