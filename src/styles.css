@@ -955,3 +955,5 @@ input:disabled { opacity: 0.7; }
   .nav-me .me.me-pill .me-initial, .nav-me .me.me-pill .me-avatar { width: 24px; height: 24px; }
   .me-sub { font-size: 9.5px; }
 }
+/* Chiffres du porte-monnaie bien centrés : sans jambage, ils paraissaient trop hauts (Nicolas, 2026-12-04). */
+.wnum { position: relative; top: 1px; display: inline-flex; align-items: baseline; gap: 5px; }

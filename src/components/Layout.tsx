@@ -71,7 +71,7 @@ function LayoutInner() {
           )}
           {wallet && (
             <Link to="/boutique" className="wallet-pill" onClick={close} title="Tes pièces : dépense-les en boutique">
-              <Coin /> {wallet.coins.toLocaleString('fr-FR')}
+              <Coin /> <span className="wnum">{wallet.coins.toLocaleString('fr-FR')}</span>
             </Link>
           )}
           </div>

@@ -40,7 +40,7 @@ export default function Collection() {
             {wallet.owned.length} bannière{wallet.owned.length > 1 ? 's' : ''} sur {BANNERS.length}. Touche une bannière que tu as pour la mettre sur ton profil.
           </p>
         </div>
-        <Link to="/boutique" className="wallet-big"><Coin size={22} /> {wallet.coins.toLocaleString('fr-FR')} <small>pièces</small></Link>
+        <Link to="/boutique" className="wallet-big"><Coin size={22} /> <span className="wnum">{wallet.coins.toLocaleString('fr-FR')} <small>pièces</small></span></Link>
       </div>
       <div className="equipped card">
         <Banner id={wallet.equipped} className="big" />

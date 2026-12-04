@@ -34,7 +34,7 @@ export default function Shop() {
         </div>
         {wallet ? (
           <span className="wallet-big" title="Tes pièces">
-            <Coin size={22} /> {nf(wallet.coins)} <small>pièces</small>
+            <Coin size={22} /> <span className="wnum">{nf(wallet.coins)} <small>pièces</small></span>
           </span>
         ) : (
           !session?.profile && <Link to="/connexion" className="btn btn-primary">Connecte-toi pour acheter</Link>
