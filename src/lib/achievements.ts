@@ -45,7 +45,7 @@ export const TITLE_GROUPS = ['Classement', 'Progression', 'Maîtres de coupe', '
 
 const RANK_TITLES = T('Classement', [
   // Mythiques = un seul porteur à la fois (Nicolas, 2026-12-04)
-  ['Souverain', 'mythique', 'Être n°1 des trois classements en même temps (temps total, records et médailles)'],
+  ['G.O.A.T', 'mythique', 'Être n°1 des trois classements en même temps (temps total, records et médailles)'],
   ['Empereur', 'mythique', 'Être n°1 du classement temps total'],
   ['Seigneur', 'mythique', 'Être n°1 du classement des records'],
   ['Monarque', 'mythique', 'Être n°1 du classement des médailles'],
@@ -343,7 +343,7 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   add('Empereur', pos('temps') === 1)
   add('Seigneur', pos('records') === 1)
   add('Monarque', pos('medailles') === 1)
-  add('Souverain', pos('temps') === 1 && pos('records') === 1 && pos('medailles') === 1)
+  add('G.O.A.T', pos('temps') === 1 && pos('records') === 1 && pos('medailles') === 1)
   add('Némésis', pos('temps') === 2)
   add('Champion', records.length >= 1)
   add('Divin', records.length >= 5)
