@@ -28,6 +28,8 @@ export interface PlayerProgress {
   secrets: string[]
   titleId: string | null
   showcase: string[]
+  /** Titres de circuit achetés en boutique (identifiants des circuits). */
+  titles?: string[]
 }
 
 export interface TitleDef { id: string; name: string; rar: Rarity; how: string; group: string; temp?: boolean }
@@ -81,7 +83,7 @@ const MASTER_TITLES = T('Maîtres de coupe', [
 ])
 
 const COURSE_TITLES: TitleDef[] = COURSES.map((c) => ({
-  id: 'c:' + c.id, name: RECORD_TITLES[c.id], rar: 'commun', how: 'Poster un temps sur ' + c.name, group: 'Circuits',
+  id: 'c:' + c.id, name: RECORD_TITLES[c.id], rar: 'commun', how: 'Poster un temps sur ' + c.name + ', puis l’acheter en boutique', group: 'Circuits',
 }))
 
 export const TITLES: TitleDef[] = [...RANK_TITLES, ...PROGRESS_TITLES, ...MASTER_TITLES, ...COURSE_TITLES]
@@ -313,7 +315,8 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   add('Diamant brut', maxTier >= 4)
   add('Increvable', p.visitDays >= 100)
   for (const [id, ids] of MASTER_CUPS) if (all(ids, 4)) titles.add(id)
-  for (const c of COURSES) if (best.has(c.id)) titles.add('c:' + c.id)
+  // Titres de circuit : achetés en boutique après un temps sur le circuit (Nicolas, 2026-12-04)
+  for (const id of p.titles ?? []) if (COURSE_BY_ID[id]) titles.add('c:' + id)
 
   // Titres de classement (temporaires)
   const pos = (k: RankingKind) => ctx.rankings?.[k].find((r) => r.playerId === ctx.playerId)?.position
@@ -429,14 +432,15 @@ export const BONUS_ONLY = new Set(['regne-absolu'])
 export const SUCCESS_COINS: Record<Rarity, number> = { commun: 10, rare: 30, epique: 75, legendaire: 250, mythique: 1000 }
 
 /** Complétion du profil (règle de Nicolas, 2026-12-04) : toutes les bannières de la boutique
- *  (la Classique offerte ne compte pas) + tous les succès non cachés = 100 %.
+ *  (la Classique offerte ne compte pas) + les 48 titres de circuit + tous les succès non cachés = 100 %.
  *  Les succès cachés font monter jusqu'à 120 %. Arrondi vers le bas : 100 % seulement quand tout y est. */
 export function completion(p: PlayerProgress, u: Unlocks): number {
   const shop = BANNERS.filter((b) => b.id !== DEFAULT_BANNER)
   const owned = new Set(p.purchases.map((b) => b.bannerId))
   const normal = SUCCESSES.filter((s) => !s.secret && !BONUS_ONLY.has(s.id))
   const hidden = SUCCESSES.filter((s) => s.secret || BONUS_ONLY.has(s.id))
-  const base = shop.filter((b) => owned.has(b.id)).length + normal.filter((s) => u.successes.has(s.id)).length
+  const circuitTitles = new Set((p.titles ?? []).filter((id) => COURSE_BY_ID[id]))
+  const base = shop.filter((b) => owned.has(b.id)).length + circuitTitles.size + normal.filter((s) => u.successes.has(s.id)).length
   const bonus = hidden.length ? (hidden.filter((s) => u.successes.has(s.id)).length / hidden.length) * 20 : 0
-  return Math.floor((base / (shop.length + normal.length)) * 100 + bonus + 1e-9)
+  return Math.floor((base / (shop.length + COURSES.length + normal.length)) * 100 + bonus + 1e-9)
 }

@@ -294,7 +294,7 @@ export function createDemoApi(): Api {
             ...Object.fromEntries(Object.entries(purse.events).map(([k, v]) => [k, v.size])),
             self_view: purse.selfViews, banner_change: purse.bannerChanges,
           },
-          secrets: [...purse.secrets], titleId: purse.title, showcase: [...purse.showcase],
+          secrets: [...purse.secrets], titleId: purse.title, showcase: [...purse.showcase], titles: [...purse.titles],
         })
       }
       // Les faux joueurs : un peu de fidélité et un titre au hasard (le site ne montre que ce qui est vraiment débloqué).
@@ -302,7 +302,7 @@ export function createDemoApi(): Api {
       const titleChoices = ['t:Empereur', 't:Champion', 't:Virtuose', 't:Le Métronome', 'c:' + (times[0]?.courseId ?? ''), 't:Touche-à-tout', 't:Rookie']
       return delay({
         times, purchases: [], visitDays: 20 + ((i * 37) % 90), bestStreak: 5 + ((i * 13) % 40), bestWeekStreak: 3 + ((i * 7) % 20),
-        maxCoins: 300 + ((i * 211) % 4000), events: {}, secrets: [],
+        maxCoins: 300 + ((i * 211) % 4000), events: {}, secrets: [], titles: times[0] ? [times[0].courseId] : [],
         titleId: titleChoices[i % titleChoices.length],
         showcase: [['perfection', 'grand-chelem', 'arc'], ['tour-complet', 'mois', 'coupe-doree'], ['premier-or', 'semaine', 'tirelire'], ['legende-retro', 'quinzaine', 'diamant-brut']][i % 4],
       })

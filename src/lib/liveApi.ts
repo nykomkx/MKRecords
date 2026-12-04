@@ -18,7 +18,8 @@ const ERRORS: Record<string, string> = {
   forbidden: "Tu n'as pas accès à cette page.",
   not_enough_coins: 'Pas assez de pièces.',
   not_in_shop: 'Cette bannière n’est plus en vente.',
-  already_owned: 'Tu as déjà cette bannière.',
+  already_owned: 'Tu l’as déjà.',
+  needs_time: 'Poste d’abord un temps sur ce circuit pour acheter son titre.',
   not_owned: 'Tu n’as pas encore cette bannière.',
   needs_courses: 'Il faut avoir posté un temps sur plus de circuits pour acheter cette bannière.',
   unknown_banner: 'Bannière introuvable.',
@@ -197,10 +198,12 @@ export function createLiveApi(url: string, anonKey: string): Api {
       return { coins: w.coins, owned: w.owned ?? [], equipped: w.equipped, coursesPlayed: w.courses_played, streak: w.streak, pendingVideos: w.pending_videos, played: w.played ?? [], titles: w.titles ?? [], paidToday: w.paid_today ?? 0 }
     },
     async claimSuccesses(ids) {
-      // La base revérifie chaque succès avant de payer (fonction claim_successes).
-      const { data, error } = await sb.rpc('claim_successes', { p_ids: ids })
+      // Le serveur recalcule lui-même les exploits du joueur avant de payer (fonction claim-exploits) :
+      // la liste envoyée par le site sert seulement à éviter un appel inutile.
+      if (!ids.length) return 0
+      const { data, error } = await sb.functions.invoke('claim-exploits', { body: {} })
       if (error) return 0
-      return (data as number) ?? 0
+      return (data as { coins?: number })?.coins ?? 0
     },
     async claimDaily() {
       const { data, error } = await sb.rpc('claim_daily')
