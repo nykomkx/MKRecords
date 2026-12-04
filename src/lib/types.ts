@@ -173,6 +173,8 @@ export interface Wallet {
   pendingVideos: number
   /** Circuits où le joueur a un temps validé (pour acheter les titres de circuit). */
   played?: string[]
+  /** Améliorations déjà payées aujourd'hui (5 au maximum). */
+  paidToday?: number
   /** Titres de circuit achetés (id du circuit). */
   titles?: string[]
 }

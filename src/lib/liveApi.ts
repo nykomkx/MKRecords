@@ -194,7 +194,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
       if (error) fail(error)
       const w = data as any
       if (!w) return null
-      return { coins: w.coins, owned: w.owned ?? [], equipped: w.equipped, coursesPlayed: w.courses_played, streak: w.streak, pendingVideos: w.pending_videos, played: w.played ?? [], titles: w.titles ?? [] }
+      return { coins: w.coins, owned: w.owned ?? [], equipped: w.equipped, coursesPlayed: w.courses_played, streak: w.streak, pendingVideos: w.pending_videos, played: w.played ?? [], titles: w.titles ?? [], paidToday: w.paid_today ?? 0 }
     },
     async claimDaily() {
       const { data, error } = await sb.rpc('claim_daily')

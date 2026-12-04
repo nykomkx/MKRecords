@@ -3,7 +3,7 @@ import { COURSES, RECORD_TITLES } from './courses'
 import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
 import { ApiError, type Api, type Session } from './types'
-import { coinsFromTimes, dailyCoins, REF_TIMES, VIDEO_COINS } from './medals'
+import { dailyCoins, REF_TIMES, timeCoins, VIDEO_COINS } from './medals'
 import { BANNER_BY_ID, BANNERS, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
 
 function rng(seed: number) {
@@ -84,8 +84,10 @@ export function createDemoApi(): Api {
     const best = new Map<string, number>()
     for (const t of mine) best.set(t.courseId, Math.min(best.get(t.courseId) ?? Infinity, t.timeMs))
     const videos = data.times.filter((t) => t.playerId === ME && t.videoUrl && !t.videoOk && t.status !== 'rejected').length
+    const tc = timeCoins(mine)
     return {
-      coins: purse.bonus + purse.daily + coinsFromTimes(mine, best) + mine.filter((t) => t.videoUrl && t.videoOk).length * VIDEO_COINS - purse.spent,
+      paidToday: tc.paidToday,
+      coins: purse.bonus + purse.daily + tc.coins + mine.filter((t) => t.videoUrl && t.videoOk).length * VIDEO_COINS - purse.spent,
       owned: [...purse.owned],
       equipped: purse.equipped,
       coursesPlayed: best.size,

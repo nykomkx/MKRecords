@@ -87,8 +87,10 @@ export function medalFor(courseId: string, timeMs: number): Medal {
   return MEDALS.find((m) => gap <= m.pct) ?? MEDALS[MEDALS.length - 1]
 }
 
-/** Pièces données pour chaque temps validé. */
+/** Pièces d'un temps : le 1er temps sur un circuit paie toujours ; les améliorations paient seulement 5 fois par jour,
+ *  tous circuits confondus (Nicolas, 2026-12-04 : contre la triche au millième, sans limiter les temps postés). */
 export const TIME_COINS = 15
+export const PAID_IMPROVEMENTS = 5
 /** Pièces données quand le staff valide le lien vidéo. */
 export const VIDEO_COINS = 10
 
@@ -98,8 +100,13 @@ export function newMedals(after: Medal, before: Medal | null): Medal[] {
 }
 
 /** Détail des pièces gagnées pour un temps validé. */
-export function coinLines(after: Medal, before: Medal | null): [string, number][] {
-  return [['Temps validé', TIME_COINS], ...newMedals(after, before).map((m): [string, number] => [`Médaille ${m.name}`, m.coins])]
+export function coinLines(after: Medal, before: Medal | null, paidToday = 0): [string, number][] {
+  const time: [string, number] = !before
+    ? ['Premier temps sur ce circuit', TIME_COINS]
+    : paidToday < PAID_IMPROVEMENTS
+      ? [`Amélioration (${paidToday + 1}/${PAID_IMPROVEMENTS} aujourd’hui)`, TIME_COINS]
+      : [`Amélioration : les ${PAID_IMPROVEMENTS} du jour sont déjà payées`, 0]
+  return [time, ...newMedals(after, before).map((m): [string, number] => [`Médaille ${m.name}`, m.coins])]
 }
 
 /** Couleurs en relief de chaque médaille (clair, milieu, sombre). */
@@ -111,11 +118,30 @@ export const MEDAL_SHADES: Record<MedalId, [string, string, string]> = {
   fer: ['#eef0f4', '#9aa3b2', '#5f6878'],
 }
 
-/** Pièces gagnées par les temps : 15 par temps validé, + les médailles (une fois par circuit, en cascade). */
-export function coinsFromTimes(times: { courseId: string; timeMs: number }[], bestByCourse: Map<string, number>): number {
-  let coins = times.length * TIME_COINS
-  for (const [courseId, ms] of bestByCourse) coins += newMedals(medalFor(courseId, ms), null).reduce((a, m) => a + m.coins, 0)
-  return coins
+/** Jour (heure de Paris) d'un instant, pour compter les améliorations payées. */
+export function parisDay(iso: string): string {
+  return new Date(iso).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
+}
+
+/** Pièces des temps validés : 1er temps par circuit (15), améliorations (15, 5 par jour), puis les médailles (une fois par circuit, en cascade).
+ *  Même calcul que la fonction coin_balance de la base. */
+export function timeCoins(times: { courseId: string; timeMs: number; createdAt: string }[]): { coins: number; paidToday: number } {
+  const best = new Map<string, number>()
+  const perDay = new Map<string, number>()
+  let coins = 0
+  for (const t of [...times].sort((x, y) => x.createdAt.localeCompare(y.createdAt))) {
+    const prev = best.get(t.courseId)
+    if (prev === undefined) coins += TIME_COINS
+    else if (t.timeMs < prev) {
+      const d = parisDay(t.createdAt)
+      const n = perDay.get(d) ?? 0
+      if (n < PAID_IMPROVEMENTS) coins += TIME_COINS
+      perDay.set(d, n + 1)
+    }
+    if (prev === undefined || t.timeMs < prev) best.set(t.courseId, t.timeMs)
+  }
+  for (const [courseId, ms] of best) coins += newMedals(medalFor(courseId, ms), null).reduce((a, m) => a + m.coins, 0)
+  return { coins, paidToday: Math.min(PAID_IMPROVEMENTS, perDay.get(parisDay(new Date().toISOString())) ?? 0) }
 }
 
 /** Pièces du jour : 10, et 50 de plus le 7e, 14e, 21e… jour de suite. */

@@ -32,7 +32,7 @@ interface Win {
 
 export default function Submit() {
   const { session, loading, refresh } = useSession()
-  const { refreshWallet } = useWallet()
+  const { wallet, refreshWallet } = useWallet()
   const [params] = useSearchParams()
   const groups = useMemo(() => pickerGroups(), [])
   const [courseId, setCourseId] = useState(params.get('circuit') ?? '')
@@ -75,7 +75,7 @@ export default function Submit() {
   const medal = courseId && timeMs ? medalFor(courseId, timeMs) : null
   const before = myBest !== null && courseId ? medalFor(courseId, myBest) : null
   const notBetter = myBest !== null && timeMs !== null && timeMs >= myBest
-  const lines = medal ? coinLines(medal, before) : []
+  const lines = medal ? coinLines(medal, before, wallet?.paidToday ?? 0) : []
   const total = lines.reduce((a, l) => a + l[1], 0)
 
   function chooseCourse(id: string) {
