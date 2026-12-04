@@ -599,7 +599,7 @@ input:disabled { opacity: 0.7; }
   .hp-content { padding: 16px; gap: 12px; }
   .hp-avatar { width: 64px; height: 64px; }
   .hp-avatar b { font-size: 1.6rem; }
-  .hp-title { font-size: 1rem; }
+  .hp-title { font-size: min(1rem, calc((100vw - 190px) / (var(--n, 12) * .56))); }
   .hero-profile .showcase { top: 10px; right: 10px; }
 }
 /* Carte de profil v2 : bannière + stats + infos dans un seul bloc */
@@ -754,3 +754,6 @@ input:disabled { opacity: 0.7; }
 .msep .msep-in::before { content: ''; position: absolute; left: 0; right: 0; top: 55%; height: 2px; background: linear-gradient(90deg, transparent, var(--mc) 15%, var(--mc) 85%, transparent); box-shadow: 0 0 8px var(--mc); }
 .msep .msep-label { position: relative; display: inline-flex; align-items: center; gap: 8px; background: #fff; padding: 0 12px; }
 
+
+/* Titre du profil toujours sur une ligne : la taille baisse un peu pour les titres longs sur téléphone (Nicolas, 2026-12-04). */
+.hp-title { white-space: nowrap; max-width: 100%; font-size: min(1.1rem, calc((100vw - 190px) / (var(--n, 12) * .56))); }

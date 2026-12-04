@@ -62,7 +62,7 @@ export function SecretsProvider({ children }: { children: ReactNode }) {
     if (!me || !loaded || found.has(id)) return
     setFound((s) => new Set(s).add(id))
     void api.trackEvent('secret', id)
-    setMsg(`Succès secret débloqué : ${SUCCESS_BY_ID[id]?.name ?? id} !`)
+    setMsg(`Exploit secret débloqué : ${SUCCESS_BY_ID[id]?.name ?? id} !`)
   }, [me, loaded, found])
 
   // 3 cachettes par joueur, différentes chaque jour, tant que les 3 champignons ne sont pas trouvés.
@@ -83,7 +83,7 @@ export function SecretsProvider({ children }: { children: ReactNode }) {
     void api.trackEvent('champi')
     const n = champis + 1
     setChampis(n)
-    setMsg(n >= 3 ? 'Succès secret débloqué : Chasse aux champis !' : `Champignon caché trouvé : ${n}/3`)
+    setMsg(n >= 3 ? 'Exploit secret débloqué : Chasse aux champis !' : `Champignon caché trouvé : ${n}/3`)
   }, [me, day, todayFound, champis])
 
   return (

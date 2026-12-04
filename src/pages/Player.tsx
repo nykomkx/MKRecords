@@ -90,7 +90,7 @@ export default function Player() {
 
   return (
     <>
-      {gain > 0 && <div className="daily-toast" role="status"><span className="coin" /> <span><b>+{gain} pièces</b> · succès débloqués</span></div>}
+      {gain > 0 && <div className="daily-toast" role="status"><span className="coin" /> <span><b>+{gain} pièces</b> · exploits débloqués</span></div>}
       <section className="pcard">
         <div className={`hero-profile${showcase.length ? ' has-case' : ''}`}>
           <Banner id={player.bannerId} className="hp-banner" />
@@ -105,7 +105,7 @@ export default function Player() {
                 {rank && <span className="hp-rank" title={rank.label}>#{rank.n}</span>}
                 <Champi spot="profil" />
               </h1>
-              {title ? <span className={`hp-title r-${title.rar}`}><TitleText t={title} /></span>
+              {title ? <span className={`hp-title r-${title.rar}`} style={{ ['--n' as string]: title.name.length }}><TitleText t={title} /></span>
                 : isMe ? <button className="hp-title hp-title-empty" onClick={() => setTab('titres')}>+ Choisir un titre</button> : null}
             </div>
           </div>
@@ -117,7 +117,7 @@ export default function Player() {
           <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total{tTotal ? <small>{formatTotal(tTotal.totalMs)}</small> : null}</span></div>
           <div><b>{entries.filter((e) => e.rank === 1).length}</b><span>Records{pos('records') ? <small>#{pos('records')!.position} au classement</small> : null}</span></div>
           <div><b>{entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length}</b><span>Diamant{pos('medailles') ? <small>#{pos('medailles')!.position} aux médailles</small> : null}</span></div>
-          <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Succès cachés : bonus</small> : null}</span></div>
+          <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Exploits cachés : bonus</small> : null}</span></div>
         </div>
         <div className="pmeta">
           <span className="pmeta-id">{flag(player.country)} {countryName(player.country)} · inscrit le {formatDate(player.createdAt)}</span>
@@ -127,7 +127,7 @@ export default function Player() {
             {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
             {isMe && <Link to="/collection" className="pill">Bannière</Link>}
             {isMe && <button className="pill" onClick={() => setTab('titres')}>Titre</button>}
-            {isMe && <button className="pill" onClick={() => setTab('succes')}>Vitrine</button>}
+            {isMe && <button className="pill" onClick={() => setTab('succes')}>Exploits</button>}
             {isMe && <Link to="/mon-profil" className="pill">Mon profil</Link>}
             {isMe && <button className="pill pill-quiet" onClick={() => api.signOut()}>Se déconnecter</button>}
           </span>
@@ -137,7 +137,7 @@ export default function Player() {
       <div className="seg" role="tablist">
         <button role="tab" aria-selected={tab === 'temps'} onClick={() => setTab('temps')}>Meilleurs temps</button>
         <button role="tab" aria-selected={tab === 'succes'} onClick={() => setTab('succes')}>
-          Succès {unlocks && <small>{unlocks.successes.size}/{SUCCESSES.length}</small>}
+          Exploits {unlocks && <small>{unlocks.successes.size}/{SUCCESSES.length}</small>}
         </button>
         <button role="tab" aria-selected={tab === 'titres'} onClick={() => setTab('titres')}>
           Titres {unlocks && <small>{unlocks.titles.size}/{TITLES.length}</small>}

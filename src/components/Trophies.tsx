@@ -125,7 +125,7 @@ export function SuccessMedal({ s, locked, hidden, size = 56 }: { s: SuccessDef; 
     <span
       className={`smd r-${rar}${locked ? ' locked' : ''}`}
       style={{ width: size, height: size }}
-      title={hidden ? 'Succès secret' : s.name}
+      title={hidden ? 'Exploit secret' : s.name}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   )
@@ -150,7 +150,7 @@ export function ShowcaseBar({ items }: { items: SuccessDef[] }) {
   }, [tip])
   const cur = items.find((s) => s.id === tip)
   return (
-    <div className="showcase" aria-label="Vitrine" ref={ref} onMouseLeave={() => setTip(null)}>
+    <div className="showcase" aria-label="Exploits sur la bannière" ref={ref} onMouseLeave={() => setTip(null)}>
       {items.map((s) => (
         <button
           key={s.id}
@@ -168,7 +168,7 @@ export function ShowcaseBar({ items }: { items: SuccessDef[] }) {
         <div className="case-tip" role="tooltip">
           <span className={`rar-chip r-${cur.rar}`}>{RARITY_NAME[cur.rar]}</span>
           <b>{cur.name}</b>
-          <p>{cur.secret ? 'Succès secret : à toi de trouver comment le débloquer !' : cur.how}</p>
+          <p>{cur.secret ? 'Exploit secret : à toi de trouver comment le débloquer !' : cur.how}</p>
         </div>
       )}
     </div>
@@ -202,8 +202,8 @@ function ShowcaseOrder({ ids, onChange }: { ids: string[]; onChange: (ids: strin
   }
   return (
     <div className="case-order">
-      <h3>Ta vitrine</h3>
-      <p className="muted small">Fais glisser un succès pour changer sa place sur ta bannière.</p>
+      <h3>Sur ta bannière</h3>
+      <p className="muted small">Fais glisser un exploit pour changer sa place sur ta bannière.</p>
       <div className="case-slots">
         {order.map((id, i) => {
           const s = SUCCESS_BY_ID[id]
@@ -242,14 +242,14 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
     if (!onShowcase) return
     setMsg(null)
     if (showcase.includes(id)) onShowcase(showcase.filter((x) => x !== id))
-    else if (showcase.length >= 3) setMsg('Ta vitrine est pleine : retires-en un d’abord.')
+    else if (showcase.length >= 3) setMsg('Ta bannière est pleine : retires-en un d’abord.')
     else onShowcase([...showcase, id])
   }
   return (
     <div className="trophy-list">
       {isMe && (
         <p className="muted small">
-          Touche un succès pour voir comment l’obtenir. Tu peux en mettre 3 en vitrine sur ta bannière.
+          Touche un exploit pour voir comment l’obtenir. Tu peux en mettre 3 sur ta bannière.
         </p>
       )}
       {isMe && onShowcase && showcase.length > 1 && <ShowcaseOrder ids={showcase} onChange={onShowcase} />}
@@ -268,16 +268,16 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                     <button className="success-tile" onClick={() => { setSel(on ? null : s.id); setMsg(null) }} aria-expanded={on}>
                       <SuccessMedal s={s} locked={!got(s)} hidden={hidden} />
                       <span className="success-name">{hidden ? '???' : s.name}</span>
-                      {showcase.includes(s.id) && got(s) && <span className="in-case" title="En vitrine">★</span>}
+                      {showcase.includes(s.id) && got(s) && <span className="in-case" title="Sur ta bannière">★</span>}
                     </button>
                     {on && (
                       <div className="trophy-detail">
                         <span className={`rar-chip r-${hidden ? 'commun' : s.rar}`}>{hidden ? 'Secret' : RARITY_NAME[s.rar]}</span>
-                        <p>{hidden ? 'Succès secret : à toi de trouver comment le débloquer !' : s.how}</p>
+                        <p>{hidden ? 'Exploit secret : à toi de trouver comment le débloquer !' : s.how}</p>
                         <p className={got(s) ? 'ok small' : 'muted small'}>{got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué'} · <span className="coin" /> {SUCCESS_COINS[s.rar]} pièces</p>
                         {isMe && got(s) && onShowcase && (
                           <button className="btn btn-small" onClick={() => toggle(s.id)}>
-                            {showcase.includes(s.id) ? 'Retirer de la vitrine' : 'Mettre en vitrine'}
+                            {showcase.includes(s.id) ? 'Retirer de ma bannière' : 'Mettre sur ma bannière'}
                           </button>
                         )}
                         {msg && <p className="notice error small">{msg}</p>}

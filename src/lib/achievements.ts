@@ -88,12 +88,12 @@ export const TITLES: TitleDef[] = [...RANK_TITLES, ...PROGRESS_TITLES, ...MASTER
 export const TITLE_BY_ID: Record<string, TitleDef> = Object.fromEntries(TITLES.map((t) => [t.id, t]))
 
 // ---------------------------------------------------------------- Succès
-export const SUCCESS_CATS = ['Exploits', 'Fidélité', 'Circuits', 'Secrets'] as const
+export const SUCCESS_CATS = ['Performances', 'Fidélité', 'Circuits', 'Secrets'] as const
 const S = (cat: string, list: [string, string, string, Rarity, string][], secret = false): SuccessDef[] =>
   list.map(([id, name, icon, rar, how]) => ({ id, name, icon, rar, cat, how, secret }))
 
 export const SUCCESSES: SuccessDef[] = [
-  ...S('Exploits', [
+  ...S('Performances', [
     ['premier-pas', 'Premier pas', 'flag', 'commun', 'Poster ton tout premier temps'],
     ['premier-bronze', 'Premier bronze', 'medal', 'commun', 'Ta première médaille Bronze (ou mieux)'],
     ['premier-argent', 'Premier argent', 'medal', 'commun', 'Ta première médaille Argent (ou mieux)'],
@@ -125,7 +125,7 @@ export const SUCCESSES: SuccessDef[] = [
     ['mille', 'Cent limite', 'infinity', 'epique', 'Poster 100 temps au total'],
     ['inarretable', 'Inarrêtable', 'flame', 'epique', 'Médaille Or (ou mieux) sur 5 circuits en 24 h'],
     ['luxe', 'Goût du luxe', 'gem', 'epique', 'Acheter une bannière légendaire'],
-    ['collectionneur', 'Collectionneur', 'star', 'epique', 'Débloquer 25 succès'],
+    ['collectionneur', 'Collectionneur', 'star', 'epique', 'Débloquer 25 exploits'],
     ['joaillier', 'Coupe de cristal', 'gem', 'legendaire', 'Médaille Diamant sur les 4 circuits d’une coupe'],
     ['grand-chelem', 'Grand Chelem', 'crown', 'legendaire', 'Médaille Or (ou mieux) sur les 48 circuits'],
     ['mecene', 'Mécène', 'gem', 'legendaire', 'Posséder toutes les bannières de la boutique'],
@@ -190,7 +190,7 @@ export const SUCCESSES: SuccessDef[] = [
     ['photo-finish', 'Photo finish', 'clock', 'epique', 'Passer devant un joueur d’un seul millième'],
     ['agent', 'Agent 007', 'dice', 'epique', 'Un temps qui finit par .007'],
     ['jackpot', 'Jackpot', 'coin', 'epique', 'Un temps qui finit par .777'],
-    ['initie', 'Initié', 'key', 'legendaire', 'Débloquer 10 succès secrets'],
+    ['initie', 'Initié', 'key', 'legendaire', 'Débloquer 10 exploits secrets'],
   ], true),
 ]
 export const SUCCESS_BY_ID: Record<string, SuccessDef> = Object.fromEntries(SUCCESSES.map((s) => [s.id, s]))
