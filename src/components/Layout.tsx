@@ -55,9 +55,6 @@ function LayoutInner() {
           <div className="nav-me">
           {session?.profile ? (
             <Link to={`/joueur/${session.profile.id}`} className="me" onClick={close}>
-              {session.profile.avatarUrl ? (
-                <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
-              ) : <span className="me-avatar me-initial" aria-hidden>{session.profile.pseudo.slice(0, 1).toUpperCase()}</span>}
               <span className="me-name">{session.profile.pseudo}</span>
             </Link>
           ) : session ? (
