@@ -19,21 +19,9 @@ export function TitleShop({ now }: { now: number }) {
 
   return (
     <div className="tshop">
-      <div className="tshop-intro">
-        <div>
-          <b>Un titre pour chaque circuit</b>
-          <span>Poste un temps sur un circuit pour débloquer son titre, puis achète-le <b className="nowrap"><Coin size={14} /> {TITLE_PRICE}</b> quand il passe en boutique. Il s’affiche sous ton pseudo, sur ta bannière.</span>
-        </div>
-        {session?.profile && (
-          <div className="tshop-count">
-            <b>{owned.size}<i>/48</i></b>
-            <span>titres</span>
-          </div>
-        )}
-      </div>
-
       <div className="timers">
         <span>Titres : nouveaux dans <b>{formatLeft(left)}</b></span>
+        {session?.profile && <span className="tshop-count"><b>{owned.size}</b>/48 titres</span>}
       </div>
 
       <h2 className="shop-title">En ce moment</h2>
@@ -53,7 +41,7 @@ export function TitleShop({ now }: { now: number }) {
         <b>Comment marchent les titres</b>
         <span>4 titres en vente, les mêmes pour tout le monde. Ils changent à 8 h et à 15 h.</span>
         <span>Les 48 titres passent tous une fois tous les 6 jours, dans un ordre tiré au hasard.</span>
-        <span>Pour en acheter un, il faut avoir posté un temps sur son circuit. Sinon, la carte t’emmène au circuit.</span>
+        <span>Pour en acheter un, il faut avoir posté un temps sur son circuit. Sinon, il est verrouillé : touche-le pour aller au circuit.</span>
       </div>
     </div>
   )
@@ -93,13 +81,14 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
         <span className="tplate-name">{RECORD_TITLES[c.id]}</span>
         {owned && <span className="tplate-tag yes">✓ Possédé</span>}
         {logged && played && !owned && <span className="tplate-tag new">Débloqué</span>}
+        {locked && <span className="tplate-tag lockd">🔒 Poste un temps sur ce circuit</span>}
       </div>
       <div className="tfoot">
         <Link to={`/circuit/${c.id}`} className="tcourse">{c.name}<small>{cup}</small></Link>
         {owned ? (
           <span className="tdone">Dans tes titres</span>
         ) : locked ? (
-          <Link to={`/circuit/${c.id}`} className="tlock">🔒 Poste un temps</Link>
+          <Link to={`/circuit/${c.id}`} className="buy poor tlock" title="Poste un temps sur ce circuit pour débloquer ce titre">🔒 {TITLE_PRICE}</Link>
         ) : !logged ? (
           <span className="price"><Coin /> {TITLE_PRICE}</span>
         ) : confirm ? (

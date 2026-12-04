@@ -690,15 +690,6 @@ input:disabled { opacity: 0.7; }
 .st-ico { width: 22px; height: 15px; border-radius: 4px; flex: none; }
 .st-banner { background: linear-gradient(135deg, #ffc41f, #ff2e7e 55%, #2457ff); }
 .st-title { height: 12px; border-radius: 99px; border: 2px solid currentColor; box-shadow: 0 0 8px currentColor; }
-.tshop-intro { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: linear-gradient(135deg, #fff7dc, #ffe9f3 60%, #e9edff); border: 1px solid #ffe08a; border-radius: 18px; padding: 14px 18px; margin-bottom: 14px; }
-.tshop-intro > div:first-child { display: grid; gap: 4px; }
-.tshop-intro > div:first-child > b { font: 800 1.15rem var(--font-display); }
-.tshop-intro span { color: var(--muted); font-size: 14px; }
-.tshop-intro span b { color: var(--text); display: inline-flex; align-items: center; gap: 4px; }
-.tshop-count { text-align: center; display: grid; flex: none; }
-.tshop-count b { font: 900 1.8rem/1 var(--font-display); }
-.tshop-count i { font-style: normal; font-size: 1rem; color: var(--muted); }
-.tshop-count span { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
 .tseg { max-width: 520px; }
 .tgroup { margin: 18px 0 6px; }
 .tgroup-head { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; margin: 0 0 10px; }
@@ -726,8 +717,10 @@ input:disabled { opacity: 0.7; }
 .tcourse { font-weight: 700; font-size: 14px; color: var(--text); text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tcourse:hover { text-decoration: underline; }
 .tfoot .buy { padding: 6px 14px; font-size: 14px; flex: none; }
-.tlock { flex: none; font-size: 13px; font-weight: 700; color: var(--muted); text-decoration: none; background: var(--bg-2); border-radius: 999px; padding: 6px 11px; }
-.tlock:hover { color: var(--blue); }
+.tfoot .tlock { text-decoration: none; cursor: pointer; }
+.tplate-tag.lockd { max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: none; letter-spacing: 0; font-size: 11px; background: rgba(5, 8, 25, .8); border: 1px solid rgba(255, 255, 255, .25); }
+.timers .tshop-count { background: #fff; color: var(--text); box-shadow: 0 0 0 1px var(--line); }
+.timers .tshop-count b { color: var(--text); }
 .tdone { flex: none; font-size: 13px; font-weight: 700; color: #0b7a55; }
 .tfoot .confirm { flex-wrap: nowrap; }
 .tfoot .confirm .btn { padding: 6px 10px; font-size: 13px; }
@@ -736,7 +729,6 @@ input:disabled { opacity: 0.7; }
 .nowrap { white-space: nowrap; }
 @media (max-width: 640px) {
   .shop-tabs button { font-size: .95rem; padding: 11px 6px; gap: 7px; }
-  .tshop-intro { padding: 12px 14px; }
   .tplate { height: 64px; }
 }
 .tgrid-4 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
