@@ -817,3 +817,6 @@ input:disabled { opacity: 0.7; }
 .ttl-ghost { display: inline-grid; justify-items: start; line-height: 1.15; color: #8a93a3; font-weight: 800; }
 .ttl-ghost small { font-weight: 600; font-size: 11px; color: #9aa3b5; }
 .ghost-list { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+/* Titres de classement : mythiques en haut, légendaires dessous (Nicolas, 2026-12-04) */
+.title-sub { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; }
+.title-sub .rar-chip { font-size: 10px; }

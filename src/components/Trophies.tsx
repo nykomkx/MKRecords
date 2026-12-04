@@ -297,7 +297,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
 /* ---------- Onglet Titres ---------- */
 
 const GROUP_HELP: Record<string, string> = {
-  Classement: 'Titres mythiques et légendaires : ils passent au nouveau n°1 quand quelqu’un fait mieux.',
+  Classement: 'Ils passent au nouveau n°1 quand quelqu’un fait mieux.',
   Progression: '',
   'Maîtres de coupe': '',
   Circuits: 'Un titre par circuit, à acheter en boutique après avoir posté un temps dessus.',
@@ -329,8 +329,14 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
           <section key={g} className="trophy-group">
             <h3>{g} <span className="muted small">{n}/{list.length}</span></h3>
             {GROUP_HELP[g] && <p className="muted small">{GROUP_HELP[g]}</p>}
+            {(g === 'Classement'
+              ? ([['mythique', 'Un seul joueur peut le porter'], ['legendaire', 'Plusieurs joueurs peuvent le porter']] as const).map(([r, help]) => ({ r, help, items: list.filter((t) => t.rar === r) }))
+              : [{ r: null, help: '', items: list }]
+            ).map(({ r, help, items }) => (
+            <Fragment key={r ?? 'all'}>
+            {r && <p className="title-sub"><span className={`rar-chip r-${r}`}>{RARITY_NAME[r]}s</span> <span className="muted small">{help}</span></p>}
             <div className="title-chips">
-              {list.map((t) => {
+              {items.map((t) => {
                 const got = unlocks.titles.has(t.id)
                 const holds = got ? [] : lost.filter((h) => h.title === t.id)
                 const ghost = holds[0]
@@ -363,6 +369,8 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
                 )
               })}
             </div>
+            </Fragment>
+            ))}
           </section>
         )
       })}
