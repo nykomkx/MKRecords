@@ -106,8 +106,26 @@ function mythSvg(id: string, icon: string, anim: boolean) {
     ${anim ? twinkle(53, 8, 5, 0) + twinkle(10, 13, 3.4, 0.6) + twinkle(11, 52, 4, 1.1) + twinkle(55, 49, 3, 1.6) : ''}`
 }
 
-function medalSvg(rar: Rarity, id: string, icon: string, anim: boolean) {
+/* Exploits secrets (Nicolas, 2026-12-04) : leur propre couleur, rose fluo, en losange néon.
+   La rareté reste cachée : elle ne sert qu'à compter les pièces. */
+const RHOMB = 'M32 2.5Q34 2.5 35.5 4L60 28.5Q61.5 30 61.5 32 61.5 34 60 35.5L35.5 60Q34 61.5 32 61.5 30 61.5 28.5 60L4 35.5Q2.5 34 2.5 32 2.5 30 4 28.5L28.5 4Q30 2.5 32 2.5z'
+const RHOMB_IN = 'M32 9.5 54.5 32 32 54.5 9.5 32z'
+function secretSvg(id: string, icon: string, anim: boolean) {
+  return `<defs>
+      <linearGradient id="${id}n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1f3"/><stop offset=".45" stop-color="#ff2bd6"/><stop offset="1" stop-color="#ff1f7a"/></linearGradient>
+      <radialGradient id="${id}b" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#8a0f73"/><stop offset=".6" stop-color="#3d0436"/><stop offset="1" stop-color="#1a0118"/></radialGradient>
+      ${shineDef(id, 0.7)}<clipPath id="${id}c"><path d="${RHOMB_IN}"/></clipPath>
+    </defs>
+    <path class="base" d="${RHOMB}" fill="#1a0118" stroke="url(#${id}n)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${RHOMB_IN}" fill="url(#${id}b)" stroke="url(#${id}n)" stroke-width="1" stroke-linejoin="round" opacity=".95"/>
+    <g clip-path="url(#${id}c)">${shine(id, anim)}</g>
+    <g transform="translate(21.6 21.4) scale(.87)" fill="none" stroke="#ff2bd6" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" opacity=".85">${icon}</g>
+    ${glyph(icon, null, true)}`
+}
+
+function medalSvg(rar: Rarity | 'secret', id: string, icon: string, anim: boolean) {
   switch (rar) {
+    case 'secret': return secretSvg(id, icon, anim)
     case 'mythique': return mythSvg(id, icon, anim)
     case 'legendaire': return legendSvg(id, icon, anim)
     case 'epique': return epicSvg(id, icon, anim)
@@ -118,7 +136,7 @@ function medalSvg(rar: Rarity, id: string, icon: string, anim: boolean) {
 
 export function SuccessMedal({ s, locked, hidden, size = 56 }: { s: SuccessDef; locked?: boolean; hidden?: boolean; size?: number }) {
   const [id] = useState(() => 'sm' + ++gid)
-  const rar = hidden ? 'commun' : s.rar
+  const rar = s.secret ? 'secret' : s.rar
   const icon = ICONS[hidden ? 'question' : s.icon] ?? ICONS.star
   const svg = `<svg viewBox="0 0 64 64" aria-hidden="true">${medalSvg(rar, id, icon, !locked)}</svg>`
   return (
@@ -169,7 +187,7 @@ export function ShowcaseBar({ items }: { items: SuccessDef[] }) {
       ))}
       {cur && (
         <div className="case-tip" role="tooltip">
-          <span className={`rar-chip r-${cur.rar}`}>{RARITY_NAME[cur.rar]}</span>
+          <span className={`rar-chip r-${cur.secret ? 'secret' : cur.rar}`}>{cur.secret ? 'Secret' : RARITY_NAME[cur.rar]}</span>
           <b>{cur.name}</b>
           <p>{cur.secret ? 'Exploit secret : à toi de trouver comment le débloquer !' : cur.how}</p>
         </div>
@@ -275,7 +293,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                     </button>
                     {on && (
                       <div className="trophy-detail">
-                        <span className={`rar-chip r-${hidden ? 'commun' : s.rar}`}>{hidden ? 'Secret' : RARITY_NAME[s.rar]}</span>
+                        <span className={`rar-chip r-${s.secret ? 'secret' : s.rar}`}>{s.secret ? 'Secret' : RARITY_NAME[s.rar]}</span>
                         <p>{hidden ? 'Exploit secret : à toi de trouver comment le débloquer !' : s.how}</p>
                         <p className={got(s) ? 'ok small' : 'muted small'}>{got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué'} · <span className="coin" /> {SUCCESS_COINS[s.rar]} pièces</p>
                         {isMe && got(s) && onShowcase && (

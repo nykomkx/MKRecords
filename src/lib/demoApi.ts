@@ -411,7 +411,7 @@ export function createDemoApi(): Api {
   for (let i = 9; i >= 0; i--) purse.days.push(new Date(Date.now() - i * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }))
   purse.daily = 150
   ;['chez-nyko', 'egare', 'coucou'].forEach((k) => purse.secrets.add(k))
-  purse.showcase = ['semaine', 'premier-or', 'premier-achat']
+  purse.showcase = ['coucou', 'premier-or', 'semaine']
   return api
 }
 
