@@ -66,7 +66,7 @@ export default function Rules() {
           </p>
           <p className="example">
             Exemple sur un circuit dont la référence est 2:00.000 : Diamant jusqu'à 2:01.500, Or jusqu'à 2:03.000, Argent jusqu'à
-            2:06.000, Bronze jusqu'à 2:12.000.
+            2:04.500, Bronze jusqu'à 2:06.000.
           </p>
           <table className="table small-table">
             <tbody>
