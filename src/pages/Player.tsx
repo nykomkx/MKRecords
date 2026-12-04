@@ -77,64 +77,57 @@ export default function Player() {
 
   return (
     <>
-      <section className={`hero-profile${showcase.length ? ' has-case' : ''}`}>
-        <Banner id={player.bannerId} className="hp-banner" />
-        <div className="hp-shade" />
-        <div className="hp-content">
-          <div className="hp-avatar" aria-hidden>
-            <b>{player.avatarUrl ? <img src={player.avatarUrl} alt="" referrerPolicy="no-referrer" /> : player.pseudo.slice(0, 1).toUpperCase()}</b>
+      <section className="pcard">
+        <div className={`hero-profile${showcase.length ? ' has-case' : ''}`}>
+          <Banner id={player.bannerId} className="hp-banner" />
+          <div className="hp-shade" />
+          <div className="hp-content">
+            <div className="hp-avatar" aria-hidden>
+              <b>{player.avatarUrl ? <img src={player.avatarUrl} alt="" referrerPolicy="no-referrer" /> : player.pseudo.slice(0, 1).toUpperCase()}</b>
+            </div>
+            <div className="hp-who">
+              <h1>
+                {player.pseudo}
+                {rank && <span className="hp-rank" title={rank.label}>#{rank.n}</span>}
+                <Champi spot="profil" />
+              </h1>
+              {title ? <span className={`hp-title r-${title.rar}`}><TitleText t={title} /></span>
+                : isMe ? <button className="hp-title hp-title-empty" onClick={() => setTab('titres')}>+ Choisir un titre</button> : null}
+            </div>
           </div>
-          <div className="hp-who">
-            <h1>
-              {player.pseudo}
-              {rank && <span className="hp-rank" title={rank.label}>n°{rank.n}</span>}
-              <Champi spot="profil" />
-            </h1>
-            {title && <span className="hp-title"><TitleText t={title} /></span>}
-          </div>
+          {showcase.length > 0 && (
+            <div className="showcase" aria-label="Vitrine">
+              {showcase.map((s) => <SuccessMedal key={s.id} s={s} size={44} />)}
+            </div>
+          )}
         </div>
-        {showcase.length > 0 && (
-          <div className="showcase" aria-label="Vitrine">
-            {showcase.map((s) => <SuccessMedal key={s.id} s={s} size={46} />)}
-          </div>
-        )}
+        <div className="pstats">
+          <div><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total{tTotal ? <small>{formatTotal(tTotal.totalMs)}</small> : null}</span></div>
+          <div><b>{entries.filter((e) => e.rank === 1).length}</b><span>Records{pos('records') ? <small>#{pos('records')!.position} au classement</small> : null}</span></div>
+          <div><b>{entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length}</b><span>Diamant{pos('medailles') ? <small>#{pos('medailles')!.position} aux médailles</small> : null}</span></div>
+          <div><b>{entries.length}<i>/{COURSES.length}</i></b><span>Circuits joués</span></div>
+        </div>
+        <div className="pmeta">
+          <span className="pmeta-id">{flag(player.country)} {countryName(player.country)} · inscrit le {formatDate(player.createdAt)}</span>
+          <span className="pmeta-links">
+            {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>}
+            {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
+            {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
+            {isMe && <Link to="/collection" className="pill">Bannière</Link>}
+            {isMe && <button className="pill" onClick={() => setTab('titres')}>Titre</button>}
+            {isMe && <button className="pill" onClick={() => setTab('succes')}>Vitrine</button>}
+            {isMe && <Link to="/mon-profil" className="pill">Mon profil</Link>}
+            {isMe && <button className="pill pill-quiet" onClick={() => api.signOut()}>Se déconnecter</button>}
+          </span>
+        </div>
       </section>
-      <div className="profile-meta">
-        <span className="muted">{flag(player.country)} {countryName(player.country)} · inscrit le {formatDate(player.createdAt)}</span>
-        <span className="links">
-          {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>}
-          {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
-          {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
-          {isMe && <Link to="/mon-profil" className="pill">Modifier mon profil</Link>}
-          {isMe && <Link to="/collection" className="pill">Bannière</Link>}
-          {isMe && <button className="pill" onClick={() => setTab('titres')}>Titre</button>}
-          {isMe && <button className="pill" onClick={() => setTab('succes')}>Vitrine</button>}
-          {isMe && <button className="pill" onClick={() => api.signOut()}>Se déconnecter</button>}
-        </span>
-      </div>
 
-      <div className="stat-row">
-        <div className="stat">
-          <span className="stat-num">{tTotal ? `n°${tTotal.position}` : '–'}</span>
-          <span className="stat-label">au temps total{tTotal ? ` · ${formatTotal(tTotal.totalMs)}` : ''}</span>
-        </div>
-        <div className="stat">
-          <span className="stat-num">{entries.filter((e) => e.rank === 1).length}</span>
-          <span className="stat-label">records{pos('records') ? ` · n°${pos('records')!.position}` : ''}</span>
-        </div>
-        <div className="stat">
-          <span className="stat-num">{entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length}</span>
-          <span className="stat-label">Diamant{pos('medailles') ? ` · n°${pos('medailles')!.position} aux médailles` : ''}</span>
-        </div>
-        <div className="stat"><span className="stat-num">{entries.length}/{COURSES.length}</span><span className="stat-label">circuits joués</span></div>
-      </div>
-
-      <div className="tabs profile-tabs" role="tablist">
-        <button role="tab" className="tab" aria-selected={tab === 'temps'} onClick={() => setTab('temps')}>Meilleurs temps</button>
-        <button role="tab" className="tab" aria-selected={tab === 'succes'} onClick={() => setTab('succes')}>
+      <div className="seg" role="tablist">
+        <button role="tab" aria-selected={tab === 'temps'} onClick={() => setTab('temps')}>Meilleurs temps</button>
+        <button role="tab" aria-selected={tab === 'succes'} onClick={() => setTab('succes')}>
           Succès {unlocks && <small>{unlocks.successes.size}/{SUCCESSES.length}</small>}
         </button>
-        <button role="tab" className="tab" aria-selected={tab === 'titres'} onClick={() => setTab('titres')}>
+        <button role="tab" aria-selected={tab === 'titres'} onClick={() => setTab('titres')}>
           Titres {unlocks && <small>{unlocks.titles.size}/{TITLES.length}</small>}
         </button>
       </div>

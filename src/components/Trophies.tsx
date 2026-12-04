@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import {
   RARITY_NAME, SUCCESSES, SUCCESS_CATS, TITLES, TITLE_GROUPS,
   type Rarity, type SuccessDef, type TitleDef, type Unlocks,
@@ -155,7 +155,6 @@ export function TitleList({ unlocks, isMe, current, onWear }: {
       {TITLE_GROUPS.map((g) => {
         const list = TITLES.filter((t) => t.group === g)
         const n = list.filter((t) => unlocks.titles.has(t.id)).length
-        const picked = list.find((t) => t.id === sel)
         return (
           <section key={g} className="trophy-group">
             <h3>{g} <span className="muted small">{n}/{list.length}</span></h3>
@@ -164,24 +163,27 @@ export function TitleList({ unlocks, isMe, current, onWear }: {
               {list.map((t) => {
                 const got = unlocks.titles.has(t.id)
                 return (
-                  <button key={t.id} className={`title-chip${got ? '' : ' locked'}${sel === t.id ? ' on' : ''}${current === t.id ? ' worn' : ''}`} onClick={() => setSel(sel === t.id ? null : t.id)}>
-                    {got ? <TitleText t={t} /> : <span className="ttl-locked">🔒 {t.name}</span>}
-                  </button>
+                  <Fragment key={t.id}>
+                    <button className={`title-chip${got ? '' : ' locked'}${sel === t.id ? ' on' : ''}${current === t.id ? ' worn' : ''}`} onClick={() => setSel(sel === t.id ? null : t.id)}>
+                      {got ? <TitleText t={t} /> : <span className="ttl-locked">🔒 {t.name}</span>}
+                      {current === t.id && <span className="worn-tag">porté</span>}
+                    </button>
+                    {sel === t.id && (
+                      <div className="trophy-detail title-detail">
+                        <span className={`rar-chip r-${t.rar}`}>{RARITY_NAME[t.rar]}{t.temp ? ' · temporaire' : ''}</span>
+                        <p>{t.how}</p>
+                        <p className={got ? 'ok small' : 'muted small'}>{got ? '✓ Débloqué' : '🔒 Pas encore débloqué'}</p>
+                        {isMe && onWear && got && (
+                          <button className="btn btn-small" onClick={() => { onWear(current === t.id ? null : t.id); setSel(null) }}>
+                            {current === t.id ? 'Ne plus porter ce titre' : 'Porter ce titre'}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </Fragment>
                 )
               })}
             </div>
-            {picked && (
-              <div className="trophy-detail">
-                <span className={`rar-chip r-${picked.rar}`}>{RARITY_NAME[picked.rar]}{picked.temp ? ' · temporaire' : ''}</span>
-                <p>{picked.how}</p>
-                <p className={unlocks.titles.has(picked.id) ? 'ok small' : 'muted small'}>{unlocks.titles.has(picked.id) ? '✓ Débloqué' : '🔒 Pas encore débloqué'}</p>
-                {isMe && onWear && unlocks.titles.has(picked.id) && (
-                  <button className="btn btn-small" onClick={() => onWear(current === picked.id ? null : picked.id)}>
-                    {current === picked.id ? 'Ne plus porter ce titre' : 'Porter ce titre'}
-                  </button>
-                )}
-              </div>
-            )}
           </section>
         )
       })}
