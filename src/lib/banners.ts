@@ -63,6 +63,8 @@ export const BANNER_BY_ID: Record<string, BannerDef> = Object.fromEntries(BANNER
 export const RARITY_LABEL: Record<Rarity, string> = { commun: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire', mythique: 'Mythique' }
 export const PRICE: Record<Rarity, number> = { commun: 50, rare: 120, epique: 300, legendaire: 600, mythique: 5000 }
 /** Nombre de circuits joués (au moins un temps validé) pour pouvoir acheter. */
+/** Prix d'un titre de circuit (Nicolas, 2026-12-04). */
+export const TITLE_PRICE = 50
 export const MIN_COURSES: Record<Rarity, number> = { commun: 0, rare: 0, epique: 10, legendaire: 24, mythique: 48 }
 /** Bannière offerte à tout le monde. */
 export const DEFAULT_BANNER = 'classique'

@@ -1,10 +1,10 @@
 // Mode démo : fausses données, rien n'est envoyé nulle part. Sert à l'aperçu tant que Supabase n'est pas branché.
-import { COURSES } from './courses'
+import { COURSES, RECORD_TITLES } from './courses'
 import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
 import { ApiError, type Api, type Session } from './types'
 import { coinsFromTimes, dailyCoins, REF_TIMES, VIDEO_COINS } from './medals'
-import { BANNER_BY_ID, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems } from './banners'
+import { BANNER_BY_ID, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE } from './banners'
 
 function rng(seed: number) {
   return () => {
@@ -76,7 +76,7 @@ export function createDemoApi(): Api {
   const me = () => data.players.find((p) => p.id === ME)
   // Porte-monnaie de démo : on part de 10 000 pièces pour pouvoir essayer la boutique.
   const purse = { bonus: 10000, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], daily: 0,
-    bought: [] as { bannerId: string; boughtAt: string }[], title: null as string | null, showcase: [] as string[],
+    bought: [] as { bannerId: string; boughtAt: string }[], titles: [] as string[], title: null as string | null, showcase: [] as string[],
     events: {} as Record<string, Set<string>>, secrets: new Set<string>(), selfViews: 0, bannerChanges: 0 }
   const today = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
   function wallet() {
@@ -91,6 +91,8 @@ export function createDemoApi(): Api {
       coursesPlayed: best.size,
       streak: purse.days.length,
       pendingVideos: videos * VIDEO_COINS,
+      played: [...best.keys()],
+      titles: [...purse.titles],
     }
   }
   const state = () => compute(data.players, data.times)
@@ -244,6 +246,17 @@ export function createDemoApi(): Api {
       purse.spent += PRICE[b.rar]
       purse.owned.push(id)
       purse.bought.push({ bannerId: id, boughtAt: new Date().toISOString() })
+      notify()
+      return delay(undefined)
+    },
+    async buyTitle(courseId) {
+      if (!me() || !RECORD_TITLES[courseId]) throw new ApiError('Titre introuvable.')
+      const w = wallet()
+      if (w.titles.includes(courseId)) throw new ApiError('Tu as déjà ce titre.')
+      if (!w.played.includes(courseId)) throw new ApiError('Poste d’abord un temps sur ce circuit.')
+      if (w.coins < TITLE_PRICE) throw new ApiError('Pas assez de pièces.')
+      purse.spent += TITLE_PRICE
+      purse.titles.push(courseId)
       notify()
       return delay(undefined)
     },

@@ -194,7 +194,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
       if (error) fail(error)
       const w = data as any
       if (!w) return null
-      return { coins: w.coins, owned: w.owned ?? [], equipped: w.equipped, coursesPlayed: w.courses_played, streak: w.streak, pendingVideos: w.pending_videos }
+      return { coins: w.coins, owned: w.owned ?? [], equipped: w.equipped, coursesPlayed: w.courses_played, streak: w.streak, pendingVideos: w.pending_videos, played: w.played ?? [], titles: w.titles ?? [] }
     },
     async claimDaily() {
       const { data, error } = await sb.rpc('claim_daily')
@@ -205,6 +205,10 @@ export function createLiveApi(url: string, anonKey: string): Api {
     async buyBanner(id) {
       // La boutique du moment est calculée sur le site ; la base vérifie le prix, les pièces et les conditions.
       const { error } = await sb.rpc('buy_banner', { p_banner: id })
+      if (error) fail(error)
+    },
+    async buyTitle(courseId) {
+      const { error } = await sb.rpc('buy_title', { p_course: courseId })
       if (error) fail(error)
     },
     async equipBanner(id) {

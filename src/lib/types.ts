@@ -142,6 +142,8 @@ export interface Api {
   /** Pièces du jour (10, + 50 tous les 7 jours de suite). Sans effet si déjà prises aujourd'hui. */
   claimDaily(): Promise<DailyResult>
   buyBanner(id: string): Promise<void>
+  /** Acheter le titre d'un circuit (il faut un temps validé dessus). */
+  buyTitle(courseId: string): Promise<void>
   equipBanner(id: string): Promise<void>
 
   /** Historique nécessaire au calcul des titres et succès d'un joueur. */
@@ -169,6 +171,10 @@ export interface Wallet {
   streak: number
   /** Pièces en attente : vidéos pas encore vérifiées par le staff. */
   pendingVideos: number
+  /** Circuits où le joueur a un temps validé (pour acheter les titres de circuit). */
+  played?: string[]
+  /** Titres de circuit achetés (id du circuit). */
+  titles?: string[]
 }
 
 export interface DailyResult {

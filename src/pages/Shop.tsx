@@ -5,6 +5,7 @@ import { Coin, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { formatLeft, MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
 import { Champi } from '../components/Secrets'
+import { TitleShop } from '../components/TitleShop'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
 
@@ -12,6 +13,7 @@ export default function Shop() {
   const { session } = useSession()
   const { wallet } = useWallet()
   const [now, setNow] = useState(Date.now())
+  const [tab, setTab] = useState<'banners' | 'titles'>(() => (location.hash.includes('titres') ? 'titles' : 'banners'))
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(t)
@@ -28,7 +30,7 @@ export default function Shop() {
       <div className="page-head shop-top">
         <div>
           <h1>Boutique <Champi spot="boutique" /></h1>
-          <p className="lead">Des bannières pour ton profil, à acheter avec tes pièces. La boutique est la même pour tout le monde.</p>
+          <p className="lead">Bannières et titres pour ton profil, à acheter avec tes pièces.</p>
         </div>
         {wallet ? (
           <Link to="/collection" className="wallet-big" title="Ma collection">
@@ -39,6 +41,16 @@ export default function Shop() {
         )}
       </div>
 
+      <div className="shop-tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'banners'} onClick={() => setTab('banners')}>
+          <span className="st-ico st-banner" aria-hidden />Bannières
+        </button>
+        <button role="tab" aria-selected={tab === 'titles'} onClick={() => setTab('titles')}>
+          <span className="st-ico st-title" aria-hidden />Titres de circuit
+        </button>
+      </div>
+
+      {tab === 'titles' ? <TitleShop /> : <>
       <div className="timers">
         <span>Vedettes : nouvelles dans <b>{formatLeft(clock.leftDay)}</b></span>
         <span>Cases : nouvelles dans <b>{formatLeft(clock.leftHalf)}</b></span>
@@ -77,6 +89,7 @@ export default function Shop() {
         <span><i className="rar-dot mythique" />Mythique : une seule à la fois, environ <b>1 jour par semaine</b> (jamais plus de 12 jours sans). Chacune revient au plus tard en 1 mois</span>
         <span>Pas de vrai argent : les pièces se gagnent seulement en jouant. <Link to="/regles">Comment gagner des pièces</Link></span>
       </div>
+      </>}
     </div>
   )
 }
