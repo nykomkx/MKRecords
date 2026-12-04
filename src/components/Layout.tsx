@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { Coin, useSession, useWallet } from './common'
@@ -22,9 +22,8 @@ function LayoutInner() {
   const logoClick = useLogoClicks()
   const { session } = useSession()
   const { wallet, daily, clearDaily, refreshWallet } = useWallet()
-  const [open, setOpen] = useState(false)
   const loc = useLocation()
-  const close = () => setOpen(false)
+  const close = () => {}
   // Le solde peut changer ailleurs (temps validé, vidéo vérifiée) : on le relit à chaque page.
   useEffect(() => {
     void refreshWallet()
@@ -43,40 +42,35 @@ function LayoutInner() {
           <Link to="/" className="logo" onClick={() => { close(); logoClick() }}>
             <span className="logo-word">MK<i>RECORDS</i></span>
           </Link>
-          <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <span />
-            <span />
-            <span />
-          </button>
-          <nav className={`nav ${open ? 'open' : ''}`} key={loc.pathname}>
-            <NavLink to="/classement" onClick={close}>Classements</NavLink>
-            <NavLink to="/circuits" onClick={close}>Circuits</NavLink>
-            <NavLink to="/boutique" onClick={close}>Boutique</NavLink>
-            <NavLink to="/regles" onClick={close}>Règles</NavLink>
-            {session?.profile?.isAdmin && <NavLink to="/moderation" onClick={close}>Modération</NavLink>}
+          <nav className="nav">
+            <NavLink to="/classement" onClick={close}><NavIcon d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />Classements</NavLink>
+            <NavLink to="/circuits" onClick={close}><NavIcon d="M5 21V4M5 4h13l-3 4 3 4H5" />Circuits</NavLink>
             <Link to="/poster" className="btn btn-primary nav-cta" onClick={close}>
-              Poster un temps
+              <NavIcon d="M12 5v14M5 12h14" /><span className="cta-long">Poster un temps</span><span className="cta-short">Poster</span>
             </Link>
-            <div className="nav-me">
-            {session?.profile ? (
-              <Link to={`/joueur/${session.profile.id}`} className="me" onClick={close}>
-                {session.profile.avatarUrl ? (
-                  <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
-                ) : null}{' '}
-                {session.profile.pseudo}
-              </Link>
-            ) : session ? (
-              <Link to="/bienvenue" className="me" onClick={close}>Terminer l'inscription</Link>
-            ) : (
-              <Link to="/connexion" className="me" onClick={close}>Connexion</Link>
-            )}
-            {wallet && (
-              <Link to="/collection" className="wallet-pill" onClick={close} title="Mes pièces et ma collection">
-                <Coin /> {wallet.coins.toLocaleString('fr-FR')}
-              </Link>
-            )}
-            </div>
+            <NavLink to="/boutique" onClick={close}><NavIcon d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" />Boutique</NavLink>
+            <NavLink to="/regles" onClick={close}><NavIcon d="M6 4h9l3 3v13H6zM9 10h6M9 14h6" />Règles</NavLink>
+            {session?.profile?.isAdmin && <NavLink to="/moderation" onClick={close}><NavIcon d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" />Modération</NavLink>}
           </nav>
+          <div className="nav-me">
+          {session?.profile ? (
+            <Link to={`/joueur/${session.profile.id}`} className="me" onClick={close}>
+              {session.profile.avatarUrl ? (
+                <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
+              ) : null}{' '}
+              {session.profile.pseudo}
+            </Link>
+          ) : session ? (
+            <Link to="/bienvenue" className="me" onClick={close}>Terminer l'inscription</Link>
+          ) : (
+            <Link to="/connexion" className="me" onClick={close}>Connexion</Link>
+          )}
+          {wallet && (
+            <Link to="/collection" className="wallet-pill" onClick={close} title="Mes pièces et ma collection">
+              <Coin /> {wallet.coins.toLocaleString('fr-FR')}
+            </Link>
+          )}
+          </div>
         </div>
       </header>
 
@@ -114,4 +108,9 @@ function LayoutInner() {
       {TEST_PHASE && <TesterWelcome />}
     </div>
   )
+}
+
+/** Petite icône des liens du haut (visible seulement sur téléphone). */
+function NavIcon({ d }: { d: string }) {
+  return <svg className="nav-ico" viewBox="0 0 24 24" aria-hidden><path d={d} /></svg>
 }
