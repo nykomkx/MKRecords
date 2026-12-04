@@ -3,13 +3,14 @@
 --  * une amélioration rapporte 15 pièces, 5 fois par jour au maximum (heure de Paris, tous circuits confondus) ;
 --  * les médailles sont toujours payées (une fois par circuit, en cascade) ;
 --  * un temps qui n'améliore rien ne rapporte rien.
+-- Preuves (Nicolas, 2026-12-04), seulement sur un temps payé : vidéo validée +10 (remplace la photo), sinon photo +5.
 -- Même calcul que timeCoins() dans src/lib/medals.ts.
 
 create or replace function public.time_coins(p_player uuid)
 returns table (coins int, paid_today int)
 language sql stable security definer set search_path = public as $$
   with t as (
-    select course_id, time_ms, created_at,
+    select course_id, time_ms, created_at, proof_path, video_url, video_ok,
            (created_at at time zone 'Europe/Paris')::date as day,
            min(time_ms) over (partition by course_id order by created_at, id
                               rows between unbounded preceding and 1 preceding) as prev_best
@@ -23,18 +24,21 @@ language sql stable security definer set search_path = public as $$
     select *, case when improve then row_number() over (partition by day, improve order by created_at) end as nth
     from k
   )
+  , p as (
+    select *, (first or (improve and nth <= 5)) as paid from n
+  )
   select
-    (15 * count(*) filter (where first or (improve and nth <= 5)))::int,
+    (count(*) filter (where paid) * 15
+     + 10 * count(*) filter (where paid and video_url is not null and video_ok)
+     + 5 * count(*) filter (where paid and not (video_url is not null and video_ok) and proof_path is not null))::int,
     least(5, count(*) filter (where improve and day = public.paris_today()))::int
-  from n
+  from p
 $$;
 
 create or replace function public.coin_balance(p_player uuid) returns int
 language sql stable security definer set search_path = public as $$
   select (
     coalesce((select coins from public.time_coins(p_player)), 0)
-    + coalesce((select 10 * count(*) from public.times
-                where player_id = p_player and status = 'approved' and video_ok and video_url is not null), 0)
     + coalesce((select sum(public.medal_coins(b.course_id, b.time_ms))
               from public.best_times b where b.player_id = p_player), 0)
     + coalesce((select sum(coins) from public.daily_visits where player_id = p_player), 0)

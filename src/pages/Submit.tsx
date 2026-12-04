@@ -4,7 +4,7 @@ import { Loading, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES, pickerGroups } from '../lib/courses'
 import { compressImage } from '../lib/image'
-import { coinLines, MEDAL_SHADES, medalFor, VIDEO_COINS, type Medal } from '../lib/medals'
+import { coinLines, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal } from '../lib/medals'
 import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
 import { Champi } from '../components/Secrets'
@@ -75,7 +75,7 @@ export default function Submit() {
   const medal = courseId && timeMs ? medalFor(courseId, timeMs) : null
   const before = myBest !== null && courseId ? medalFor(courseId, myBest) : null
   const notBetter = myBest !== null && timeMs !== null && timeMs >= myBest
-  const lines = medal ? coinLines(medal, before, wallet?.paidToday ?? 0) : []
+  const lines = medal ? coinLines(medal, before, wallet?.paidToday ?? 0, !!photo && !videoUrl.trim()) : []
   const total = lines.reduce((a, l) => a + l[1], 0)
 
   function chooseCourse(id: string) {
@@ -111,7 +111,7 @@ export default function Submit() {
     setBusy(true)
     try {
       const result = await api.submitTime({ courseId, timeMs, photo, videoUrl: video || null })
-      setWin({ result, timeMs, courseId, medal: medal!, lines, video: !!video })
+      setWin({ result, timeMs, courseId, medal: medal!, lines, video: !!video && (lines[0]?.[1] ?? 0) > 0 })
       await refresh()
       await refreshWallet()
     } catch (err) {
@@ -216,7 +216,7 @@ export default function Submit() {
 
         <section className="card step">
           <div className="step-label">
-            <b>3</b> Preuves {needsProof ? <em className="req">photo obligatoire</em> : <em className="opt">photo facultative</em>}
+            <b>3</b> Preuves {needsProof ? <em className="req">photo obligatoire</em> : <em className="opt">photo facultative</em>} <span className="bonus"><span className="coin" />+{PHOTO_COINS} pièces</span>
           </div>
           <label className="upload">
             <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
@@ -230,7 +230,7 @@ export default function Submit() {
             Lien vidéo <em className="opt">facultatif</em> <span className="bonus"><span className="coin" />+{VIDEO_COINS} pièces</span>
           </label>
           <input id="video" type="url" placeholder="https://youtu.be/…" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
-          <p className="hint">Le staff regarde chaque vidéo avant de la publier. Les {VIDEO_COINS} pièces arrivent une fois la vidéo validée.</p>
+          <p className="hint">Le staff regarde chaque vidéo avant de la publier. Les {VIDEO_COINS} pièces arrivent une fois la vidéo validée, à la place des {PHOTO_COINS} de la photo. Les preuves rapportent seulement quand le temps rapporte.</p>
         </section>
 
         {error && <p className="notice error">{error}</p>}

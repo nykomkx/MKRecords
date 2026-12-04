@@ -98,8 +98,10 @@ export function medalFor(courseId: string, timeMs: number): Medal {
  *  tous circuits confondus (Nicolas, 2026-12-04 : contre la triche au millième, sans limiter les temps postés). */
 export const TIME_COINS = 15
 export const PAID_IMPROVEMENTS = 5
-/** Pièces données quand le staff valide le lien vidéo. */
+/** Bonus de preuve (Nicolas, 2026-12-04), seulement sur un temps qui rapporte déjà (1er temps ou amélioration payée) :
+ *  vidéo validée par le staff = 10 (elle remplace la photo), sinon photo = 5. */
 export const VIDEO_COINS = 10
+export const PHOTO_COINS = 5
 
 /** Médailles nouvellement gagnées en passant de `before` (ou rien) à `after` : une médaille compte aussi pour celles en dessous. */
 export function newMedals(after: Medal, before: Medal | null): Medal[] {
@@ -107,13 +109,14 @@ export function newMedals(after: Medal, before: Medal | null): Medal[] {
 }
 
 /** Détail des pièces gagnées pour un temps validé. */
-export function coinLines(after: Medal, before: Medal | null, paidToday = 0): [string, number][] {
+export function coinLines(after: Medal, before: Medal | null, paidToday = 0, photo = false): [string, number][] {
   const time: [string, number] = !before
     ? ['Premier temps sur ce circuit', TIME_COINS]
     : paidToday < PAID_IMPROVEMENTS
       ? [`Amélioration (${paidToday + 1}/${PAID_IMPROVEMENTS} aujourd’hui)`, TIME_COINS]
       : [`Amélioration : les ${PAID_IMPROVEMENTS} du jour sont déjà payées`, 0]
-  return [time, ...newMedals(after, before).map((m): [string, number] => [`Médaille ${m.name}`, m.coins])]
+  const proof: [string, number][] = photo && time[1] > 0 ? [['Photo de preuve', PHOTO_COINS]] : []
+  return [time, ...proof, ...newMedals(after, before).map((m): [string, number] => [`Médaille ${m.name}`, m.coins])]
 }
 
 /** Couleurs en relief de chaque médaille (clair, milieu, sombre). */
@@ -132,23 +135,31 @@ export function parisDay(iso: string): string {
 
 /** Pièces des temps validés : 1er temps par circuit (15), améliorations (15, 5 par jour), puis les médailles (une fois par circuit, en cascade).
  *  Même calcul que la fonction coin_balance de la base. */
-export function timeCoins(times: { courseId: string; timeMs: number; createdAt: string }[]): { coins: number; paidToday: number } {
+export function timeCoins(times: { courseId: string; timeMs: number; createdAt: string; proofUrl?: string | null; videoUrl?: string | null; videoOk?: boolean; status?: string }[]): { coins: number; paidToday: number; pendingVideos: number } {
   const best = new Map<string, number>()
   const perDay = new Map<string, number>()
   let coins = 0
+  let pendingVideos = 0
   for (const t of [...times].sort((x, y) => x.createdAt.localeCompare(y.createdAt))) {
     const prev = best.get(t.courseId)
-    if (prev === undefined) coins += TIME_COINS
+    let paid = false
+    if (prev === undefined) paid = true
     else if (t.timeMs < prev) {
       const d = parisDay(t.createdAt)
       const n = perDay.get(d) ?? 0
-      if (n < PAID_IMPROVEMENTS) coins += TIME_COINS
+      if (n < PAID_IMPROVEMENTS) paid = true
       perDay.set(d, n + 1)
+    }
+    if (paid) {
+      coins += TIME_COINS
+      if (t.videoUrl && t.videoOk) coins += VIDEO_COINS
+      else if (t.proofUrl) coins += PHOTO_COINS
+      if (t.videoUrl && !t.videoOk && t.status !== 'rejected') pendingVideos += VIDEO_COINS
     }
     if (prev === undefined || t.timeMs < prev) best.set(t.courseId, t.timeMs)
   }
   for (const [courseId, ms] of best) coins += newMedals(medalFor(courseId, ms), null).reduce((a, m) => a + m.coins, 0)
-  return { coins, paidToday: Math.min(PAID_IMPROVEMENTS, perDay.get(parisDay(new Date().toISOString())) ?? 0) }
+  return { coins, pendingVideos, paidToday: Math.min(PAID_IMPROVEMENTS, perDay.get(parisDay(new Date().toISOString())) ?? 0) }
 }
 
 /** Pièces du jour : 10, et 50 de plus le 7e, 14e, 21e… jour de suite. */

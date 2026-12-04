@@ -4,7 +4,7 @@ import { SUCCESS_BY_ID, SUCCESS_COINS } from './achievements'
 import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
 import { ApiError, type Api, type Session } from './types'
-import { dailyCoins, REF_TIMES, timeCoins, VIDEO_COINS } from './medals'
+import { dailyCoins, REF_TIMES, timeCoins } from './medals'
 import { BANNER_BY_ID, BANNERS, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
 
 function rng(seed: number) {
@@ -84,16 +84,15 @@ export function createDemoApi(): Api {
     const mine = data.times.filter((t) => t.playerId === ME && t.status === 'approved')
     const best = new Map<string, number>()
     for (const t of mine) best.set(t.courseId, Math.min(best.get(t.courseId) ?? Infinity, t.timeMs))
-    const videos = data.times.filter((t) => t.playerId === ME && t.videoUrl && !t.videoOk && t.status !== 'rejected').length
     const tc = timeCoins(mine)
     return {
       paidToday: tc.paidToday,
-      coins: purse.bonus + purse.daily + tc.coins + [...purse.claimed].reduce((a, id) => a + (SUCCESS_BY_ID[id] ? SUCCESS_COINS[SUCCESS_BY_ID[id].rar] : 0), 0) + mine.filter((t) => t.videoUrl && t.videoOk).length * VIDEO_COINS - purse.spent,
+      coins: purse.bonus + purse.daily + tc.coins + [...purse.claimed].reduce((a, id) => a + (SUCCESS_BY_ID[id] ? SUCCESS_COINS[SUCCESS_BY_ID[id].rar] : 0), 0) - purse.spent, // les preuves (photo/vidéo) sont dans timeCoins
       owned: [...purse.owned],
       equipped: purse.equipped,
       coursesPlayed: best.size,
       streak: purse.days.length,
-      pendingVideos: videos * VIDEO_COINS,
+      pendingVideos: tc.pendingVideos,
       played: [...best.keys()],
       titles: [...purse.titles],
     }
