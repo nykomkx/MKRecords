@@ -110,6 +110,15 @@ export const SUCCESSES: SuccessDef[] = [
     ['tirelire', 'Tirelire', 'coin', 'rare', 'Avoir 500 pièces en même temps'],
     ['shopping', 'Accro du shopping', 'heart', 'rare', 'Acheter 10 bannières'],
     ['tour-complet', 'Tour complet', 'map', 'epique', 'Poster un temps sur les 48 circuits'],
+    // Collection de médailles (Nicolas, 2026-12-04) : une marche proche et une lointaine pour chaque niveau.
+    ['bronze-10', 'Bronzé', 'medal', 'commun', 'Médaille Bronze (ou mieux) sur 10 circuits'],
+    ['bronze-25', 'Âge du bronze', 'medal', 'rare', 'Médaille Bronze (ou mieux) sur 25 circuits'],
+    ['bronze-48', 'Statue de bronze', 'medal', 'epique', 'Médaille Bronze (ou mieux) sur les 48 circuits'],
+    ['argent-10', 'Pièce d’argent', 'medal', 'rare', 'Médaille Argent (ou mieux) sur 10 circuits'],
+    ['argent-25', 'Argenterie', 'medal', 'epique', 'Médaille Argent (ou mieux) sur 25 circuits'],
+    ['argent-48', 'Vif-argent', 'medal', 'epique', 'Médaille Argent (ou mieux) sur les 48 circuits'],
+    ['or-10', 'Chercheur d’or', 'trophy', 'epique', 'Médaille Or (ou mieux) sur 10 circuits'],
+    ['or-25', 'Ruée vers l’or', 'trophy', 'epique', 'Médaille Or (ou mieux) sur 25 circuits'],
     ['diamant-brut', 'Diamant brut', 'gem', 'epique', 'Ta première médaille Diamant'],
     ['coupe-doree', 'Coupe dorée', 'crown', 'epique', 'Médaille Or sur les 4 circuits d’une coupe'],
     ['retro-champion', 'Rétro-champion', 'pad', 'epique', 'Médaille Or sur les 10 circuits SNES'],
@@ -352,6 +361,8 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   yes('coupe-doree', CUPS.some((c) => all(c.courses, 3)))
   yes('joaillier', CUPS.some((c) => all(c.courses, 4)))
   yes('grand-chelem', countAt(3) >= COURSES.length)
+  for (const [tier, name] of [[1, 'bronze'], [2, 'argent'], [3, 'or']] as const)
+    for (const n of [10, 25, 48]) if (SUCCESS_BY_ID[`${name}-${n}`]) yes(`${name}-${n}`, countAt(tier) >= Math.min(n, COURSES.length))
   yes('perfection', countAt(4) >= COURSES.length)
   yes('regne-absolu', records.length >= COURSES.length)
 
