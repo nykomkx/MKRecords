@@ -410,3 +410,16 @@ export function shownShowcase(p: PlayerProgress, u: Unlocks): SuccessDef[] {
 /** Médailles d'un circuit, pour les petits rappels. */
 export const MEDAL_NAMES = MEDALS.map((m) => m.name)
 export const courseName = (id: string) => COURSE_BY_ID[id]?.name ?? id
+
+/** Complétion du profil (règle de Nicolas, 2026-12-04) : toutes les bannières de la boutique
+ *  (la Classique offerte ne compte pas) + tous les succès non cachés = 100 %.
+ *  Les succès cachés font monter jusqu'à 120 %. Arrondi vers le bas : 100 % seulement quand tout y est. */
+export function completion(p: PlayerProgress, u: Unlocks): number {
+  const shop = BANNERS.filter((b) => b.id !== DEFAULT_BANNER)
+  const owned = new Set(p.purchases.map((b) => b.bannerId))
+  const normal = SUCCESSES.filter((s) => !s.secret)
+  const hidden = SUCCESSES.filter((s) => s.secret)
+  const base = shop.filter((b) => owned.has(b.id)).length + normal.filter((s) => u.successes.has(s.id)).length
+  const bonus = hidden.length ? (hidden.filter((s) => u.successes.has(s.id)).length / hidden.length) * 20 : 0
+  return Math.floor((base / (shop.length + normal.length)) * 100 + bonus + 1e-9)
+}

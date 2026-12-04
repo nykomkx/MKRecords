@@ -664,3 +664,5 @@ input:disabled { opacity: 0.7; }
 .case-slot.dragging { cursor: grabbing; transform: scale(1.06); box-shadow: 0 0 0 2px var(--blue, #2457ff), 0 10px 22px rgba(18, 26, 51, .18); z-index: 2; }
 .case-num { position: absolute; top: 6px; left: 8px; font-weight: 800; font-size: 13px; color: var(--blue, #2457ff); }
 .case-name { font-size: 12.5px; font-weight: 700; text-align: center; line-height: 1.2; }
+/* Complétion : à 100 % et plus, le chiffre passe en or brillant */
+.pstats .pct-done b { background: linear-gradient(90deg, #ffb800, #ffe066, #ff9d00); -webkit-background-clip: text; background-clip: text; color: transparent; }

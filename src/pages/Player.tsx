@@ -4,9 +4,9 @@ import { Banner } from '../components/Banner'
 import { CourseThumb, Loading, RankCell, useData, useSession } from '../components/common'
 import { Champi, useSecrets } from '../components/Secrets'
 import { ShowcaseBar, SuccessGrid, TitleList, TitleText } from '../components/Trophies'
-import { computeUnlocks, shownShowcase, shownTitle, SUCCESSES, TITLES } from '../lib/achievements'
+import { completion, computeUnlocks, shownShowcase, shownTitle, SUCCESSES, TITLES } from '../lib/achievements'
 import { api } from '../lib/api'
-import { COURSE_BY_ID, COURSES } from '../lib/courses'
+import { COURSE_BY_ID } from '../lib/courses'
 import { countryName } from '../lib/countries'
 import { formatTotal } from '../lib/rankings'
 import { useRankings } from './Ranking'
@@ -63,6 +63,7 @@ export default function Player() {
   const sorted = [...entries].sort((a, b) => a.rank - b.rank || a.courseId.localeCompare(b.courseId))
   const title = progress && unlocks ? shownTitle(progress, unlocks) : null
   const showcase = progress && unlocks ? shownShowcase(progress, unlocks) : []
+  const pct = progress && unlocks ? completion(progress, unlocks) : null
   const rank = tTotal ? { n: tTotal.position, label: 'Place au classement temps total' }
     : pos('medailles') ? { n: pos('medailles')!.position, label: 'Place au classement des médailles' } : null
 
@@ -103,7 +104,7 @@ export default function Player() {
           <div><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total{tTotal ? <small>{formatTotal(tTotal.totalMs)}</small> : null}</span></div>
           <div><b>{entries.filter((e) => e.rank === 1).length}</b><span>Records{pos('records') ? <small>#{pos('records')!.position} au classement</small> : null}</span></div>
           <div><b>{entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length}</b><span>Diamant{pos('medailles') ? <small>#{pos('medailles')!.position} aux médailles</small> : null}</span></div>
-          <div><b>{entries.length}<i>/{COURSES.length}</i></b><span>Circuits joués</span></div>
+          <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b><span>Complétion{pct !== null && pct > 100 ? <small>Succès cachés : bonus</small> : null}</span></div>
         </div>
         <div className="pmeta">
           <span className="pmeta-id">{flag(player.country)} {countryName(player.country)} · inscrit le {formatDate(player.createdAt)}</span>
