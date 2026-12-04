@@ -14,6 +14,7 @@ const ERRORS: Record<string, string> = {
   not_a_pb: 'Tu as déjà un temps égal ou meilleur sur ce circuit.',
   proof_required: 'Une photo est obligatoire pour entrer dans le top 10.',
   pseudo_taken: 'Ce pseudo est déjà pris.',
+  ban_reason_required: 'Écris en quelques mots pourquoi tu bannis ce joueur.',
   pseudo_refused: 'Ce pseudo n’est pas accepté. Choisis-en un autre.',
   pseudo_too_soon: 'Tu as déjà changé de pseudo il y a moins de 3 mois.',
   friend_code_taken: 'Ce code ami est déjà utilisé par un autre compte.',
@@ -146,7 +147,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
       // Reprend la photo Discord (elle peut changer d'une connexion à l'autre).
       if (p) p.avatar_url = (await sb.rpc('sync_avatar')).data ?? null
       const profile: MyProfile | null = p
-        ? { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, avatarUrl: p.avatar_url, friendCode: p.friend_code, isAdmin: p.is_admin, pseudoChangedAt: p.pseudo_changed_at ?? null, pseudoMustChange: !!p.pseudo_must_change }
+        ? { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, avatarUrl: p.avatar_url, friendCode: p.friend_code, isAdmin: p.is_admin, isModerator: !!p.is_moderator, pseudoChangedAt: p.pseudo_changed_at ?? null, pseudoMustChange: !!p.pseudo_must_change }
         : null
       return { userId: user.id, email: user.email ?? null, profile }
     },
@@ -265,12 +266,25 @@ export function createLiveApi(url: string, anonKey: string): Api {
       const { error } = await sb.rpc('force_rename', { p_player: playerId })
       if (error) fail(error)
     },
-    async setBanned(playerId, banned) {
-      const { error } = await sb.rpc('set_banned', { p_player: playerId, p_banned: banned })
+    async banPlayer(playerId, reason) {
+      const { error } = await sb.rpc('ban_player', { p_player: playerId, p_reason: reason })
       if (error) fail(error)
     },
-    async listBanned() {
-      const { data, error } = await sb.from('profiles').select('id, pseudo').eq('is_banned', true).order('pseudo')
+    async decideBan(playerId, keep) {
+      const { error } = await sb.rpc('decide_ban', { p_player: playerId, p_keep: keep })
+      if (error) fail(error)
+    },
+    async listBans() {
+      const { data, error } = await sb.rpc('list_bans')
+      if (error) fail(error)
+      return ((data as any[]) ?? []).map((r) => ({ id: r.id, pseudo: r.pseudo, reason: r.reason, byPseudo: r.by_pseudo, bannedAt: r.banned_at, confirmed: r.confirmed }))
+    },
+    async setModerator(playerId, on) {
+      const { error } = await sb.rpc('set_moderator', { p_player: playerId, p_on: on })
+      if (error) fail(error)
+    },
+    async listModerators() {
+      const { data, error } = await sb.rpc('list_moderators')
       if (error) fail(error)
       return (data ?? []) as { id: string; pseudo: string }[]
     },

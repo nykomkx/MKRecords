@@ -7,22 +7,26 @@ import { formatDate, formatTime } from '../lib/rules'
 
 export default function Moderation() {
   const { session, loading } = useSession()
-  const { data, error, reload } = useData(() => (session?.profile?.isAdmin ? api.listPending() : Promise.resolve([])), [session?.profile?.isAdmin])
+  const isAdmin = !!session?.profile?.isAdmin
+  const staff = isAdmin || !!session?.profile?.isModerator
+  const { data, error, reload } = useData(() => (staff ? api.listPending() : Promise.resolve([])), [staff])
   const [notes, setNotes] = useState<Record<number, string>>({})
   const [busy, setBusy] = useState<number | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-  const videos = useData(() => (session?.profile?.isAdmin ? api.listVideos() : Promise.resolve([])), [session?.profile?.isAdmin])
+  const videos = useData(() => (staff ? api.listVideos() : Promise.resolve([])), [staff])
   const fb = useData(() => (session?.profile?.isAdmin ? api.listFeedback() : Promise.resolve([])), [session?.profile?.isAdmin])
   const [fbDone, setFbDone] = useState<number[]>([])
-  const players = useData(() => (session?.profile?.isAdmin ? api.getGlobalRanking(2000) : Promise.resolve([])), [session?.profile?.isAdmin])
+  const players = useData(() => (staff ? api.getGlobalRanking(2000) : Promise.resolve([])), [staff])
   const [q, setQ] = useState('')
   const [confirmId, setConfirmId] = useState<string | null>(null)
   const [confirmBan, setConfirmBan] = useState<string | null>(null)
-  const banned = useData(() => (session?.profile?.isAdmin ? api.listBanned() : Promise.resolve([])), [session?.profile?.isAdmin])
+  const bans = useData(() => (staff ? api.listBans() : Promise.resolve([])), [staff])
+  const mods = useData(() => (staff ? api.listModerators() : Promise.resolve([])), [staff])
+  const [reason, setReason] = useState('')
   const [renamed, setRenamed] = useState<Record<string, string>>({})
 
   if (loading) return <Loading />
-  if (!session?.profile?.isAdmin) return <Navigate to="/" replace />
+  if (!staff) return <Navigate to="/" replace />
 
   async function review(id: number, ok: boolean) {
     setBusy(id)
@@ -37,25 +41,16 @@ export default function Moderation() {
     }
   }
 
-  async function rename(id: string, old: string) {
+  async function act(fn: () => Promise<void>) {
     setMsg(null)
     try {
-      await api.forceRename(id)
-      setRenamed((r) => ({ ...r, [id]: old }))
-      setConfirmId(null)
-      players.reload()
-    } catch (e) {
-      setMsg((e as Error).message)
-    }
-  }
-
-  async function ban(id: string, value: boolean) {
-    setMsg(null)
-    try {
-      await api.setBanned(id, value)
+      await fn()
       setConfirmBan(null)
+      setConfirmId(null)
+      setReason('')
       players.reload()
-      banned.reload()
+      bans.reload()
+      mods.reload()
     } catch (e) {
       setMsg((e as Error).message)
     }
@@ -113,6 +108,7 @@ export default function Moderation() {
         </div>
       )}
 
+      {isAdmin && <>
       <h2 className="shop-title">Retours des testeurs</h2>
       <p className="lead">Envoyés avec le bouton « Un souci ? ». « C’est lu » les retire de la liste.</p>
       {!fb.data ? (
@@ -132,6 +128,8 @@ export default function Moderation() {
           ))}
         </div>
       )}
+
+      </>}
 
       <h2 className="shop-title">Vidéos à vérifier</h2>
       <p className="lead">Le lien n'est montré aux autres joueurs qu'une fois validé. Valider donne 10 pièces au joueur ; refuser retire le lien.</p>
@@ -162,54 +160,100 @@ export default function Moderation() {
       <p className="lead">
         <b>Renommer</b> : pour un pseudo inapproprié qui a passé le filtre. Il devient « Pilote-… » tout de suite et le joueur doit en choisir
         un nouveau (ses temps et ses pièces ne bougent pas).<br />
-        <b>Bannir</b> : pour un tricheur (bug, glitch, faux temps, double compte). Ses temps disparaissent des classements, il ne peut plus rien
-        envoyer ni acheter. Rien n'est effacé : « Débannir » remet tout comme avant.
+        <b>Bannir</b> : pour un tricheur (bug, glitch, faux temps, double compte). Le joueur disparaît des classements tout de suite et ne peut
+        plus rien envoyer ni acheter. {isAdmin
+          ? 'Quand un modérateur bannit quelqu’un, c’est toi qui décides ensuite : garder ou annuler.'
+          : 'Nyko confirme ensuite ou annule ton bannissement.'} Rien n'est effacé.
       </p>
-      <input className="mod-search" placeholder="Chercher un pseudo…" value={q} onChange={(e) => { setQ(e.target.value); setConfirmId(null) }} />
-      {Object.keys(renamed).length > 0 && (
-        <p className="notice">Renommé : {Object.values(renamed).join(', ')}.</p>
-      )}
-      {q.trim().length >= 2 && players.data && (
-        <div className="fb-list">
-          {players.data.filter((pl) => pl.pseudo.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 10).map((pl) => (
-            <article key={pl.id} className="card fb-row">
-              <PlayerLink id={pl.id} pseudo={pl.pseudo} country={pl.country} />
-              {confirmId === pl.id ? (
-                <div className="row">
-                  <button className="btn btn-danger" onClick={() => rename(pl.id, pl.pseudo)}>Oui, renommer</button>
-                  <button className="btn btn-ghost" onClick={() => setConfirmId(null)}>Annuler</button>
+      <input className="mod-search" placeholder="Chercher un pseudo…" value={q} onChange={(e) => { setQ(e.target.value); setConfirmId(null); setConfirmBan(null) }} />
+      {Object.keys(renamed).length > 0 && <p className="notice">Renommé : {Object.values(renamed).join(', ')}.</p>}
+      {q.trim().length >= 2 && players.data && (() => {
+        const found = players.data.filter((pl) => pl.pseudo.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 10)
+        const isMod = (id: string) => !!mods.data?.some((m) => m.id === id)
+        if (found.length === 0) return <p className="empty">Aucun joueur trouvé.</p>
+        return (
+          <div className="fb-list">
+            {found.map((pl) => (
+              <article key={pl.id} className="card fb-row mod-row">
+                <div>
+                  <PlayerLink id={pl.id} pseudo={pl.pseudo} country={pl.country} />
+                  {isMod(pl.id) && <span className="mod-tag">Modérateur</span>}
                 </div>
-              ) : confirmBan === pl.id ? (
-                <div className="row">
-                  <button className="btn btn-danger" onClick={() => ban(pl.id, true)}>Oui, bannir {pl.pseudo}</button>
-                  <button className="btn btn-ghost" onClick={() => setConfirmBan(null)}>Annuler</button>
-                </div>
-              ) : (
-                <div className="row">
-                  <button className="btn btn-ghost" onClick={() => { setConfirmBan(null); setConfirmId(pl.id) }}>Renommer</button>
-                  <button className="btn btn-ghost btn-ban" onClick={() => { setConfirmId(null); setConfirmBan(pl.id) }}>Bannir</button>
-                </div>
-              )}
-            </article>
-          ))}
-          {players.data.every((pl) => !pl.pseudo.toLowerCase().includes(q.trim().toLowerCase())) && <p className="empty">Aucun joueur trouvé.</p>}
-        </div>
-      )}
+                {confirmId === pl.id ? (
+                  <div className="row">
+                    <button className="btn btn-danger" onClick={() => act(async () => { await api.forceRename(pl.id); setRenamed((r) => ({ ...r, [pl.id]: pl.pseudo })) })}>Oui, renommer</button>
+                    <button className="btn btn-ghost" onClick={() => setConfirmId(null)}>Annuler</button>
+                  </div>
+                ) : confirmBan === pl.id ? (
+                  <div className="ban-form">
+                    <input placeholder="Pourquoi ? (ex. glitch sur Plage Koopa, voir sa vidéo)" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} autoFocus />
+                    <div className="row">
+                      <button className="btn btn-danger" disabled={!reason.trim()} onClick={() => act(() => api.banPlayer(pl.id, reason))}>Bannir {pl.pseudo}</button>
+                      <button className="btn btn-ghost" onClick={() => setConfirmBan(null)}>Annuler</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="row">
+                    <button className="btn btn-ghost" onClick={() => { setConfirmBan(null); setConfirmId(pl.id) }}>Renommer</button>
+                    {(isAdmin || !isMod(pl.id)) && <button className="btn btn-ghost btn-ban" onClick={() => { setConfirmId(null); setReason(''); setConfirmBan(pl.id) }}>Bannir</button>}
+                    {isAdmin && (isMod(pl.id)
+                      ? <button className="btn btn-ghost" onClick={() => act(() => api.setModerator(pl.id, false))}>Retirer modérateur</button>
+                      : <button className="btn btn-ghost" onClick={() => act(() => api.setModerator(pl.id, true))}>Nommer modérateur</button>)}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )
+      })()}
 
-      <h3 className="mod-sub">Joueurs bannis</h3>
-      {!banned.data ? (
-        <Loading error={banned.error} />
-      ) : banned.data.length === 0 ? (
+      <h3 className="mod-sub">Bannissements</h3>
+      {!bans.data ? (
+        <Loading error={bans.error} />
+      ) : bans.data.length === 0 ? (
         <p className="empty">Personne n’est banni.</p>
       ) : (
         <div className="fb-list">
-          {banned.data.map((b) => (
-            <article key={b.id} className="card fb-row">
-              <PlayerLink id={b.id} pseudo={b.pseudo} country="FR" />
-              <button className="btn btn-ghost" onClick={() => ban(b.id, false)}>Débannir</button>
+          {bans.data.map((b) => (
+            <article key={b.id} className={`card fb-row mod-row${b.confirmed ? '' : ' ban-pending'}`}>
+              <div>
+                <PlayerLink id={b.id} pseudo={b.pseudo} country="FR" />
+                <span className={`mod-tag ${b.confirmed ? 'done' : 'wait'}`}>{b.confirmed ? 'Définitif' : isAdmin ? 'À confirmer' : 'En attente de Nyko'}</span>
+                {b.reason && <p className="fb-meta">« {b.reason} »</p>}
+                <p className="fb-meta">Banni par {b.byPseudo ?? '?'}{b.bannedAt ? ` · ${formatDate(b.bannedAt)}` : ''}</p>
+              </div>
+              {isAdmin && (b.confirmed ? (
+                <button className="btn btn-ghost" onClick={() => act(() => api.decideBan(b.id, false))}>Débannir</button>
+              ) : (
+                <div className="row">
+                  <button className="btn btn-danger" onClick={() => act(() => api.decideBan(b.id, true))}>Confirmer</button>
+                  <button className="btn btn-ghost" onClick={() => act(() => api.decideBan(b.id, false))}>Annuler le bannissement</button>
+                </div>
+              ))}
             </article>
           ))}
         </div>
+      )}
+
+      {isAdmin && (
+        <>
+          <h3 className="mod-sub">Modérateurs</h3>
+          {!mods.data ? (
+            <Loading error={mods.error} />
+          ) : mods.data.length === 0 ? (
+            <p className="empty">Aucun modérateur. Cherche un joueur ci-dessus et touche « Nommer modérateur ».</p>
+          ) : (
+            <div className="fb-list">
+              {mods.data.map((m) => (
+                <article key={m.id} className="card fb-row mod-row">
+                  <PlayerLink id={m.id} pseudo={m.pseudo} country="FR" />
+                  <button className="btn btn-ghost" onClick={() => act(() => api.setModerator(m.id, false))}>Retirer</button>
+                </article>
+              ))}
+            </div>
+          )}
+          <p className="muted small">Les modérateurs voient cette page (sauf les retours des testeurs) : ils valident photos et vidéos, renomment et bannissent. Leurs bannissements attendent ta décision.</p>
+        </>
       )}
     </>
   )

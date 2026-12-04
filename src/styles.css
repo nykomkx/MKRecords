@@ -970,3 +970,11 @@ input:disabled { opacity: 0.7; }
 .pseudo-notice a { font-weight: 800; }
 .btn-ban { color: #d61f45; border-color: #d61f45; }
 .mod-sub { margin: 22px 0 8px; font-size: 1.05rem; }
+.mod-row { align-items: center; }
+.mod-row .row { flex-wrap: wrap; justify-content: flex-end; }
+.mod-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 800; background: #eef2ff; color: #3b4cca; vertical-align: middle; }
+.mod-tag.wait { background: #fff1d6; color: #b25e00; }
+.mod-tag.done { background: #ffe3e9; color: #d61f45; }
+.ban-pending { border: 2px solid #ffb547; }
+.ban-form { display: grid; gap: 8px; width: 100%; max-width: 380px; }
+@media (max-width: 640px) { .mod-row { grid-template-columns: 1fr; } .mod-row .row { justify-content: flex-start; } }
