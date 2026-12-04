@@ -135,31 +135,32 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
     <article className={`shop-card r-${b.rar} ${big ? 'featured' : ''} ${owned ? 'owned' : ''}`}>
       {session?.profile && <span className={`own-tag ${owned ? 'yes' : 'no'}`}>{owned ? '✓ Possédée' : 'Nouveau'}</span>}
       <Banner id={b.id} />
+      {/* Prix en petite pastille à droite du nom (Nicolas, 2026-12-04) : plus discret que le gros bouton d'avant. */}
+      <h3 className="shop-h">{b.name}</h3>
       <div className="shop-info">
-        <h3>{b.name}</h3>
         <span className={`rar-chip r-${b.rar}`}>{RARITY_LABEL[b.rar]}</span>
+        {owned ? (
+          <Link to="/collection" className="shop-owned">Dans ta collection</Link>
+        ) : !session?.profile ? (
+          <span className="price-pill"><Coin size={14} /> {nf(price)}</span>
+        ) : (
+          <button className={`price-pill buy-pill ${miss > 0 || locked ? 'poor' : ''}${confirm ? ' on' : ''}`} disabled={miss > 0 || locked} onClick={() => setConfirm((c) => !c)}
+            title={locked ? `Il faut un temps sur ${need} circuits` : miss > 0 ? `Il te manque ${nf(miss)} pièces` : 'Acheter'}>
+            {locked ? '🔒' : <Coin size={14} />} {nf(price)}
+          </button>
+        )}
       </div>
       {need > 0 && !owned && (
         <p className={`cond ${locked ? 'locked' : 'ok'}`}>
           {locked ? '🔒' : '✓'} Un temps sur {need === 48 ? 'les 48' : need} circuits{wallet ? ` (toi : ${wallet.coursesPlayed})` : ''}
         </p>
       )}
+      {!owned && session?.profile && miss > 0 && <p className="miss">Il te manque {nf(miss)} pièces</p>}
       {error && <p className="miss">{error}</p>}
-      {owned ? (
-        <Link to="/collection" className="shop-owned">Dans ta collection</Link>
-      ) : !session?.profile ? (
-        <span className="price"><Coin /> {nf(price)}</span>
-      ) : confirm ? (
-        <div className="confirm">
+      {confirm && !owned && (
+        <div className="confirm shop-confirm">
           <button className="buy" disabled={busy} onClick={buy}>{busy ? '…' : `Acheter pour ${nf(price)}`}</button>
           <button className="btn btn-ghost" onClick={() => setConfirm(false)}>Annuler</button>
-        </div>
-      ) : (
-        <div className="row-end">
-          {miss > 0 && <b className="miss">Il te manque {nf(miss)} pièces</b>}
-          <button className={`buy ${miss > 0 || locked ? 'poor' : ''}`} disabled={miss > 0 || locked} onClick={() => setConfirm(true)}>
-            <Coin /> {nf(price)}
-          </button>
         </div>
       )}
     </article>
