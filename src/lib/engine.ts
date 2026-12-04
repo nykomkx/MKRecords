@@ -1,5 +1,4 @@
 // Calcul des classements en mémoire (utilisé par le mode démo).
-import { isRecord } from './medals'
 // En vrai, c'est la base de données qui fait ce calcul (voir supabase/migrations).
 import { COURSES, CUPS } from './courses'
 import { pointsForRank, VIDEO_BONUS } from './rules'
@@ -98,7 +97,7 @@ export function compute(players: RawPlayer[], times: RawTime[]): Computed {
         peakXp: p.peakXp,
         position: 0,
         coursesPlayed: mine.length,
-        records: mine.filter(isRecord).length,
+        records: mine.filter((e) => e.rank === 1).length,
         top10s: mine.filter((e) => e.rank <= 10).length,
       }
     })
@@ -120,7 +119,7 @@ export function compute(players: RawPlayer[], times: RawTime[]): Computed {
     if (mine.some((e) => e.rank <= 50)) set.add('top50')
     if (mine.some((e) => e.rank <= 10)) set.add('top10')
     if (mine.some((e) => e.rank <= 3)) set.add('podium')
-    if (mine.some(isRecord)) set.add('record')
+    if (mine.some((e) => e.rank === 1)) set.add('record')
     if (mine.filter((e) => e.rank <= 10).length >= 10) set.add('collectionneur')
     if (CUPS.some((cup) => cup.courses.every((c) => (ranks.get(c) ?? 999) <= 10))) set.add('roi_coupe')
     const videos = times.filter((t) => t.playerId === p.id && t.status === 'approved' && t.videoUrl).length

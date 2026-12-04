@@ -94,8 +94,8 @@ export function medalFor(courseId: string, timeMs: number): Medal {
   return MEDALS.find((m) => gap <= m.pct) ?? MEDALS[MEDALS.length - 1]
 }
 
-/** Un n°1 ne compte comme record de France que s'il est au niveau Diamant (Nicolas, 2026-12-04) :
- *  sinon le premier venu raflerait les records, titres et exploits de records au lancement. */
+/** Pour les EXPLOITS et les titres Champion/Divin/Intouchable, un n°1 ne compte comme record de France que s'il est
+ *  au niveau Diamant (Nicolas, 2026-12-04). Les classements, eux, comptent tous les n°1. */
 export function isRecord(e: { rank: number; courseId: string; timeMs: number }): boolean {
   return e.rank === 1 && medalFor(e.courseId, e.timeMs).id === 'diamant'
 }

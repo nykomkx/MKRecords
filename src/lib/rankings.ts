@@ -1,6 +1,6 @@
 // Les trois classements généraux, calculés à partir des classements par circuit.
 import { COURSES } from './courses'
-import { isRecord, medalFor } from './medals'
+import { medalFor } from './medals'
 import type { CourseEntry } from './types'
 
 export type RankingKind = 'temps' | 'records' | 'medailles'
@@ -14,7 +14,7 @@ export const RANKING_KINDS: { id: RankingKind; label: string; help: string }[] =
   {
     id: 'records',
     label: 'Records',
-    help: "Le nombre de records de France que tu détiens : être n°1 d’un circuit avec un temps Diamant. À égalité, on regarde les 2e places, puis les 3e places. Il suffit d’une place sur un podium (1re, 2e ou 3e) pour y apparaître.",
+    help: "Le nombre de circuits où tu es n°1. À égalité, on regarde les 2e places, puis les 3e places. Il suffit d’une place sur un podium (1re, 2e ou 3e) pour y apparaître.",
   },
   {
     id: 'medailles',
@@ -58,7 +58,7 @@ export function computeRankings(entries: CourseEntry[]): Record<RankingKind, Gen
     if (medal.id === 'or') r.ors++
     if (medal.id === 'argent') r.argents++
     if (medal.id === 'bronze') r.bronzes++
-    if (isRecord(e)) r.firsts++
+    if (e.rank === 1) r.firsts++
     if (e.rank === 2) r.seconds++
     if (e.rank === 3) r.thirds++
     if (e.rank <= 10) r.top10s++
