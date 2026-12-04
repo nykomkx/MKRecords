@@ -851,3 +851,19 @@ input:disabled { opacity: 0.7; }
 .hero-gp .hero-stats .stat { background: rgba(255, 255, 255, 0.08) !important; border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; box-shadow: none; backdrop-filter: blur(6px); }
 .hero-gp .hero-stats .stat-label { color: rgba(255, 255, 255, 0.7); }
 .hero-gp::before { background: #0b0d18; box-shadow: inset 0 6px 0 #fff, inset 0 11px 0 #ff2d55; }
+/* Boutique claire et porte-monnaie doré (Nicolas, 2026-12-04) : plus de blocs noirs. */
+.shop-tabs { background: var(--bg-2); border: 1px solid var(--line); }
+.shop-tabs button { color: var(--muted); }
+.shop-tabs button[aria-selected='true'] { color: #fff; background: linear-gradient(135deg, #ff2d55, #ff7a1a); box-shadow: 0 6px 16px rgba(255, 45, 85, .35); }
+.timers span { background: #fff; color: var(--muted); border: 1px solid var(--line); }
+.timers b { color: #ff2d55; }
+.wallet-pill, .wallet-big { position: relative; overflow: hidden; color: #4a2c00; border: 0;
+  background: linear-gradient(135deg, #fff1a8 0%, #ffd23a 45%, #ffae00 100%);
+  box-shadow: 0 3px 0 #d98a00, 0 6px 16px rgba(255, 170, 0, .35); }
+.wallet-pill::after, .wallet-big::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent); animation: walletShine 5s ease-in-out infinite; }
+@keyframes walletShine { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+.wallet-big { font-family: var(--font-display); font-style: italic; padding: 8px 20px 8px 10px; }
+.wallet-big small { color: #7a4a00; font-style: normal; }
+.wallet-pill .coin, .wallet-big .coin { box-shadow: inset 0 0 0 2px #fff3b0, 0 0 0 2px #c67c00; }
+@media (prefers-reduced-motion: reduce) { .wallet-pill::after, .wallet-big::after { animation: none; display: none; } }
