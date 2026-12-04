@@ -899,3 +899,8 @@ input:disabled { opacity: 0.7; }
 .tabs[role='tablist'] { flex-wrap: nowrap; gap: 6px; }
 .tabs[role='tablist'] .tab { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 8px 6px; }
 @media (max-width: 480px) { .tabs[role='tablist'] .tab { font-size: 14px; padding: 7px 4px; } }
+
+/* ---------- Exploits secrets : rose fluo (Nicolas, 2026-12-04) ---------- */
+.rar-chip.r-secret { background: linear-gradient(90deg, #ff2bd6, #ff1f7a); box-shadow: 0 0 8px rgba(255, 43, 214, .55); }
+.smd.r-secret:not(.locked) svg { filter: drop-shadow(0 0 3px #ff2bd6) drop-shadow(0 0 9px rgba(255, 31, 122, .7)); }
+.smd.r-secret.locked { filter: brightness(.9) opacity(.55); }
