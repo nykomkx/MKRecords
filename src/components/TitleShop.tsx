@@ -4,6 +4,7 @@ import { Coin, useSession, useWallet } from './common'
 import { api } from '../lib/api'
 import { formatLeft, shopClock, TITLE_PRICE, titleSlots } from '../lib/banners'
 import { COURSE_BY_ID, courseGroups, GROUP_COLORS, RECORD_TITLES, type Course } from '../lib/courses'
+import { RARITY_NAME, TITLES } from '../lib/achievements'
 
 /* Coin « Titres » de la boutique (Nicolas, 2026-12-04) :
    poster un temps sur un circuit débloque son titre, qu'on achète ensuite avec des pièces.
@@ -60,6 +61,7 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
   const logged = !!session?.profile
   const locked = logged && !played && !owned
   const miss = wallet ? TITLE_PRICE - wallet.coins : 0
+  const rar = TITLES.find((t) => t.id === 'c:' + c.id)?.rar ?? 'commun'
 
   async function buy() {
     setBusy(true)
@@ -79,6 +81,8 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
     <article className={`tcard ${owned ? 'own' : ''} ${locked ? 'lock' : ''} ${logged && played && !owned ? 'ready' : ''}`}>
       <div className="tplate">
         <span className="tplate-name">{RECORD_TITLES[c.id]}</span>
+        {/* Rareté du titre, comme sur les bannières (Nicolas, 2026-12-04). */}
+        <span className={`rar-chip tplate-rar r-${rar}`}>{RARITY_NAME[rar]}</span>
         {owned && <span className="tplate-tag yes">✓ Possédé</span>}
         {logged && played && !owned && <span className="tplate-tag new">Débloqué</span>}
         {locked && <span className="tplate-tag lockd">🔒 Poste un temps sur ce circuit</span>}
@@ -88,17 +92,17 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
         {owned ? (
           <span className="tdone">Dans tes titres</span>
         ) : locked ? (
-          <Link to={`/circuit/${c.id}`} className="buy poor tlock" title="Poste un temps sur ce circuit pour débloquer ce titre">🔒 {TITLE_PRICE}</Link>
+          <Link to={`/circuit/${c.id}`} className="price-pill buy-pill poor tlock" title="Poste un temps sur ce circuit pour débloquer ce titre">🔒 {TITLE_PRICE}</Link>
         ) : !logged ? (
-          <span className="price"><Coin /> {TITLE_PRICE}</span>
+          <span className="price-pill"><Coin size={14} /> {TITLE_PRICE}</span>
         ) : confirm ? (
           <span className="confirm">
             <button className="buy" disabled={busy} onClick={buy}>{busy ? '…' : `Acheter`}</button>
             <button className="btn btn-ghost" onClick={() => setConfirm(false)}>Annuler</button>
           </span>
         ) : (
-          <button className={`buy ${miss > 0 ? 'poor' : ''}`} disabled={miss > 0} onClick={() => setConfirm(true)} title={miss > 0 ? `Il te manque ${miss} pièces` : undefined}>
-            <Coin /> {TITLE_PRICE}
+          <button className={`price-pill buy-pill ${miss > 0 ? 'poor' : ''}`} disabled={miss > 0} onClick={() => setConfirm(true)} title={miss > 0 ? `Il te manque ${miss} pièces` : undefined}>
+            <Coin size={14} /> {TITLE_PRICE}
           </button>
         )}
       </div>

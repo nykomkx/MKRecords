@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Banner } from '../components/Banner'
 import { CourseThumb, Loading, RankCell, useData, useSession, useWallet } from '../components/common'
 import { Champi, useSecrets } from '../components/Secrets'
-import { ShowcaseBar, SuccessGrid, TitleList, TitleText } from '../components/Trophies'
+import { ShowcaseBar, SuccessGrid, TitleList, TitleTip } from '../components/Trophies'
 import { completion, computeUnlocks, shownShowcase, shownTitle, SUCCESSES, TITLES } from '../lib/achievements'
 import { api } from '../lib/api'
 import { COURSE_BY_ID } from '../lib/courses'
@@ -11,20 +11,24 @@ import { formatTotal } from '../lib/rankings'
 import { useRankings } from './Ranking'
 import { formatDate, formatTime } from '../lib/rules'
 import { medalFor } from '../lib/medals'
+import { BANNERS } from '../lib/banners'
+import { BannerCollection } from './Collection'
 
 const STATUS: Record<string, string> = { approved: 'Validé', pending: 'En vérification', rejected: 'Refusé' }
-type Tab = 'temps' | 'succes' | 'titres'
+type Tab = 'temps' | 'succes' | 'titres' | 'bannieres'
 
 function MedalChip({ courseId, timeMs }: { courseId: string; timeMs: number }) {
   const m = medalFor(courseId, timeMs)
-  return <span className="medal-chip" title={m.name}><span className="medal-dot" style={{ background: m.color }} /> <span className="mc-long">{m.name}</span><span className="mc-short">{m.name.length > 3 ? `${m.name.slice(0, 3)}.` : m.name}</span></span>
+  return <span className="medal-chip" title={m.name}><span className="medal-dot" style={{ background: m.color }} /> <span className="mc-long">{m.name}</span></span>
 }
 
 export default function Player() {
   const { id = '' } = useParams()
   const { session } = useSession()
   const { unlock } = useSecrets()
-  const [tab, setTab] = useState<Tab>('temps')
+  const [params] = useSearchParams()
+  const askTab = params.get('onglet') === 'bannieres' ? 'bannieres' : 'temps'
+  const [tab, setTab] = useState<Tab>(askTab)
   const { data: res, error } = useData(async () => ({ d: await api.getPlayer(id) }), [id, session?.profile?.score])
   const prog = useData(() => api.getProgress(id), [id])
   const { rankings, entries: allEntries } = useRankings()
@@ -36,7 +40,7 @@ export default function Player() {
   )
 
   // Pièces des succès : encaissées quand le joueur regarde son propre profil (une seule fois par succès).
-  const { refreshWallet } = useWallet()
+  const { wallet, refreshWallet } = useWallet()
   const [gain, setGain] = useState(0)
   useEffect(() => {
     if (!unlocks || !session?.profile || session.profile.id !== id) return
@@ -51,7 +55,7 @@ export default function Player() {
   const meId = session?.profile?.id
   // Tant que le nouveau profil charge, on garde l'ancien à l'écran : on attend le bon.
   const pseudo = d?.player.id === id ? d.player.pseudo : undefined
-  useEffect(() => setTab('temps'), [id])
+  useEffect(() => setTab(askTab), [id, askTab])
   const isEmperor = !!pseudo && rankings?.temps[0]?.playerId === id
   useEffect(() => {
     if (!meId || !pseudo) return
@@ -71,6 +75,8 @@ export default function Player() {
   const pos = (k: 'temps' | 'records' | 'medailles') => rankings?.[k].find((r) => r.playerId === player.id)
   const tTotal = pos('temps')
   const isMe = session?.userId === player.id
+  const nRecords = entries.filter((e) => e.rank === 1).length
+  const nDiamants = entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length
   const sorted = [...entries].sort((a, b) => a.rank - b.rank || a.courseId.localeCompare(b.courseId))
   const title = progress && unlocks ? shownTitle(progress, unlocks) : null
   const showcase = progress && unlocks ? shownShowcase(progress, unlocks) : []
@@ -92,7 +98,7 @@ export default function Player() {
       {gain > 0 && <div className="daily-toast" role="status"><span className="coin" /> <span><b>+{gain} pièces</b> · exploits débloqués</span></div>}
       <section className="pcard">
         <div className={`hero-profile${showcase.length ? ' has-case' : ''}`}>
-          <Banner id={player.bannerId} className="hp-banner" />
+          <Banner id={isMe && wallet?.equipped ? wallet.equipped : player.bannerId} className="hp-banner" />
           <div className="hp-shade" />
           <div className="hp-content">
             <div className="hp-avatar" aria-hidden>
@@ -104,8 +110,8 @@ export default function Player() {
                 {rank && <span className="hp-rank" title={rank.label}>#{rank.n}</span>}
                 <Champi spot="profil" />
               </h1>
-              {title ? <span className={`hp-title r-${title.rar}`} style={{ ['--n' as string]: title.name.length }}><TitleText t={title} /></span>
-                : isMe ? <button className="hp-title hp-title-empty" onClick={() => setTab('titres')}>+ Choisir un titre</button> : null}
+              {title ? <TitleTip t={title} style={{ ['--n' as string]: title.name.length }} />
+                : isMe ? <button className="hp-title hp-title-empty" onClick={() => setTab('titres')}>+ Équiper un titre</button> : null}
             </div>
           </div>
           {showcase.length > 0 && (
@@ -113,9 +119,10 @@ export default function Player() {
           )}
         </div>
         <div className="pstats">
-          <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total{tTotal ? <small>{formatTotal(tTotal.totalMs)}</small> : null}</span></div>
-          <div><b>{entries.filter((e) => e.rank === 1).length}</b><span>Records{pos('records') ? <small>#{pos('records')!.position} au classement</small> : null}</span></div>
-          <div><b>{entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length}</b><span>Diamant{pos('medailles') ? <small>#{pos('medailles')!.position} aux médailles</small> : null}</span></div>
+          <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total<small>{tTotal ? formatTotal(tTotal.totalMs) : `${entries.length}/48 circuits`}</small></span></div>
+          {/* Les 3 classements au même format : la place en gros, le détail en petit (Nicolas, 2026-12-04). */}
+          <div className={pos('records')?.position === 1 ? 'top1' : ''}><b>{pos('records') ? `#${pos('records')!.position}` : '–'}</b><span>Records<small>{nRecords} record{nRecords > 1 ? 's' : ''}</small></span></div>
+          <div className={pos('medailles')?.position === 1 ? 'top1' : ''}><b>{pos('medailles') ? `#${pos('medailles')!.position}` : '–'}</b><span>Médailles<small>{nDiamants} Diamant{nDiamants > 1 ? 's' : ''}</small></span></div>
           <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Exploits cachés : bonus</small> : null}</span></div>
         </div>
         <div className="pmeta">
@@ -124,10 +131,8 @@ export default function Player() {
             {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>}
             {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
             {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
-            {isMe && <Link to="/collection" className="pill">Bannière</Link>}
-            {isMe && <button className="pill" onClick={() => setTab('titres')}>Titre</button>}
-            {isMe && <button className="pill" onClick={() => setTab('succes')}>Exploits</button>}
-            {isMe && <Link to="/mon-profil" className="pill">Mon profil</Link>}
+            {/* Plus de doublons avec les onglets Exploits/Titres (Nicolas, 2026-12-04) : seulement ce qui n'est pas dans les onglets. */}
+            {isMe && <Link to="/mon-profil" className="pill">Paramètres</Link>}
             {isMe && <button className="pill pill-quiet" onClick={() => api.signOut()}>Se déconnecter</button>}
           </span>
         </div>
@@ -138,6 +143,11 @@ export default function Player() {
         <button role="tab" aria-selected={tab === 'succes'} onClick={() => setTab('succes')}>
           Exploits {unlocks && <small>{unlocks.successes.size}/{SUCCESSES.length}</small>}
         </button>
+        {isMe && (
+          <button role="tab" aria-selected={tab === 'bannieres'} onClick={() => setTab('bannieres')}>
+            Bannières {wallet && <small>{wallet.owned.length}/{BANNERS.length}</small>}
+          </button>
+        )}
         <button role="tab" aria-selected={tab === 'titres'} onClick={() => setTab('titres')}>
           Titres {unlocks && <small>{unlocks.titles.size}/{TITLES.length}</small>}
         </button>
@@ -155,7 +165,7 @@ export default function Player() {
                     <th>Circuit</th>
                     <th className="num">Place</th>
                     <th className="num">Temps</th>
-                    <th className="num"><span className="mc-long">Médaille</span><span className="mc-short">Méd.</span></th>
+                    <th className="num"><span className="mc-long">Médaille</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -186,6 +196,12 @@ export default function Player() {
         </section>
       )}
 
+      {tab === 'bannieres' && isMe && (
+        <section className="card">
+          <BannerCollection />
+        </section>
+      )}
+
       {tab === 'titres' && (
         <section className="card">
           {unlocks && progress ? (
@@ -196,9 +212,10 @@ export default function Player() {
 
       {tab === 'temps' && isMe && myTimes && myTimes.length > 0 && (
         <section className="card">
-          <h2>Mes envois</h2>
+          <h2>Mes derniers envois</h2>
           <ul className="sent-list">
-            {myTimes.slice(0, 30).map((t) => (
+            {/* Les temps en attente ou refusés, puis seulement les 5 derniers validés (Nicolas, 2026-12-04). */}
+            {myTimes.filter((t) => t.status !== 'approved' || myTimes.filter((o) => o.status === 'approved').indexOf(t) < 5).map((t) => (
               <li key={t.id}>
                 <span>{COURSE_BY_ID[t.courseId]?.name}</span>
                 <span className="mono">{formatTime(t.timeMs)}</span>

@@ -157,3 +157,11 @@ export function formatTimeInput(input: string): string {
   if (d.length <= 3) return `${d[0]}:${d.slice(1)}`
   return `${d[0]}:${d.slice(1, 3)}.${d.slice(3)}`
 }
+
+/** Changement de pseudo : une fois tous les 3 mois (la base fait la même vérification). */
+export function nextPseudoChange(changedAt: string | null | undefined): Date | null {
+  if (!changedAt) return null
+  const d = new Date(changedAt)
+  d.setMonth(d.getMonth() + 3)
+  return d.getTime() > Date.now() ? d : null
+}

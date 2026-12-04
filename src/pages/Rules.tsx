@@ -66,7 +66,7 @@ export default function Rules() {
           </p>
           <p className="example">
             Exemple sur un circuit dont la référence est 2:00.000 : Diamant jusqu'à 2:01.500, Or jusqu'à 2:03.000, Argent jusqu'à
-            2:06.000, Bronze jusqu'à 2:12.000.
+            2:04.500, Bronze jusqu'à 2:06.000.
           </p>
           <table className="table small-table">
             <tbody>
@@ -101,7 +101,9 @@ export default function Rules() {
           <li>Hors du top 10, ton temps est publié tout de suite. La photo est facultative.</li>
           <li>Pour entrer dans le top 10 d'un circuit, une photo de l'écran de fin est obligatoire (le temps et le circuit doivent se lire). Le temps est publié après vérification.</li>
           <li>Une vidéo n'est jamais obligatoire. Le staff regarde chaque vidéo avant de la publier, et les 10 pièces arrivent une fois la vidéo validée.</li>
+          <li><b>Interdit : utiliser des bugs ou des glitches du jeu.</b> Un temps obtenu avec un bug est supprimé, et le compte peut être banni.</li>
           <li>Un seul compte par joueur : ton code ami Switch ne peut servir qu'à un compte. Les doubles comptes et les faux temps sont exclus.</li>
+          <li>Tu peux changer de pseudo une fois tous les 3 mois, pour que chacun s'y retrouve dans les classements.</li>
         </ul>
       </section>
     </>

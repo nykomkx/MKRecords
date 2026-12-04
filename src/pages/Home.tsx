@@ -13,7 +13,7 @@ export default function Home() {
   const { session } = useSession()
   const { rankings, error: rankError } = useRankings()
   const [kind, setKind] = useState<RankingKind>('temps')
-  const recent = useData(() => api.getRecentRecords(6), [])
+  const recent = useData(() => api.getRecentRecords(10), [])
 
   return (
     <>

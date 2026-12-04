@@ -54,8 +54,15 @@ function LayoutInner() {
           </nav>
           <div className="nav-me">
           {session?.profile ? (
-            <Link to={`/joueur/${session.profile.id}`} className="me" onClick={close}>
-              <span className="me-name">{session.profile.pseudo}</span>
+            /* Pseudo en pastille « Mon profil » : on voit que c'est là qu'on personnalise son profil (Nicolas, 2026-12-04). */
+            <Link to={`/joueur/${session.profile.id}`} className="me me-pill" onClick={close} title="Mon profil : bannière, titre, exploits">
+              {session.profile.avatarUrl
+                ? <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
+                : <span className="me-initial" aria-hidden>{session.profile.pseudo.slice(0, 1).toUpperCase()}</span>}
+              <span className="me-text">
+                <span className="me-name">{session.profile.pseudo}</span>
+                <small className="me-sub">Mon profil</small>
+              </span>
             </Link>
           ) : session ? (
             <Link to="/bienvenue" className="me" onClick={close}>Terminer l'inscription</Link>
@@ -64,7 +71,7 @@ function LayoutInner() {
           )}
           {wallet && (
             <Link to="/boutique" className="wallet-pill" onClick={close} title="Tes pièces : dépense-les en boutique">
-              <Coin /> {wallet.coins.toLocaleString('fr-FR')}
+              <Coin /> <span className="wnum">{wallet.coins.toLocaleString('fr-FR')}</span>
             </Link>
           )}
           </div>
@@ -81,6 +88,11 @@ function LayoutInner() {
         </div>
       )}
       <main className="wrap main">
+        {session?.profile?.pseudoMustChange && (
+          <p className="notice error pseudo-notice">
+            Ton pseudo a été jugé inapproprié par la modération. <Link to="/mon-profil">Choisis-en un nouveau</Link>.
+          </p>
+        )}
         <Outlet />
       </main>
 

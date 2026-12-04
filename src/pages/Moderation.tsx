@@ -14,6 +14,10 @@ export default function Moderation() {
   const videos = useData(() => (session?.profile?.isAdmin ? api.listVideos() : Promise.resolve([])), [session?.profile?.isAdmin])
   const fb = useData(() => (session?.profile?.isAdmin ? api.listFeedback() : Promise.resolve([])), [session?.profile?.isAdmin])
   const [fbDone, setFbDone] = useState<number[]>([])
+  const players = useData(() => (session?.profile?.isAdmin ? api.getGlobalRanking(2000) : Promise.resolve([])), [session?.profile?.isAdmin])
+  const [q, setQ] = useState('')
+  const [confirmId, setConfirmId] = useState<string | null>(null)
+  const [renamed, setRenamed] = useState<Record<string, string>>({})
 
   if (loading) return <Loading />
   if (!session?.profile?.isAdmin) return <Navigate to="/" replace />
@@ -28,6 +32,18 @@ export default function Moderation() {
       setMsg((e as Error).message)
     } finally {
       setBusy(null)
+    }
+  }
+
+  async function rename(id: string, old: string) {
+    setMsg(null)
+    try {
+      await api.forceRename(id)
+      setRenamed((r) => ({ ...r, [id]: old }))
+      setConfirmId(null)
+      players.reload()
+    } catch (e) {
+      setMsg((e as Error).message)
     }
   }
 
@@ -125,6 +141,34 @@ export default function Moderation() {
               </div>
             </article>
           ))}
+        </div>
+      )}
+
+      <h2 className="shop-title">Pseudos</h2>
+      <p className="lead">
+        Les gros mots sont déjà refusés à l'inscription. Si un pseudo inapproprié passe quand même, cherche-le ici et touche « Renommer » :
+        il devient « Pilote-… » tout de suite, et le joueur doit en choisir un nouveau (ses temps et ses pièces ne bougent pas).
+      </p>
+      <input className="mod-search" placeholder="Chercher un pseudo…" value={q} onChange={(e) => { setQ(e.target.value); setConfirmId(null) }} />
+      {Object.keys(renamed).length > 0 && (
+        <p className="notice">Renommé : {Object.values(renamed).join(', ')}.</p>
+      )}
+      {q.trim().length >= 2 && players.data && (
+        <div className="fb-list">
+          {players.data.filter((pl) => pl.pseudo.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 10).map((pl) => (
+            <article key={pl.id} className="card fb-row">
+              <PlayerLink id={pl.id} pseudo={pl.pseudo} country={pl.country} />
+              {confirmId === pl.id ? (
+                <div className="row">
+                  <button className="btn btn-danger" onClick={() => rename(pl.id, pl.pseudo)}>Oui, renommer</button>
+                  <button className="btn btn-ghost" onClick={() => setConfirmId(null)}>Annuler</button>
+                </div>
+              ) : (
+                <button className="btn btn-ghost" onClick={() => setConfirmId(pl.id)}>Renommer</button>
+              )}
+            </article>
+          ))}
+          {players.data.every((pl) => !pl.pseudo.toLowerCase().includes(q.trim().toLowerCase())) && <p className="empty">Aucun joueur trouvé.</p>}
         </div>
       )}
     </>

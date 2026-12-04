@@ -270,7 +270,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
     <div className="trophy-list">
       {isMe && (
         <p className="muted small">
-          Touche un exploit pour voir comment l’obtenir. Tu peux en mettre 3 sur ta bannière.
+          Touche un exploit pour voir comment l’obtenir. Tu peux en équiper 3 sur ta bannière.
         </p>
       )}
       {isMe && onShowcase && showcase.length > 1 && <ShowcaseOrder ids={showcase} onChange={onShowcase} />}
@@ -286,10 +286,10 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                 const on = sel === s.id
                 return (
                   <div key={s.id} className={`success-cell${on ? ' on' : ''}`}>
-                    <button className="success-tile" onClick={() => { setSel(on ? null : s.id); setMsg(null) }} aria-expanded={on}>
+                    <button className={`success-tile${showcase.includes(s.id) && got(s) ? ' in-banner' : ''}`} onClick={() => { setSel(on ? null : s.id); setMsg(null) }} aria-expanded={on}>
                       <SuccessMedal s={s} locked={!got(s)} hidden={hidden} />
                       <span className="success-name">{hidden ? '???' : s.name}</span>
-                      {showcase.includes(s.id) && got(s) && <span className="in-case" title="Sur ta bannière">★</span>}
+                      {showcase.includes(s.id) && got(s) && <span className="in-case" title="Sur ta bannière">Bannière {showcase.indexOf(s.id) + 1}</span>}
                     </button>
                     {on && (
                       <div className="trophy-detail">
@@ -298,7 +298,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                         <p className={got(s) ? 'ok small' : 'muted small'}>{got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué'} · <span className="coin" /> {SUCCESS_COINS[s.rar]} pièces</p>
                         {isMe && got(s) && onShowcase && (
                           <button className="btn btn-small" onClick={() => toggle(s.id)}>
-                            {showcase.includes(s.id) ? 'Retirer de ma bannière' : 'Mettre sur ma bannière'}
+                            {showcase.includes(s.id) ? 'Retirer de ma bannière' : 'Équiper sur ma bannière'}
                           </button>
                         )}
                         {msg && <p className="notice error small">{msg}</p>}
@@ -318,8 +318,8 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
 /* ---------- Onglet Titres ---------- */
 
 const RAR_HELP: Partial<Record<string, string>> = {
-  mythique: 'Temporaires : un seul joueur peut le porter, il passe au nouveau n°1 quand quelqu’un fait mieux.',
-  legendaire: 'Temporaires : plusieurs joueurs peuvent le porter, il se perd quand quelqu’un fait mieux.',
+  mythique: 'Temporaires : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
+  legendaire: 'Temporaires : plusieurs joueurs peuvent le détenir, il se perd quand quelqu’un fait mieux.',
 }
 
 const GROUP_HELP: Record<string, string> = {
@@ -383,7 +383,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
                       {got ? <TitleText t={t} /> : ghost ? (
                         <span className="ttl-ghost">{t.name}<small>détenu du {shortDate(ghost.since)} au {shortDate(ghost.until)}</small></span>
                       ) : <span className="ttl-locked">🔒 {t.name}</span>}
-                      {current === t.id && <span className="worn-tag">porté</span>}
+                      {current === t.id && <span className="worn-tag">équipé</span>}
                     </button>
                     {sel === t.id && (
                       <div className="trophy-detail title-detail">
@@ -397,7 +397,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
                         )}
                         {isMe && onWear && got && (
                           <button className="btn btn-small" onClick={() => { onWear(current === t.id ? null : t.id); setSel(null) }}>
-                            {current === t.id ? 'Ne plus porter ce titre' : 'Porter ce titre'}
+                            {current === t.id ? 'Retirer ce titre' : 'Équiper ce titre'}
                           </button>
                         )}
                       </div>
@@ -413,5 +413,40 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
         )
       })}
     </div>
+  )
+}
+
+/* ---------- Titre sur la bannière : même bulle d'explication que les exploits (Nicolas, 2026-12-04) ---------- */
+export function TitleTip({ t, style }: { t: TitleDef; style?: React.CSSProperties }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLSpanElement>(null)
+  const hover = useRef(false)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [open])
+  return (
+    <span className="title-tip-wrap" ref={ref} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setOpen(false) }}>
+      <button
+        type="button"
+        className={`hp-title hp-title-btn r-${t.rar}`}
+        style={style}
+        aria-expanded={open}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOpen(true) }}
+        onPointerDown={(e) => { hover.current = e.pointerType === 'mouse' }}
+        onClick={() => setOpen((o) => (o && !hover.current ? false : true))}
+      >
+        <TitleText t={t} />
+      </button>
+      {open && (
+        <div className="case-tip title-tip" role="tooltip">
+          <span className={`rar-chip r-${t.rar}`}>{RARITY_NAME[t.rar]}{t.temp ? ' · temporaire' : ''}</span>
+          <b>{t.name}</b>
+          <p>{t.how}</p>
+        </div>
+      )}
+    </span>
   )
 }

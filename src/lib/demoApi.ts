@@ -2,7 +2,8 @@
 import { COURSES, RECORD_TITLES } from './courses'
 import { SUCCESS_BY_ID, SUCCESS_COINS } from './achievements'
 import { compute, type RawPlayer, type RawTime } from './engine'
-import { PROOF_RANK } from './rules'
+import { PROOF_RANK, nextPseudoChange } from './rules'
+import { pseudoIsClean } from './pseudoFilter'
 import { ApiError, type Api, type Feedback, type Session } from './types'
 import { dailyCoins, REF_TIMES, timeCoins } from './medals'
 import { BANNER_BY_ID, BANNERS, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
@@ -181,11 +182,17 @@ export function createDemoApi(): Api {
     },
     async saveProfile(input) {
       if (!session) throw new ApiError('Tu dois être connecté.')
+      if (!pseudoIsClean(input.pseudo)) throw new ApiError('Ce pseudo n’est pas accepté. Choisis-en un autre.')
       const taken = data.players.find((p) => p.id !== ME && p.pseudo.toLowerCase() === input.pseudo.toLowerCase())
       if (taken) throw new ApiError('Ce pseudo est déjà pris.')
       const fc = data.players.find((p) => p.id !== ME && p.friendCode === input.friendCode)
       if (fc) throw new ApiError('Ce code ami est déjà utilisé par un autre compte.')
-      const existing = me()
+      const existing = me() as (ReturnType<typeof me> & { pseudoChangedAt?: string | null; pseudoMustChange?: boolean }) | undefined
+      if (existing && existing.pseudo.toLowerCase() !== input.pseudo.trim().toLowerCase()) {
+        if (!existing.pseudoMustChange && nextPseudoChange(existing.pseudoChangedAt)) throw new ApiError('Tu as déjà changé de pseudo il y a moins de 3 mois.')
+        existing.pseudoChangedAt = new Date().toISOString()
+        existing.pseudoMustChange = false
+      }
       if (existing) Object.assign(existing, input)
       else
         data.players.push({
@@ -347,6 +354,15 @@ export function createDemoApi(): Api {
     async closeFeedback(id) {
       const i = feedback.findIndex((f) => f.id === id)
       if (i >= 0) feedback.splice(i, 1)
+      return delay(undefined)
+    },
+    async forceRename(playerId) {
+      const p = data.players.find((x) => x.id === playerId) as (RawPlayer & { pseudoMustChange?: boolean; pseudoChangedAt?: string | null }) | undefined
+      if (!p) throw new ApiError('Joueur introuvable.')
+      p.pseudo = 'Pilote-' + playerId.replace(/-/g, '').slice(0, 6).toUpperCase()
+      p.pseudoMustChange = true
+      p.pseudoChangedAt = null
+      notify()
       return delay(undefined)
     },
     async listVideos() {
