@@ -67,7 +67,7 @@ const PROGRESS_TITLES = T('Progression', [
   ['Pilote confirmé', 'rare', 'Poster 100 temps validés (améliorations comprises)'],
   ['Outsider', 'rare', 'Entrer dans le top 10 d’un circuit, avec au moins une médaille Bronze'],
   ['Le Régulier', 'rare', 'Poster au moins un temps par semaine, 8 semaines de suite'],
-  ['Expert', 'epique', 'Poster 500 temps validés (améliorations comprises)'],
+  ['Expert', 'epique', 'Poster 200 temps validés (améliorations comprises)'],
   ['Le Métronome', 'epique', 'Médaille Or sur 24 circuits'],
   ['Virtuose', 'epique', 'Médaille Or sur les 48 circuits'],
   ['Diamant brut', 'epique', 'Ta première médaille Diamant'],
@@ -336,7 +336,7 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   for (const [id, ids] of MASTER_CUPS) if (all(ids, 4)) titles.add(id)
   MASTER_CUPS.forEach(([, ids], i) => { if (all(ids, 1)) titles.add(CUP_TITLES[i].id) })
   add('Pilote confirmé', times.length >= 100)
-  add('Expert', times.length >= 500)
+  add('Expert', times.length >= 200)
   add('Outsider', entries.some((e) => e.rank <= 10 && TIER[medalFor(e.courseId, e.timeMs).id] >= 1))
   // Titres de circuit : achetés en boutique après un temps sur le circuit (Nicolas, 2026-12-04)
   for (const id of p.titles ?? []) if (COURSE_BY_ID[id]) titles.add('c:' + id)
