@@ -24,7 +24,7 @@ export function TesterWelcome() {
         <ul>
           <li><b>Joue normalement :</b> poste tes temps, gagne des pièces, achète des bannières et des titres.</li>
           <li><b>Tout sera remis à zéro</b> le jour de l’ouverture officielle. Ton compte, lui, est gardé.</li>
-          <li><b>Un bug, une idée ?</b> Touche le bouton <span className="tp-mini">Un souci ?</span> en bas de l’écran, sur n’importe quelle page.</li>
+          <li><b>Un bug, une idée ?</b> Touche le petit bouton <span className="tp-mini">?</span> en bas à droite de l’écran, sur n’importe quelle page.</li>
         </ul>
         <button className="btn btn-primary btn-lg" onClick={ok}>C’est parti</button>
       </div>
@@ -63,7 +63,7 @@ export function FeedbackButton() {
 
   return (
     <>
-      <button className="tp-fab" onClick={() => setOpen(true)} aria-haspopup="dialog">Un souci ?</button>
+      <button className="tp-fab" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Un souci ?" title="Un souci, une idée ?">?</button>
       {open && (
         <div className="tp-overlay" role="dialog" aria-modal="true" aria-labelledby="tp-f-title" onClick={close}>
           <form className="tp-card" onClick={(e) => e.stopPropagation()} onSubmit={send}>
