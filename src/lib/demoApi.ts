@@ -4,7 +4,7 @@ import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
 import { ApiError, type Api, type Session } from './types'
 import { coinsFromTimes, dailyCoins, REF_TIMES, VIDEO_COINS } from './medals'
-import { BANNER_BY_ID, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
+import { BANNER_BY_ID, BANNERS, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
 
 function rng(seed: number) {
   return () => {
@@ -359,5 +359,26 @@ export function createDemoApi(): Api {
       notify()
     },
   }
+
+  // Aperçu (demande de Nicolas, 2026-12-04) : on arrive déjà connecté en tant que Nyko, avec beaucoup de pièces,
+  // un temps sur les 48 circuits, une partie des bannières et des titres, et une série de visites.
+  // Le reste de la boutique reste à acheter pour pouvoir tester. « Se déconnecter » marche toujours.
+  session = { userId: ME, email: null, profile: null }
+  void api.saveProfile({ pseudo: 'Nyko', country: 'FR', friendCode: 'SW-1111-2222-3333', youtubeUrl: 'https://www.youtube.com/@NYKOMKX', twitchUrl: 'https://www.twitch.tv/nykomkx', mkcUrl: null })
+  purse.bonus = 50000
+  const gift = BANNERS.filter((b) => b.id !== DEFAULT_BANNER && b.rar !== 'mythique').filter((_, i) => i % 2 === 0).slice(0, 16)
+  gift.forEach((b, i) => {
+    purse.owned.push(b.id)
+    purse.bought.push({ bannerId: b.id, boughtAt: new Date(Date.now() - (20 - i) * 86400000).toISOString() })
+    purse.spent += PRICE[b.rar]
+  })
+  purse.equipped = gift.find((b) => b.rar === 'legendaire')?.id ?? gift[0]?.id ?? DEFAULT_BANNER
+  COURSES.filter((_, i) => i % 3 === 0).forEach((c) => { purse.titles.push(c.id); purse.spent += TITLE_PRICE })
+  purse.title = 'c:peach-stadium'
+  if (!purse.titles.includes('peach-stadium')) purse.titles.push('peach-stadium')
+  for (let i = 9; i >= 0; i--) purse.days.push(new Date(Date.now() - i * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }))
+  purse.daily = 150
+  ;['chez-nyko', 'egare', 'coucou'].forEach((k) => purse.secrets.add(k))
+  purse.showcase = ['semaine', 'premier-or', 'premier-achat']
   return api
 }
