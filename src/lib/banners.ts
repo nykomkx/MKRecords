@@ -73,7 +73,7 @@ export const DEFAULT_BANNER = 'classique'
 /** Les 3 mythiques (une seule en vente, certains jours). */
 export const MYTHICS = BANNERS.filter((b) => b.rar === 'mythique')
 
-/* ---------- Boutique : 2 vedettes par jour (8 h), 4 cases (8 h et 20 h), heure de Paris ---------- */
+/* ---------- Boutique : 2 vedettes par jour (8 h), 4 cases (8 h et 15 h), heure de Paris ---------- */
 const SHOP_CATS = ['Sobres', 'Lignes', 'Carbone', 'Dégradés', 'Vitesse', 'Galaxies', 'Prestige', 'Aurores', 'Saisons']
 const GUAR: Record<string, number> = { commun: 14, rare: 14, epique: 18, legendaire: 14 }
 
@@ -86,7 +86,7 @@ function mixOrder(list: BannerDef[]): BannerDef[] {
   return out
 }
 const POOL: Record<string, BannerDef[]> = {}
-for (const r of ['commun', 'rare', 'epique', 'legendaire'] as const) POOL[r] = mixOrder(BANNERS.filter((b) => b.rar === r && SHOP_CATS.includes(b.cat)))
+for (const r of ['commun', 'rare', 'epique', 'legendaire'] as const) POOL[r] = mixOrder(BANNERS.filter((b) => b.rar === r && SHOP_CATS.includes(b.cat) && b.id !== DEFAULT_BANNER)) // Classique est offerte à tous : jamais en boutique
 
 function rng(seed: number) {
   return () => {
@@ -113,13 +113,18 @@ function parisOffset(t: number): number {
   return ((((h - d.getUTCHours()) % 24) + 24) % 24) * 3600000
 }
 
+/** Deux boutiques par jour (Nicolas, 2026-12-04) : 8 h → 15 h (matin) et 15 h → 8 h le lendemain (après-midi, soir et nuit). */
+const MORNING = 7 * 3600000
 export function shopClock(now = Date.now()) {
   const local = now + parisOffset(now) - 8 * 3600000
+  const day = Math.floor(local / 86400000)
+  const inDay = local - day * 86400000
+  const am = inDay < MORNING
   return {
-    half: Math.floor(local / 43200000),
-    day: Math.floor(local / 86400000),
-    leftHalf: 43200000 - (local % 43200000),
-    leftDay: 86400000 - (local % 86400000),
+    half: day * 2 + (am ? 0 : 1),
+    day,
+    leftHalf: am ? MORNING - inDay : 86400000 - inDay,
+    leftDay: 86400000 - inDay,
   }
 }
 
@@ -139,7 +144,7 @@ export function shopItems(now = Date.now()): ShopNow {
   const { half } = shopClock(now)
   const hit = cache.get(half)
   if (hit) return hit
-  const start = Math.floor((Date.UTC(2026, 11, 1) - 8 * 3600000) / 43200000)
+  const start = shopClock(Date.UTC(2026, 11, 1, 12)).half
   const last: Record<string, number> = {}
   POOL.commun.concat(POOL.rare).forEach((b) => (last[b.id] = start - 1))
   POOL.epique.concat(POOL.legendaire).forEach((b) => (last[b.id] = Math.floor(start / 2) - 1))
@@ -182,12 +187,12 @@ export function formatLeft(ms: number): string {
   return (h ? h + ' h ' : '') + String(m % 60).padStart(h ? 2 : 1, '0') + ' min'
 }
 
-/* Titres de circuit en boutique (Nicolas, 2026-12-04) : 4 à la fois, les mêmes pour tous, qui changent à 8 h et 20 h.
+/* Titres de circuit en boutique (Nicolas, 2026-12-04) : 4 à la fois, les mêmes pour tous, qui changent à 8 h et 15 h.
    Les 48 passent chacun une fois par cycle de 6 jours (12 renouvellements), dans un ordre tiré au hasard à chaque cycle. */
 export const TITLE_SLOTS = 4
 const TITLE_CYCLE = Math.ceil(COURSES.length / TITLE_SLOTS)
 export function titleSlots(now = Date.now()): string[] {
-  const start = Math.floor((Date.UTC(2026, 11, 1) - 8 * 3600000) / 43200000)
+  const start = shopClock(Date.UTC(2026, 11, 1, 12)).half
   const h = shopClock(now).half - start
   const cycle = Math.floor(h / TITLE_CYCLE)
   const r = rng(cycle * 92821 + 17)

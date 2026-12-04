@@ -7,7 +7,7 @@ import { COURSE_BY_ID, courseGroups, GROUP_COLORS, RECORD_TITLES, type Course } 
 
 /* Coin « Titres de circuit » de la boutique (Nicolas, 2026-12-04) :
    poster un temps sur un circuit débloque son titre, qu'on achète ensuite avec des pièces.
-   4 titres à la fois, les mêmes pour tous, renouvelés à 8 h et 20 h (titleSlots). */
+   4 titres à la fois, les mêmes pour tous, renouvelés à 8 h et 15 h (titleSlots). */
 
 export function TitleShop({ now }: { now: number }) {
   const { session } = useSession()
@@ -51,7 +51,7 @@ export function TitleShop({ now }: { now: number }) {
 
       <div className="odds card">
         <b>Comment marchent les titres</b>
-        <span>4 titres en vente, les mêmes pour tout le monde. Ils changent à 8 h et à 20 h.</span>
+        <span>4 titres en vente, les mêmes pour tout le monde. Ils changent à 8 h et à 15 h.</span>
         <span>Les 48 titres passent tous une fois tous les 6 jours, dans un ordre tiré au hasard.</span>
         <span>Pour en acheter un, il faut avoir posté un temps sur son circuit. Sinon, la carte t’emmène au circuit.</span>
       </div>

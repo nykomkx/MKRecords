@@ -81,7 +81,7 @@ export default function Shop() {
 
       <div className="odds card">
         <b>Comment marche la boutique</b>
-        <span>Les 2 vedettes changent chaque matin à 8 h. Les 4 autres cases changent à 8 h et à 20 h. C'est tiré au hasard, mais aucune bannière ne reste absente trop longtemps :</span>
+        <span>Les 2 vedettes changent chaque matin à 8 h. Les 4 autres cases changent à 8 h et à 15 h. C'est tiré au hasard, mais aucune bannière ne reste absente trop longtemps :</span>
         <span><i className="rar-dot commun" />Commune : <b>17 %</b> de chances à chaque changement, revient au plus tard en 10 jours</span>
         <span><i className="rar-dot rare" />Rare : <b>11 %</b> à chaque changement, au plus tard en 10 jours</span>
         <span><i className="rar-dot epique" />Épique : <b>4 %</b> par jour, au plus tard en 1 mois</span>
