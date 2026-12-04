@@ -841,3 +841,13 @@ input:disabled { opacity: 0.7; }
 /* Style du logo « Vitesse » sur tout le site (Nicolas, 2026-12-04) : boutons principaux penchés et épais. */
 .btn { font-family: var(--font-display); }
 .btn-primary { font-style: italic; font-weight: 800; }
+/* Accueil sombre (Nicolas, 2026-12-04) : dégradé du rouge du logo vers le noir, textes en blanc. */
+.hero-gp { background: var(--hero-bg, linear-gradient(180deg, #ff2d55 0%, #8c1030 38%, #14080e 100%)); }
+.hero-gp .eyebrow { color: #ffd23a; }
+.hero-gp .lead { color: rgba(255, 255, 255, 0.92); }
+.hero-gp .hero-logo { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5)); }
+.hero-gp .btn-ghost { background: transparent; color: #fff; border-color: #fff; }
+.hero-gp .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+.hero-gp .hero-stats .stat { background: rgba(255, 255, 255, 0.08) !important; border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; box-shadow: none; backdrop-filter: blur(6px); }
+.hero-gp .hero-stats .stat-label { color: rgba(255, 255, 255, 0.7); }
+.hero-gp::before { background: #0b0d18; box-shadow: inset 0 6px 0 #fff, inset 0 11px 0 #ff2d55; }
