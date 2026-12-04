@@ -415,3 +415,38 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
     </div>
   )
 }
+
+/* ---------- Titre sur la bannière : même bulle d'explication que les exploits (Nicolas, 2026-12-04) ---------- */
+export function TitleTip({ t, style }: { t: TitleDef; style?: React.CSSProperties }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLSpanElement>(null)
+  const hover = useRef(false)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [open])
+  return (
+    <span className="title-tip-wrap" ref={ref} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setOpen(false) }}>
+      <button
+        type="button"
+        className={`hp-title hp-title-btn r-${t.rar}`}
+        style={style}
+        aria-expanded={open}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOpen(true) }}
+        onPointerDown={(e) => { hover.current = e.pointerType === 'mouse' }}
+        onClick={() => setOpen((o) => (o && !hover.current ? false : true))}
+      >
+        <TitleText t={t} />
+      </button>
+      {open && (
+        <div className="case-tip title-tip" role="tooltip">
+          <span className={`rar-chip r-${t.rar}`}>{RARITY_NAME[t.rar]}{t.temp ? ' · temporaire' : ''}</span>
+          <b>{t.name}</b>
+          <p>{t.how}</p>
+        </div>
+      )}
+    </span>
+  )
+}

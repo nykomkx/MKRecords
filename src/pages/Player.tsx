@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Banner } from '../components/Banner'
 import { CourseThumb, Loading, RankCell, useData, useSession, useWallet } from '../components/common'
 import { Champi, useSecrets } from '../components/Secrets'
-import { ShowcaseBar, SuccessGrid, TitleList, TitleText } from '../components/Trophies'
+import { ShowcaseBar, SuccessGrid, TitleList, TitleTip } from '../components/Trophies'
 import { completion, computeUnlocks, shownShowcase, shownTitle, SUCCESSES, TITLES } from '../lib/achievements'
 import { api } from '../lib/api'
 import { COURSE_BY_ID } from '../lib/courses'
@@ -104,7 +104,7 @@ export default function Player() {
                 {rank && <span className="hp-rank" title={rank.label}>#{rank.n}</span>}
                 <Champi spot="profil" />
               </h1>
-              {title ? <span className={`hp-title r-${title.rar}`} style={{ ['--n' as string]: title.name.length }}><TitleText t={title} /></span>
+              {title ? <TitleTip t={title} style={{ ['--n' as string]: title.name.length }} />
                 : isMe ? <button className="hp-title hp-title-empty" onClick={() => setTab('titres')}>+ Choisir un titre</button> : null}
             </div>
           </div>
