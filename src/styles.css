@@ -841,8 +841,8 @@ input:disabled { opacity: 0.7; }
 /* Style du logo « Vitesse » sur tout le site (Nicolas, 2026-12-04) : boutons principaux penchés et épais. */
 .btn { font-family: var(--font-display); }
 .btn-primary { font-style: italic; font-weight: 800; }
-/* Accueil sombre (Nicolas, 2026-12-04) : dégradé du rouge du logo vers le noir, textes en blanc. */
-.hero-gp { background: var(--hero-bg, linear-gradient(180deg, #ff2d55 0%, #8c1030 38%, #14080e 100%)); }
+/* Accueil sombre (Nicolas, 2026-12-04) : halo rouge du logo sur fond noir, textes en blanc. */
+.hero-gp { background: radial-gradient(120% 80% at 50% 0%, #ff2d55 0%, #5a0a1e 45%, #0b0b12 80%); }
 .hero-gp .eyebrow { color: #ffd23a; }
 .hero-gp .lead { color: rgba(255, 255, 255, 0.92); }
 .hero-gp .hero-logo { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5)); }
