@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Banner } from '../components/Banner'
 import { CourseThumb, Loading, RankCell, useData, useSession } from '../components/common'
 import { Champi, useSecrets } from '../components/Secrets'
-import { SuccessGrid, SuccessMedal, TitleList, TitleText } from '../components/Trophies'
+import { ShowcaseBar, SuccessGrid, TitleList, TitleText } from '../components/Trophies'
 import { computeUnlocks, shownShowcase, shownTitle, SUCCESSES, TITLES } from '../lib/achievements'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES } from '../lib/courses'
@@ -96,9 +96,7 @@ export default function Player() {
             </div>
           </div>
           {showcase.length > 0 && (
-            <div className="showcase" aria-label="Vitrine">
-              {showcase.map((s) => <SuccessMedal key={s.id} s={s} size={44} />)}
-            </div>
+            <ShowcaseBar items={showcase} />
           )}
         </div>
         <div className="pstats">

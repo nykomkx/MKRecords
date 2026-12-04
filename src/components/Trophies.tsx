@@ -1,6 +1,6 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import {
-  RARITY_NAME, SUCCESSES, SUCCESS_CATS, TITLES, TITLE_GROUPS,
+  RARITY_NAME, SUCCESS_BY_ID, SUCCESSES, SUCCESS_CATS, TITLES, TITLE_GROUPS,
   type Rarity, type SuccessDef, type TitleDef, type Unlocks,
 } from '../lib/achievements'
 import { ICONS } from '../lib/icons'
@@ -137,6 +137,98 @@ export function TitleText({ t, className = '' }: { t: TitleDef; className?: stri
 
 /* ---------- Onglet Succès ---------- */
 
+/* ---------- Vitrine sur la bannière : bulle d'explication au survol (ou au toucher) ---------- */
+
+export function ShowcaseBar({ items }: { items: SuccessDef[] }) {
+  const [tip, setTip] = useState<string | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!tip) return
+    const close = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setTip(null) }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [tip])
+  const cur = items.find((s) => s.id === tip)
+  return (
+    <div className="showcase" aria-label="Vitrine" ref={ref} onMouseLeave={() => setTip(null)}>
+      {items.map((s) => (
+        <button
+          key={s.id}
+          type="button"
+          className={`case-btn${tip === s.id ? ' on' : ''}`}
+          aria-label={s.name}
+          onMouseEnter={() => setTip(s.id)}
+          onFocus={() => setTip(s.id)}
+          onClick={() => setTip(tip === s.id ? null : s.id)}
+        >
+          <SuccessMedal s={s} size={44} />
+        </button>
+      ))}
+      {cur && (
+        <div className="case-tip" role="tooltip">
+          <span className={`rar-chip r-${cur.rar}`}>{RARITY_NAME[cur.rar]}</span>
+          <b>{cur.name}</b>
+          <p>{cur.secret ? 'Succès secret : à toi de trouver comment le débloquer !' : cur.how}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ---------- Ordre de la vitrine : on fait glisser les succès pour les ranger ---------- */
+
+function ShowcaseOrder({ ids, onChange }: { ids: string[]; onChange: (ids: string[]) => void }) {
+  const [order, setOrder] = useState(ids)
+  const [drag, setDrag] = useState<string | null>(null)
+  const slots = useRef<(HTMLDivElement | null)[]>([])
+  const key = ids.join(',')
+  useEffect(() => setOrder(ids), [key]) // eslint-disable-line react-hooks/exhaustive-deps
+  const move = (x: number) => {
+    if (!drag) return
+    const to = slots.current.findIndex((el) => {
+      const r = el?.getBoundingClientRect()
+      return !!r && x >= r.left && x <= r.right
+    })
+    const from = order.indexOf(drag)
+    if (to < 0 || to === from) return
+    const next = order.filter((i) => i !== drag)
+    next.splice(to, 0, drag)
+    setOrder(next)
+  }
+  const drop = () => {
+    if (!drag) return
+    setDrag(null)
+    if (order.join(',') !== key) onChange(order)
+  }
+  return (
+    <div className="case-order">
+      <h3>Ta vitrine</h3>
+      <p className="muted small">Fais glisser un succès pour changer sa place sur ta bannière.</p>
+      <div className="case-slots">
+        {order.map((id, i) => {
+          const s = SUCCESS_BY_ID[id]
+          if (!s) return null
+          return (
+            <div
+              key={id}
+              ref={(el) => { slots.current[i] = el }}
+              className={`case-slot${drag === id ? ' dragging' : ''}`}
+              onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(id) }}
+              onPointerMove={(e) => move(e.clientX)}
+              onPointerUp={drop}
+              onPointerCancel={drop}
+            >
+              <span className="case-num">{i + 1}</span>
+              <SuccessMedal s={s} size={48} />
+              <span className="case-name">{s.name}</span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
   unlocks: Unlocks
   isMe: boolean
@@ -160,6 +252,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
           Touche un succès pour voir comment l’obtenir. Tu peux en mettre 3 en vitrine sur ta bannière.
         </p>
       )}
+      {isMe && onShowcase && showcase.length > 1 && <ShowcaseOrder ids={showcase} onChange={onShowcase} />}
       {SUCCESS_CATS.map((cat) => {
         const list = SUCCESSES.filter((s) => s.cat === cat)
         const n = list.filter(got).length
