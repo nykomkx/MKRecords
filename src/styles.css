@@ -939,3 +939,8 @@ input:disabled { opacity: 0.7; }
 .hp-title-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .case-tip.title-tip { top: auto; bottom: calc(100% + 8px); left: 0; right: auto; }
 .case-tip.title-tip:before { top: auto; bottom: -6px; left: 18px; right: auto; transform: rotate(225deg); }
+/* Exploits choisis pour la bannière : cadre doré lumineux + petite pastille « Bannière 1/2/3 » (Nicolas, 2026-12-04) */
+.success-tile.in-banner { background: linear-gradient(180deg, #fffaf0, #fff3d6); box-shadow: inset 0 0 0 2px #ffb800, 0 0 0 3px rgba(255, 184, 0, .18), 0 6px 16px rgba(255, 160, 0, .25); padding-top: 18px; }
+.success-tile.in-banner:hover { background: linear-gradient(180deg, #fff6e0, #ffecc0); }
+.success-tile .in-case { position: absolute; top: -8px; left: 50%; right: auto; transform: translateX(-50%); white-space: nowrap; font-size: 10px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: #3a2400; text-shadow: none; background: linear-gradient(90deg, #ffd24a, #ffb800); padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 6px rgba(255, 160, 0, .45); }
+.success-grid { padding-top: 8px; }

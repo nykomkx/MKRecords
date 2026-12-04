@@ -286,10 +286,10 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                 const on = sel === s.id
                 return (
                   <div key={s.id} className={`success-cell${on ? ' on' : ''}`}>
-                    <button className="success-tile" onClick={() => { setSel(on ? null : s.id); setMsg(null) }} aria-expanded={on}>
+                    <button className={`success-tile${showcase.includes(s.id) && got(s) ? ' in-banner' : ''}`} onClick={() => { setSel(on ? null : s.id); setMsg(null) }} aria-expanded={on}>
                       <SuccessMedal s={s} locked={!got(s)} hidden={hidden} />
                       <span className="success-name">{hidden ? '???' : s.name}</span>
-                      {showcase.includes(s.id) && got(s) && <span className="in-case" title="Sur ta bannière">★</span>}
+                      {showcase.includes(s.id) && got(s) && <span className="in-case" title="Sur ta bannière">Bannière {showcase.indexOf(s.id) + 1}</span>}
                     </button>
                     {on && (
                       <div className="trophy-detail">
