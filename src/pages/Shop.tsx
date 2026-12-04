@@ -70,7 +70,7 @@ export default function Shop() {
         ))}
       </div>
 
-      <h2 className="shop-title">★ Vedettes du jour <small>épique et légendaire</small></h2>
+      <h2 className="shop-title">★ Vedettes du jour <small>épiques, et une légendaire un jour sur deux</small></h2>
       <div className="shop-feat">
         {[...featured].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
           <ShopCard key={b.id} b={b} big />
@@ -88,11 +88,11 @@ export default function Shop() {
 
       <div className="odds card">
         <b>Comment marche la boutique</b>
-        <span>Les 2 vedettes changent chaque matin à 8 h. Les 4 autres cases changent à 8 h et à 15 h. C'est tiré au hasard, mais aucune bannière ne reste absente trop longtemps :</span>
+        <span>Les vedettes changent chaque matin à 8 h : 2 épiques chaque jour, une légendaire un jour sur deux. Les 4 autres cases changent à 8 h et à 15 h. C'est tiré au hasard, mais aucune bannière ne reste absente trop longtemps :</span>
         <span><i className="rar-dot commun" />Commune : <b>17 %</b> de chances à chaque changement, revient au plus tard en 10 jours</span>
         <span><i className="rar-dot rare" />Rare : <b>11 %</b> à chaque changement, au plus tard en 10 jours</span>
-        <span><i className="rar-dot epique" />Épique : <b>4 %</b> par jour, au plus tard en 1 mois</span>
-        <span><i className="rar-dot legendaire" />Légendaire : <b>14 %</b> par jour, au plus tard en 2 semaines</span>
+        <span><i className="rar-dot epique" />Épique : <b>17 %</b> par jour, au plus tard en 12 jours</span>
+        <span><i className="rar-dot legendaire" />Légendaire : <b>12 %</b> par jour, au plus tard en 2 semaines</span>
         <span><i className="rar-dot mythique" />Mythique : une seule à la fois, environ <b>1 jour par semaine</b> (jamais plus de 12 jours sans). Chacune revient au plus tard en 1 mois</span>
         <span>Pas de vrai argent : les pièces se gagnent seulement en jouant. <Link to="/regles">Comment gagner des pièces</Link></span>
       </div>
