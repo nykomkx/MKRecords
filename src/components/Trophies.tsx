@@ -5,13 +5,13 @@ import {
 } from '../lib/achievements'
 import { ICONS } from '../lib/icons'
 
-/* ---------- Médaille de succès ---------- */
+/* ---------- Médaille de succès ----------
+   Style « néon » validé par Nicolas le 2026-12-04 : cœur sombre + contour fluo.
+   Commun : rond, contour argenté. Rare : rond, contour bleu électrique.
+   Épique : hexagone bleu nuit, contour cyan-violet-rose.
+   Légendaire : étoile pleine d'or, petit cœur sombre.
+   Mythique : étoile pleine arc-en-ciel qui tourne, rayons, petit cœur cosmique. */
 
-const RAR_COL: Record<Rarity, [string, string]> = {
-  commun: ['#eef1f6', '#6b7280'], rare: ['#9ae6ff', '#2457ff'], epique: ['#e0c3ff', '#7c3aed'],
-  legendaire: ['#ffe066', '#ff3d00'], mythique: ['#ffe3fb', '#d100ff'],
-}
-const SHAPE: Record<Rarity, string> = { commun: 'round', rare: 'round', epique: 'shield', legendaire: 'burst', mythique: 'burst' }
 function burst(n: number, R: number, r: number) {
   let d = ''
   for (let i = 0; i < n * 2; i++) {
@@ -20,103 +20,107 @@ function burst(n: number, R: number, r: number) {
   }
   return d + 'z'
 }
-const SHAPES: Record<string, [string, string]> = {
-  round: ['M32 4a28 28 0 1 1 0 56 28 28 0 1 1 0-56z', 'M32 10a22 22 0 1 1 0 44 22 22 0 1 1 0-44z'],
-  shield: ['M32 3 57 11v19c0 16-11 26-25 31C18 56 7 46 7 30V11z', 'M32 9 51 15v15c0 12.5-8.5 20.5-19 24.5C21.5 50.5 13 42.5 13 30V15z'],
-  burst: [burst(12, 30, 25), burst(12, 24, 20)],
-}
-function shade(hex: string) {
-  const n = parseInt(hex.slice(1), 16)
-  const f = (v: number) => Math.max(0, Math.round(v * 0.55)).toString(16).padStart(2, '0')
-  return '#' + f(n >> 16) + f((n >> 8) & 255) + f(n & 255)
-}
+const pt = (deg: number, r: number) =>
+  (32 + r * Math.cos((deg * Math.PI) / 180)).toFixed(1) + ' ' + (32 + r * Math.sin((deg * Math.PI) / 180)).toFixed(1)
+const STAR12 = burst(12, 31, 25.5)
+const STAR16 = burst(16, 31.5, 26.5)
+const HEX = 'M32 3 57 17.5v29L32 61 7 46.5v-29z', HEX_IN = 'M32 9 52 20.5v23L32 55 12 43.5v-23z'
+const RAINBOW = '<stop offset="0" stop-color="#ff2a6d"/><stop offset=".17" stop-color="#ff9f1c"/><stop offset=".33" stop-color="#ffe94a"/><stop offset=".5" stop-color="#3dff8a"/><stop offset=".67" stop-color="#22d3ff"/><stop offset=".83" stop-color="#8b5cff"/><stop offset="1" stop-color="#ff2a6d"/>'
 let gid = 0
 
-/* Légendaire : médaille en or brillant (validée par Nicolas le 2026-12-04) */
-const GOLD_OUT = burst(16, 31.5, 27.5), GOLD_RIM = burst(16, 28.6, 25)
-function sparkle(x: number, y: number, r: number, delay: number, anim: boolean) {
-  const tw = anim ? `<animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="${delay}s" repeatCount="indefinite"/>` : ''
-  return `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="#fff">${tw}</path>`
-}
-function goldSvg(id: string, icon: string, anim: boolean) {
-  return `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <defs>
-      <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".22" stop-color="#ffe36b"/><stop offset=".45" stop-color="#f7b500"/><stop offset=".62" stop-color="#ffe680"/><stop offset=".8" stop-color="#d48a00"/><stop offset="1" stop-color="#8a5200"/></linearGradient>
-      <radialGradient id="${id}b" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff6b8"/><stop offset=".35" stop-color="#ffd23a"/><stop offset=".75" stop-color="#e59a00"/><stop offset="1" stop-color="#9c5c00"/></radialGradient>
-      <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <clipPath id="${id}c"><circle cx="32" cy="32" r="22.6"/></clipPath>
-    </defs>
-    <path class="base" d="${GOLD_OUT}" fill="url(#${id}a)" stroke="#7a4300" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="${GOLD_RIM}" fill="none" stroke="#fff3a8" stroke-width="1" opacity=".9"/>
-    <circle cx="32" cy="32" r="23.6" fill="#8a5200"/>
-    <circle cx="32" cy="32" r="22.6" fill="url(#${id}b)"/>
-    <circle cx="32" cy="32" r="20.8" fill="none" stroke="#fff1a0" stroke-width="1" opacity=".85"/>
-    <g clip-path="url(#${id}c)"><ellipse cx="27" cy="18" rx="20" ry="9" fill="#fff" opacity=".35"/>
-    ${anim ? `<rect y="-10" width="11" height="84" fill="url(#${id}s)" transform="rotate(25 32 32)"><animate attributeName="x" from="-40" to="80" dur="2.6s" repeatCount="indefinite"/></rect>` : ''}</g>
-    <g transform="translate(18.2 19.2) scale(1.15)" fill="none" stroke="#6b3a00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".8">${icon}</g>
-    <g transform="translate(18.2 18.2) scale(1.15)" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
-    ${anim ? sparkle(50, 12, 5.5, 0, true) + sparkle(13, 49, 3.8, 0.8, true) + sparkle(55, 46, 2.6, 1.5, true) : ''}
-  </svg>`
-}
-
-/* Mythique : médaille arc-en-ciel animée, disque cosmique (validée par Nicolas le 2026-12-04) */
-const MYTH_OUT = burst(20, 31.5, 27.8), MYTH_RIM = burst(20, 28.8, 25.6)
-const RAINBOW = '<stop offset="0" stop-color="#ff2a6d"/><stop offset=".17" stop-color="#ff9f1c"/><stop offset=".33" stop-color="#ffe94a"/><stop offset=".5" stop-color="#3dff8a"/><stop offset=".67" stop-color="#22d3ff"/><stop offset=".83" stop-color="#8b5cff"/><stop offset="1" stop-color="#ff2a6d"/>'
-const pt = (deg: number, r: number) => (32 + r * Math.cos((deg * Math.PI) / 180)).toFixed(1) + ' ' + (32 + r * Math.sin((deg * Math.PI) / 180)).toFixed(1)
-const MYTH_DOTS = [[22, 24, 0.7], [44, 22, 0.6], [40, 44, 0.8], [24, 42, 0.5], [30, 15, 0.5], [49, 34, 0.6], [15, 33, 0.5]]
-  .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".85"/>`).join('')
+const shineDef = (id: string, o = 0.6) =>
+  `<linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${o}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+const shine = (id: string, anim: boolean, dur = 2.6) =>
+  `<rect y="-10" x="4" width="10" height="84" fill="url(#${id}s)" transform="rotate(20 32 32)">${anim ? `<animate attributeName="x" from="-40" to="80" dur="${dur}s" repeatCount="indefinite"/>` : ''}</rect>`
 function twinkle(x: number, y: number, r: number, delay: number) {
   return `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="${delay}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="rotate" values="0 ${x} ${y};90 ${x} ${y}" dur="1.8s" begin="${delay}s" repeatCount="indefinite"/></path>`
 }
-function mythSvg(id: string, icon: string, anim: boolean) {
-  const rays = Array.from({ length: 12 }, (_, i) => `<path d="M32 32 L${pt(i * 30 - 4, 36)} L${pt(i * 30 + 4, 36)}z" fill="url(#${id}r)" opacity=".8"/>`).join('')
-  const spin = (from: number, to: number, dur: number) =>
-    anim ? `<animateTransform attributeName="gradientTransform" type="rotate" from="${from} .5 .5" to="${to} .5 .5" dur="${dur}s" repeatCount="indefinite"/>` : ''
-  return `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <defs>
-      <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1">${RAINBOW}${spin(0, 360, 4)}</linearGradient>
-      <radialGradient id="${id}r" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 32) scale(36)"><stop offset=".3" stop-color="#ffe6ff"/><stop offset="1" stop-color="#b9f3ff" stop-opacity="0"/></radialGradient>
-      <radialGradient id="${id}b" cx=".4" cy=".32" r=".85"><stop offset="0" stop-color="#4a1fb8"/><stop offset=".55" stop-color="#1a0650"/><stop offset="1" stop-color="#050018"/></radialGradient>
-      <linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="1">${RAINBOW}${spin(360, 0, 5)}</linearGradient>
-      <linearGradient id="${id}i" x1="0" y1="0" x2="1" y2="1">${RAINBOW}${spin(360, 0, 3)}</linearGradient>
-      <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <clipPath id="${id}c"><circle cx="32" cy="32" r="21.6"/></clipPath>
+/* icône blanche, avec une lueur colorée dessous (taille normale ou réduite pour les étoiles) */
+function glyph(icon: string, glow: string | null, small = false) {
+  const t = small ? 'translate(21.6 21.4) scale(.87)' : 'translate(18.2 17.8) scale(1.15)'
+  const w = small ? [5.2, 2.6] : [4.6, 2.2]
+  return (glow ? `<g transform="${t}" fill="none" stroke="${glow}" stroke-width="${w[0]}" stroke-linecap="round" stroke-linejoin="round" opacity=".85">${icon}</g>` : '')
+    + `<g transform="${t}" fill="none" stroke="#fff" stroke-width="${w[1]}" stroke-linecap="round" stroke-linejoin="round">${icon}</g>`
+}
+
+function roundSvg(id: string, icon: string, rare: boolean) {
+  const [stops, c1, c2, c3, w, inner] = rare
+    ? ['<stop offset="0" stop-color="#b8fbff"/><stop offset=".45" stop-color="#3fd0ff"/><stop offset="1" stop-color="#2f6bff"/>', '#1f4fd8', '#0d2470', '#050d33', 2.8, 1]
+    : ['<stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c3cad8"/><stop offset="1" stop-color="#8a93a8"/>', '#4a5468', '#2a3142', '#151a26', 2.4, 0.8]
+  return `<defs>
+      <linearGradient id="${id}n" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient>
+      <radialGradient id="${id}b" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="${c1}"/><stop offset=".6" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></radialGradient>
+      ${shineDef(id, 0.55)}<clipPath id="${id}c"><circle cx="32" cy="32" r="24"/></clipPath>
     </defs>
-    ${anim ? `<g>${rays}<animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="12s" repeatCount="indefinite"/></g>` : ''}
-    <path class="base" d="${MYTH_OUT}" fill="url(#${id}a)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
-    <path d="${MYTH_RIM}" fill="none" stroke="#fff" stroke-width=".8" opacity=".7"/>
-    <circle cx="32" cy="32" r="22.8" fill="#fff"/>
-    <circle cx="32" cy="32" r="21.6" fill="url(#${id}b)"/>
-    <g clip-path="url(#${id}c)"><circle cx="32" cy="32" r="21.6" fill="none" stroke="url(#${id}h)" stroke-width="5" opacity=".55"/>${MYTH_DOTS}
-    <ellipse cx="27" cy="17" rx="20" ry="8" fill="#fff" opacity=".28"/>
-    ${anim ? `<rect y="-10" width="11" height="84" fill="url(#${id}s)" transform="rotate(25 32 32)"><animate attributeName="x" from="-40" to="80" dur="2.2s" repeatCount="indefinite"/></rect>` : ''}</g>
-    <g transform="translate(18.2 18.2) scale(1.15)" fill="none" stroke="url(#${id}i)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9">${icon}</g>
-    <g transform="translate(18.2 18.2) scale(1.15)" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
-    ${anim ? twinkle(52, 10, 5.5, 0) + twinkle(10, 14, 3.5, 0.6) + twinkle(12, 51, 4.2, 1.1) + twinkle(55, 48, 3, 1.6) + twinkle(33, 2.5, 2.6, 0.3) : ''}
-  </svg>`
+    <circle class="base" cx="32" cy="32" r="28.5" fill="${c3}" stroke="url(#${id}n)" stroke-width="${w}"/>
+    <circle cx="32" cy="32" r="24" fill="url(#${id}b)" stroke="url(#${id}n)" stroke-width="${inner}" opacity=".95"/>
+    ${rare ? `<g clip-path="url(#${id}c)">${shine(id, false)}</g>` : ''}
+    ${glyph(icon, rare ? '#3fb8ff' : null)}`
+}
+
+function epicSvg(id: string, icon: string, anim: boolean) {
+  return `<defs>
+      <linearGradient id="${id}n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7df9ff"/><stop offset=".5" stop-color="#b06bff"/><stop offset="1" stop-color="#ff5cf0"/></linearGradient>
+      <radialGradient id="${id}b" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#3b2bb8"/><stop offset=".6" stop-color="#160c5c"/><stop offset="1" stop-color="#07042a"/></radialGradient>
+      ${shineDef(id)}<clipPath id="${id}c"><path d="${HEX_IN}"/></clipPath>
+    </defs>
+    <path class="base" d="${HEX}" fill="#0b0733" stroke="url(#${id}n)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${HEX_IN}" fill="url(#${id}b)" stroke="url(#${id}n)" stroke-width="1" opacity=".95"/>
+    <g clip-path="url(#${id}c)">${shine(id, anim)}</g>
+    <g transform="translate(18.2 17.8) scale(1.15)" fill="none" stroke="url(#${id}n)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity=".8">${icon}</g>
+    ${glyph(icon, null)}`
+}
+
+function legendSvg(id: string, icon: string, anim: boolean) {
+  return `<defs>
+      <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".25" stop-color="#ffe066"/><stop offset=".5" stop-color="#ffb800"/><stop offset=".7" stop-color="#ffe680"/><stop offset="1" stop-color="#d48a00"/></linearGradient>
+      <radialGradient id="${id}b" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#6b4100"/><stop offset=".65" stop-color="#2e1900"/><stop offset="1" stop-color="#140a00"/></radialGradient>
+      ${shineDef(id, 0.9)}<clipPath id="${id}c"><path d="${STAR12}"/></clipPath>
+    </defs>
+    <path class="base" d="${STAR12}" fill="url(#${id}g)" stroke="#8a5200" stroke-width="1.4" stroke-linejoin="round"/>
+    <g clip-path="url(#${id}c)">${shine(id, anim)}</g>
+    <circle cx="32" cy="32" r="17.5" fill="url(#${id}b)" stroke="#fff3b0" stroke-width="1.6"/>
+    <circle cx="32" cy="32" r="17.5" fill="none" stroke="#ffc400" stroke-width="3" opacity=".35"/>
+    ${glyph(icon, '#ffc400', true)}
+    ${anim ? twinkle(53, 9, 4.6, 0) + twinkle(11, 50, 3.2, 1) : ''}`
+}
+
+function mythSvg(id: string, icon: string, anim: boolean) {
+  const spin = (from: number, to: number) =>
+    anim ? `<animateTransform attributeName="gradientTransform" type="rotate" from="${from} .5 .5" to="${to} .5 .5" dur="3s" repeatCount="indefinite"/>` : ''
+  const rays = Array.from({ length: 12 }, (_, i) => `<path d="M32 32L${pt(i * 30 - 4, 38)}L${pt(i * 30 + 4, 38)}z" fill="url(#${id}r)"/>`).join('')
+  const dots = [[25, 25], [40, 24], [38, 40], [26, 39]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".6" fill="#fff" opacity=".8"/>`).join('')
+  return `<defs>
+      <linearGradient id="${id}n" x1="0" y1="0" x2="1" y2="1">${RAINBOW}${spin(0, 360)}</linearGradient>
+      <linearGradient id="${id}i" x1="0" y1="0" x2="1" y2="1">${RAINBOW}${spin(360, 0)}</linearGradient>
+      <radialGradient id="${id}r" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 32) scale(38)"><stop offset=".3" stop-color="#ffe6ff" stop-opacity=".9"/><stop offset="1" stop-color="#b9f3ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}b" cx=".45" cy=".35" r=".8"><stop offset="0" stop-color="#5a2fd0"/><stop offset=".6" stop-color="#1f0a5c"/><stop offset="1" stop-color="#0a0228"/></radialGradient>
+      ${shineDef(id, 0.9)}<clipPath id="${id}c"><path d="${STAR16}"/></clipPath>
+    </defs>
+    ${anim ? `<g opacity=".8">${rays}<animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="12s" repeatCount="indefinite"/></g>` : ''}
+    <path class="base" d="${STAR16}" fill="url(#${id}n)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
+    <g clip-path="url(#${id}c)">${shine(id, anim, 2.2)}</g>
+    <circle cx="32" cy="32" r="17.5" fill="url(#${id}b)" stroke="#fff" stroke-width="1.6"/>${dots}
+    <g transform="translate(21.6 21.4) scale(.87)" fill="none" stroke="url(#${id}i)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
+    ${glyph(icon, null, true)}
+    ${anim ? twinkle(53, 8, 5, 0) + twinkle(10, 13, 3.4, 0.6) + twinkle(11, 52, 4, 1.1) + twinkle(55, 49, 3, 1.6) : ''}`
+}
+
+function medalSvg(rar: Rarity, id: string, icon: string, anim: boolean) {
+  switch (rar) {
+    case 'mythique': return mythSvg(id, icon, anim)
+    case 'legendaire': return legendSvg(id, icon, anim)
+    case 'epique': return epicSvg(id, icon, anim)
+    case 'rare': return roundSvg(id, icon, true)
+    default: return roundSvg(id, icon, false)
+  }
 }
 
 export function SuccessMedal({ s, locked, hidden, size = 56 }: { s: SuccessDef; locked?: boolean; hidden?: boolean; size?: number }) {
   const [id] = useState(() => 'sm' + ++gid)
   const rar = hidden ? 'commun' : s.rar
-  const [c1, c2] = RAR_COL[rar]
-  const [d, din] = SHAPES[SHAPE[rar]]
   const icon = ICONS[hidden ? 'question' : s.icon] ?? ICONS.star
-  const shiny = !locked && (rar === 'epique' || rar === 'legendaire' || rar === 'mythique')
-  const svg = rar === 'mythique' ? mythSvg(id, icon, !locked) : rar === 'legendaire' ? goldSvg(id, icon, !locked) : `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <defs>
-      <linearGradient id="${id}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c2}"/><stop offset="1" stop-color="${shade(c2)}"/></linearGradient>
-      <clipPath id="${id}c"><path d="${d}"/></clipPath>
-      <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    </defs>
-    <path class="base" d="${d}" fill="url(#${id})"/>
-    <path d="${d}" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2.5"/>
-    <path d="${din}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.4"/>
-    <g clip-path="url(#${id}c)"><ellipse cx="32" cy="10" rx="30" ry="14" fill="#fff" opacity=".22"/>
-    ${shiny ? `<rect y="-10" width="18" height="84" fill="url(#${id}s)" transform="rotate(20 32 32)"><animate attributeName="x" from="-50" to="80" dur="2.6s" repeatCount="indefinite"/></rect>` : ''}</g>
-    <g transform="translate(17.6 18.5) scale(1.2)" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
-    <g transform="translate(17.6 17.6) scale(1.2)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
-  </svg>`
+  const svg = `<svg viewBox="0 0 64 64" aria-hidden="true">${medalSvg(rar, id, icon, !locked)}</svg>`
   return (
     <span
       className={`smd r-${rar}${locked ? ' locked' : ''}`}
