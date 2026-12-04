@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { CourseThumb, Loading, PlayerLink, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES } from '../lib/courses'
-import { formatNumber, formatTime } from '../lib/rules'
+import { formatTime } from '../lib/rules'
 import type { RankingKind } from '../lib/rankings'
 import { RankingTable, RankingTabs, useRankings } from './Ranking'
 import mkwLogo from '../assets/mario-kart-world-logo.webp'
@@ -11,7 +11,6 @@ import { Champi } from '../components/Secrets'
 
 export default function Home() {
   const { session } = useSession()
-  const stats = useData(() => api.getStats(), [])
   const { rankings, error: rankError } = useRankings()
   const [kind, setKind] = useState<RankingKind>('temps')
   const recent = useData(() => api.getRecentRecords(6), [])
@@ -30,21 +29,7 @@ export default function Home() {
           <div className="hero-actions">
             <Link to="/poster" className="btn btn-hot btn-lg">Poster un temps</Link>
             {!session && <Link to="/connexion" className="btn btn-ghost btn-lg">Créer mon compte</Link>}
-            {session && <Link to="/circuits" className="btn btn-ghost btn-lg">Voir les circuits</Link>}
-          </div>
-        </div>
-        <div className="hero-stats">
-          <div className="stat">
-            <span className="stat-num">{stats.data ? formatNumber(stats.data.players) : '…'}</span>
-            <span className="stat-label">pilotes classés</span>
-          </div>
-          <div className="stat">
-            <span className="stat-num">{stats.data ? formatNumber(stats.data.times) : '…'}</span>
-            <span className="stat-label">temps validés</span>
-          </div>
-          <div className="stat">
-            <span className="stat-num">{COURSES.length}</span>
-            <span className="stat-label">circuits</span>
+            {session && <Link to="/circuits" className="btn btn-ghost btn-lg">Voir les records</Link>}
           </div>
         </div>
       </section>
