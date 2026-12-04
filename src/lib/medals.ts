@@ -80,6 +80,13 @@ export const REF_TIMES: Record<string, number> = Object.fromEntries(
   Object.entries(REF_TEXT).map(([id, t]) => [id, parseTime(t) ?? 0]),
 )
 
+/** Temps le plus lent qui donne encore cette médaille sur ce circuit (null pour le Fer). */
+export function medalLimit(courseId: string, m: Medal): number | null {
+  const ref = REF_TIMES[courseId]
+  if (!ref || m.pct === Infinity) return null
+  return Math.floor(ref * (1 + m.pct / 100))
+}
+
 export function medalFor(courseId: string, timeMs: number): Medal {
   const ref = REF_TIMES[courseId]
   if (!ref) return MEDALS[MEDALS.length - 1]

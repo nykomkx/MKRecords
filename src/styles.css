@@ -741,3 +741,16 @@ input:disabled { opacity: 0.7; }
 /* Colonne médaille du profil : mot entier sur ordinateur, abrégé sur téléphone (« Dia. », « Or. »…) */
 .mc-short { display: none; }
 @media (max-width: 560px) { .mc-long { display: none; } .mc-short { display: inline; } }
+
+/* Lignes de palier de médaille dans le classement d'un circuit (propositions A, B, C) */
+.msep td { padding: 0 !important; border: 0 !important; }
+.msep-in, .msep-label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.msep-in b { text-transform: uppercase; letter-spacing: .05em; font-size: 12px; }
+.msep-t { color: var(--muted); }
+.msep-t .mono { color: var(--text); font-weight: 700; }
+/* A : bandeau coloré */
+/* B : trait fin avec étiquette au milieu */
+.msep .msep-in { justify-content: center; position: relative; padding: 10px 0 4px; }
+.msep .msep-in::before { content: ''; position: absolute; left: 0; right: 0; top: 55%; height: 2px; background: linear-gradient(90deg, transparent, var(--mc) 15%, var(--mc) 85%, transparent); box-shadow: 0 0 8px var(--mc); }
+.msep .msep-label { position: relative; display: inline-flex; align-items: center; gap: 8px; background: #fff; padding: 0 12px; }
+
