@@ -47,7 +47,7 @@ export default function Shop() {
           <span className="st-ico st-banner" aria-hidden />Bannières
         </button>
         <button role="tab" aria-selected={tab === 'titles'} onClick={() => setTab('titles')}>
-          <span className="st-ico st-title" aria-hidden />Titres de circuit
+          <span className="st-ico st-title" aria-hidden />Titres
         </button>
       </div>
 

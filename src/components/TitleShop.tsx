@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import { formatLeft, shopClock, TITLE_PRICE, titleSlots } from '../lib/banners'
 import { COURSE_BY_ID, courseGroups, GROUP_COLORS, RECORD_TITLES, type Course } from '../lib/courses'
 
-/* Coin « Titres de circuit » de la boutique (Nicolas, 2026-12-04) :
+/* Coin « Titres » de la boutique (Nicolas, 2026-12-04) :
    poster un temps sur un circuit débloque son titre, qu'on achète ensuite avec des pièces.
    4 titres à la fois, les mêmes pour tous, renouvelés à 8 h et 15 h (titleSlots). */
 
