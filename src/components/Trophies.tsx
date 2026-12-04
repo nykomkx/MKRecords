@@ -300,14 +300,23 @@ const GROUP_HELP: Record<string, string> = {
   Classement: 'Titres légendaires : ils passent au nouveau n°1 quand quelqu’un fait mieux.',
   Progression: '',
   'Maîtres de coupe': '',
-  Circuits: 'Un titre par circuit, débloqué en postant un temps dessus.',
+  Circuits: 'Un titre par circuit, à acheter en boutique après avoir posté un temps dessus.',
 }
 
-export function TitleList({ unlocks, isMe, current, onWear }: {
+/** « 3 nov. » (avec l'année si ce n'est pas l'année en cours). */
+function shortDate(iso: string): string {
+  const d = new Date(iso)
+  const sameYear = d.getFullYear() === new Date().getFullYear()
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }), timeZone: 'Europe/Paris' })
+}
+
+export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
   unlocks: Unlocks
   isMe: boolean
   current: string | null
   onWear?: (id: string | null) => void
+  /** Titres de classement perdus : gardés en souvenir, grisés (Nicolas, 2026-12-04). */
+  lost?: { title: string; since: string; until: string }[]
 }) {
   const [sel, setSel] = useState<string | null>(null)
   return (
@@ -323,17 +332,26 @@ export function TitleList({ unlocks, isMe, current, onWear }: {
             <div className="title-chips">
               {list.map((t) => {
                 const got = unlocks.titles.has(t.id)
+                const holds = got ? [] : lost.filter((h) => h.title === t.id)
+                const ghost = holds[0]
                 return (
                   <Fragment key={t.id}>
-                    <button className={`title-chip${got ? '' : ' locked'}${sel === t.id ? ' on' : ''}${current === t.id ? ' worn' : ''}`} onClick={() => setSel(sel === t.id ? null : t.id)}>
-                      {got ? <TitleText t={t} /> : <span className="ttl-locked">🔒 {t.name}</span>}
+                    <button className={`title-chip${got ? '' : ghost ? ' ghost' : ' locked'}${sel === t.id ? ' on' : ''}${current === t.id ? ' worn' : ''}`} onClick={() => setSel(sel === t.id ? null : t.id)}>
+                      {got ? <TitleText t={t} /> : ghost ? (
+                        <span className="ttl-ghost">{t.name}<small>détenu du {shortDate(ghost.since)} au {shortDate(ghost.until)}</small></span>
+                      ) : <span className="ttl-locked">🔒 {t.name}</span>}
                       {current === t.id && <span className="worn-tag">porté</span>}
                     </button>
                     {sel === t.id && (
                       <div className="trophy-detail title-detail">
                         <span className={`rar-chip r-${t.rar}`}>{RARITY_NAME[t.rar]}{t.temp ? ' · temporaire' : ''}</span>
                         <p>{t.how}</p>
-                        <p className={got ? 'ok small' : 'muted small'}>{got ? '✓ Débloqué' : '🔒 Pas encore débloqué'}</p>
+                        <p className={got ? 'ok small' : 'muted small'}>{got ? '✓ Débloqué' : ghost ? 'Perdu : gardé en souvenir' : '🔒 Pas encore débloqué'}</p>
+                        {holds.length > 0 && (
+                          <ul className="ghost-list">
+                            {holds.map((h) => <li key={h.since}>Détenu du {shortDate(h.since)} au {shortDate(h.until)}</li>)}
+                          </ul>
+                        )}
                         {isMe && onWear && got && (
                           <button className="btn btn-small" onClick={() => { onWear(current === t.id ? null : t.id); setSel(null) }}>
                             {current === t.id ? 'Ne plus porter ce titre' : 'Porter ce titre'}

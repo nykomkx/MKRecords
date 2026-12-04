@@ -301,6 +301,11 @@ export function createDemoApi(): Api {
             self_view: purse.selfViews, banner_change: purse.bannerChanges,
           },
           secrets: [...purse.secrets], titleId: purse.title, showcase: [...purse.showcase], titles: [...purse.titles],
+          // Souvenirs pour l'aperçu : Nyko a été Empereur et Seigneur un moment.
+          lostTitles: [
+            { title: 't:Seigneur', since: '2026-11-10T19:00:00Z', until: '2026-11-28T21:30:00Z' },
+            { title: 't:Empereur', since: '2026-11-03T18:00:00Z', until: '2026-11-20T20:15:00Z' },
+          ],
         })
       }
       // Les faux joueurs : un peu de fidélité et un titre au hasard (le site ne montre que ce qui est vraiment débloqué).

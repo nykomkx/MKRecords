@@ -189,7 +189,7 @@ export default function Player() {
       {tab === 'titres' && (
         <section className="card">
           {unlocks && progress ? (
-            <TitleList unlocks={unlocks} isMe={isMe} current={title?.id ?? null} onWear={isMe ? wear : undefined} />
+            <TitleList unlocks={unlocks} isMe={isMe} current={title?.id ?? null} onWear={isMe ? wear : undefined} lost={progress?.lostTitles ?? []} />
           ) : <Loading error={prog.error} />}
         </section>
       )}

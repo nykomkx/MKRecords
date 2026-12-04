@@ -226,9 +226,13 @@ export function createLiveApi(url: string, anonKey: string): Api {
     },
 
     async getProgress(id) {
-      const { data, error } = await sb.rpc('player_progress', { p_player: id })
+      const [{ data, error }, lost] = await Promise.all([
+        sb.rpc('player_progress', { p_player: id }),
+        sb.rpc('lost_titles', { p_player: id }),
+      ])
       if (error) fail(error)
-      return (data as PlayerProgress | null) ?? null
+      if (!data) return null
+      return { ...(data as PlayerProgress), lostTitles: (lost.data as PlayerProgress['lostTitles']) ?? [] }
     },
     async setTitle(id) {
       const { error } = await sb.rpc('set_title', { p_title: id ?? '' })

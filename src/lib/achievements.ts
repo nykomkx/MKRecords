@@ -30,6 +30,8 @@ export interface PlayerProgress {
   showcase: string[]
   /** Titres de circuit achetés en boutique (identifiants des circuits). */
   titles?: string[]
+  /** Titres de classement perdus, gardés en souvenir (« détenu du … au … »), du plus récent au plus ancien. */
+  lostTitles?: { title: string; since: string; until: string }[]
 }
 
 export interface TitleDef { id: string; name: string; rar: Rarity; how: string; group: string; temp?: boolean }
