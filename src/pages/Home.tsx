@@ -21,7 +21,7 @@ export default function Home() {
       <section className="hero hero-gp">
         <div className="hero-text">
           <img className="hero-logo" src={mkwLogo} alt="Mario Kart World" width={520} height={270} />
-          <p className="eyebrow">Classement français contre-la-montre <Champi spot="accueil" /></p>
+          <p className="eyebrow">Classement francophone contre-la-montre <Champi spot="accueil" /></p>
           <h1 className="sr-only">MK Records, le classement contre-la-montre de Mario Kart World</h1>
           <p className="lead">
             Poste tes meilleurs temps sur les {COURSES.length} circuits, décroche des médailles, gagne des pièces
