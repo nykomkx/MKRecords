@@ -297,7 +297,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
 /* ---------- Onglet Titres ---------- */
 
 const GROUP_HELP: Record<string, string> = {
-  Classement: 'Titres légendaires : ils passent au nouveau n°1 quand quelqu’un fait mieux.',
+  Classement: 'Titres mythiques et légendaires : ils passent au nouveau n°1 quand quelqu’un fait mieux.',
   Progression: '',
   'Maîtres de coupe': '',
   Circuits: 'Un titre par circuit, à acheter en boutique après avoir posté un temps dessus.',
