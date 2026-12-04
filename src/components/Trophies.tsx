@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import {
-  RARITY_NAME, SUCCESS_BY_ID, SUCCESSES, SUCCESS_CATS, TITLES, TITLE_GROUPS,
+  RARITY_NAME, SUCCESS_BY_ID, SUCCESS_COINS, SUCCESSES, SUCCESS_CATS, TITLES, TITLE_GROUPS,
   type Rarity, type SuccessDef, type TitleDef, type Unlocks,
 } from '../lib/achievements'
 import { ICONS } from '../lib/icons'
@@ -274,7 +274,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                       <div className="trophy-detail">
                         <span className={`rar-chip r-${hidden ? 'commun' : s.rar}`}>{hidden ? 'Secret' : RARITY_NAME[s.rar]}</span>
                         <p>{hidden ? 'Succès secret : à toi de trouver comment le débloquer !' : s.how}</p>
-                        <p className={got(s) ? 'ok small' : 'muted small'}>{got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué'}</p>
+                        <p className={got(s) ? 'ok small' : 'muted small'}>{got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué'} · <span className="coin" /> {SUCCESS_COINS[s.rar]} pièces</p>
                         {isMe && got(s) && onShowcase && (
                           <button className="btn btn-small" onClick={() => toggle(s.id)}>
                             {showcase.includes(s.id) ? 'Retirer de la vitrine' : 'Mettre en vitrine'}

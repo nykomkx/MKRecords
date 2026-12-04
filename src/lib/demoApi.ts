@@ -1,5 +1,6 @@
 // Mode démo : fausses données, rien n'est envoyé nulle part. Sert à l'aperçu tant que Supabase n'est pas branché.
 import { COURSES, RECORD_TITLES } from './courses'
+import { SUCCESS_BY_ID, SUCCESS_COINS } from './achievements'
 import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
 import { ApiError, type Api, type Session } from './types'
@@ -76,7 +77,7 @@ export function createDemoApi(): Api {
   const me = () => data.players.find((p) => p.id === ME)
   // Porte-monnaie de démo : on part de 10 000 pièces pour pouvoir essayer la boutique.
   const purse = { bonus: 10000, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], daily: 0,
-    bought: [] as { bannerId: string; boughtAt: string }[], titles: [] as string[], title: null as string | null, showcase: [] as string[],
+    bought: [] as { bannerId: string; boughtAt: string }[], titles: [] as string[], claimed: new Set<string>(), title: null as string | null, showcase: [] as string[],
     events: {} as Record<string, Set<string>>, secrets: new Set<string>(), selfViews: 0, bannerChanges: 0 }
   const today = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
   function wallet() {
@@ -87,7 +88,7 @@ export function createDemoApi(): Api {
     const tc = timeCoins(mine)
     return {
       paidToday: tc.paidToday,
-      coins: purse.bonus + purse.daily + tc.coins + mine.filter((t) => t.videoUrl && t.videoOk).length * VIDEO_COINS - purse.spent,
+      coins: purse.bonus + purse.daily + tc.coins + [...purse.claimed].reduce((a, id) => a + (SUCCESS_BY_ID[id] ? SUCCESS_COINS[SUCCESS_BY_ID[id].rar] : 0), 0) + mine.filter((t) => t.videoUrl && t.videoOk).length * VIDEO_COINS - purse.spent,
       owned: [...purse.owned],
       equipped: purse.equipped,
       coursesPlayed: best.size,
@@ -226,6 +227,13 @@ export function createDemoApi(): Api {
 
     async getWallet() {
       return delay(me() ? wallet() : null)
+    },
+    async claimSuccesses(ids) {
+      if (!me()) return delay(0)
+      let n = 0
+      for (const id of ids) if (SUCCESS_BY_ID[id] && !purse.claimed.has(id)) { purse.claimed.add(id); n += SUCCESS_COINS[SUCCESS_BY_ID[id].rar] }
+      if (n) notify()
+      return delay(n)
     },
     async claimDaily() {
       if (!me()) return delay({ coins: 0, streak: 0 })

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Banner } from '../components/Banner'
-import { CourseThumb, Loading, RankCell, useData, useSession } from '../components/common'
+import { CourseThumb, Loading, RankCell, useData, useSession, useWallet } from '../components/common'
 import { Champi, useSecrets } from '../components/Secrets'
 import { ShowcaseBar, SuccessGrid, TitleList, TitleText } from '../components/Trophies'
 import { completion, computeUnlocks, shownShowcase, shownTitle, SUCCESSES, TITLES } from '../lib/achievements'
@@ -35,6 +35,18 @@ export default function Player() {
     () => (progress && d ? computeUnlocks({ playerId: id, progress, entries: d.entries, allEntries: allEntries ?? undefined, rankings }) : null),
     [progress, d, id, allEntries, rankings],
   )
+
+  // Pièces des succès : encaissées quand le joueur regarde son propre profil (une seule fois par succès).
+  const { refreshWallet } = useWallet()
+  const [gain, setGain] = useState(0)
+  useEffect(() => {
+    if (!unlocks || !session?.profile || session.profile.id !== id) return
+    let alive = true
+    api.claimSuccesses([...unlocks.successes]).then((n) => {
+      if (alive && n > 0) { setGain(n); void refreshWallet(); setTimeout(() => alive && setGain(0), 6000) }
+    }).catch(() => {})
+    return () => { alive = false }
+  }, [unlocks, session?.profile, id, refreshWallet])
 
   // Petits secrets : profils regardés, profil de Nyko, profil de l'Empereur, son propre profil.
   const meId = session?.profile?.id
@@ -78,6 +90,7 @@ export default function Player() {
 
   return (
     <>
+      {gain > 0 && <div className="daily-toast" role="status"><span className="coin" /> <span><b>+{gain} pièces</b> · succès débloqués</span></div>}
       <section className="pcard">
         <div className={`hero-profile${showcase.length ? ' has-case' : ''}`}>
           <Banner id={player.bannerId} className="hp-banner" />

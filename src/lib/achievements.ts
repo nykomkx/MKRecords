@@ -155,10 +155,10 @@ export const SUCCESSES: SuccessDef[] = [
     ['nuages', 'Tête dans les nuages', 'star', 'epique', 'Médaille Or sur Route Arc-en-ciel, Pic de l’observatoire et Cité Sorbet'],
     ['boss-final', 'Boss final', 'flame', 'epique', 'Médaille Or sur Château de Bowser et Route Arc-en-ciel'],
     ['deuxieme-service', 'Deuxième service', 'swap', 'epique', 'Médaille Or sur les 8 versions « 2 »'],
-    ['arc', 'Au bout de l’arc-en-ciel', 'star', 'legendaire', 'Médaille Diamant sur Route Arc-en-ciel'],
+    ['arc', 'Au bout de l’arc-en-ciel', 'star', 'epique', 'Médaille Diamant sur Route Arc-en-ciel'],
     ['spectre', 'Spectre', 'ghost', 'legendaire', 'Médaille Diamant sur les 3 SNES Vallée fantôme'],
     ['roi-plage', 'Roi de la plage', 'wave', 'legendaire', 'Médaille Diamant sur les 4 plages'],
-    ['double-diamant', 'Double diamant', 'gem', 'legendaire', 'Médaille Diamant sur un circuit et sa version « 2 »'],
+    ['double-diamant', 'Double diamant', 'gem', 'epique', 'Médaille Diamant sur un circuit et sa version « 2 »'],
     ['legende-retro', 'Légende rétro', 'pad', 'legendaire', 'Médaille Diamant sur les 10 circuits SNES'],
     ['moustache', 'Moustache d’or', 'mushroom', 'legendaire', 'Médaille Diamant sur Circuit Mario, les 2 Circuit Mario Bros. et les 3 SNES Circuit Mario'],
   ]),
@@ -180,7 +180,7 @@ export const SUCCESSES: SuccessDef[] = [
     ['champis', 'Chasse aux champis', 'mushroom', 'epique', 'Trouver les 3 champignons cachés sur le site (les cachettes changent chaque jour)'],
     ['photo-finish', 'Photo finish', 'clock', 'epique', 'Passer devant un joueur d’un seul millième'],
     ['agent', 'Agent 007', 'dice', 'epique', 'Un temps qui finit par .007'],
-    ['jackpot', 'Jackpot', 'coin', 'legendaire', 'Un temps qui finit par .777'],
+    ['jackpot', 'Jackpot', 'coin', 'epique', 'Un temps qui finit par .777'],
     ['initie', 'Initié', 'key', 'legendaire', 'Débloquer 10 succès secrets'],
   ], true),
 ]
@@ -411,14 +411,20 @@ export function shownShowcase(p: PlayerProgress, u: Unlocks): SuccessDef[] {
 export const MEDAL_NAMES = MEDALS.map((m) => m.name)
 export const courseName = (id: string) => COURSE_BY_ID[id]?.name ?? id
 
+/** Succès qu'un seul joueur peut avoir à la fois : ils comptent seulement dans le bonus au-delà de 100 % (Nicolas, 2026-12-04). */
+export const BONUS_ONLY = new Set(['regne-absolu'])
+
+/** Pièces gagnées une seule fois par succès débloqué (Nicolas, 2026-12-04) : peu pour les communs et rares, beaucoup en haut. */
+export const SUCCESS_COINS: Record<Rarity, number> = { commun: 10, rare: 30, epique: 75, legendaire: 250, mythique: 1000 }
+
 /** Complétion du profil (règle de Nicolas, 2026-12-04) : toutes les bannières de la boutique
  *  (la Classique offerte ne compte pas) + tous les succès non cachés = 100 %.
  *  Les succès cachés font monter jusqu'à 120 %. Arrondi vers le bas : 100 % seulement quand tout y est. */
 export function completion(p: PlayerProgress, u: Unlocks): number {
   const shop = BANNERS.filter((b) => b.id !== DEFAULT_BANNER)
   const owned = new Set(p.purchases.map((b) => b.bannerId))
-  const normal = SUCCESSES.filter((s) => !s.secret)
-  const hidden = SUCCESSES.filter((s) => s.secret)
+  const normal = SUCCESSES.filter((s) => !s.secret && !BONUS_ONLY.has(s.id))
+  const hidden = SUCCESSES.filter((s) => s.secret || BONUS_ONLY.has(s.id))
   const base = shop.filter((b) => owned.has(b.id)).length + normal.filter((s) => u.successes.has(s.id)).length
   const bonus = hidden.length ? (hidden.filter((s) => u.successes.has(s.id)).length / hidden.length) * 20 : 0
   return Math.floor((base / (shop.length + normal.length)) * 100 + bonus + 1e-9)

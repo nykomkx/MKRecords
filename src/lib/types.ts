@@ -141,6 +141,8 @@ export interface Api {
   getWallet(): Promise<Wallet | null>
   /** Pièces du jour (10, + 50 tous les 7 jours de suite). Sans effet si déjà prises aujourd'hui. */
   claimDaily(): Promise<DailyResult>
+  /** Encaisser les pièces des succès débloqués (une seule fois chacun). Renvoie les pièces gagnées maintenant. */
+  claimSuccesses(ids: string[]): Promise<number>
   buyBanner(id: string): Promise<void>
   /** Acheter le titre d'un circuit (il faut un temps validé dessus). */
   buyTitle(courseId: string): Promise<void>

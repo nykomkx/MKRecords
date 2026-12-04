@@ -196,6 +196,12 @@ export function createLiveApi(url: string, anonKey: string): Api {
       if (!w) return null
       return { coins: w.coins, owned: w.owned ?? [], equipped: w.equipped, coursesPlayed: w.courses_played, streak: w.streak, pendingVideos: w.pending_videos, played: w.played ?? [], titles: w.titles ?? [], paidToday: w.paid_today ?? 0 }
     },
+    async claimSuccesses(ids) {
+      // La base revérifie chaque succès avant de payer (fonction claim_successes).
+      const { data, error } = await sb.rpc('claim_successes', { p_ids: ids })
+      if (error) return 0
+      return (data as number) ?? 0
+    },
     async claimDaily() {
       const { data, error } = await sb.rpc('claim_daily')
       if (error) fail(error)

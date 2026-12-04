@@ -12,6 +12,8 @@ const COINS: [string, string][] = [
   ['Médaille Argent', '+25'],
   ['Médaille Or', '+50'],
   ['Médaille Diamant', '+100'],
+  ['Succès commun / rare / épique', '10 / 30 / 75'],
+  ['Succès légendaire / mythique', '250 / 1 000'],
 ]
 
 export default function Rules() {
