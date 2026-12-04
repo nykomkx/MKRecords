@@ -38,8 +38,10 @@ export default function Player() {
 
   // Petits secrets : profils regardés, profil de Nyko, profil de l'Empereur, son propre profil.
   const meId = session?.profile?.id
-  const pseudo = d?.player.pseudo
-  const isEmperor = rankings?.temps[0]?.playerId === id
+  // Tant que le nouveau profil charge, on garde l'ancien à l'écran : on attend le bon.
+  const pseudo = d?.player.id === id ? d.player.pseudo : undefined
+  useEffect(() => setTab('temps'), [id])
+  const isEmperor = !!pseudo && rankings?.temps[0]?.playerId === id
   useEffect(() => {
     if (!meId || !pseudo) return
     if (meId === id) void api.trackEvent('self_view')
@@ -61,6 +63,8 @@ export default function Player() {
   const sorted = [...entries].sort((a, b) => a.rank - b.rank || a.courseId.localeCompare(b.courseId))
   const title = progress && unlocks ? shownTitle(progress, unlocks) : null
   const showcase = progress && unlocks ? shownShowcase(progress, unlocks) : []
+  const rank = tTotal ? { n: tTotal.position, label: 'Place au classement temps total' }
+    : pos('medailles') ? { n: pos('medailles')!.position, label: 'Place au classement des médailles' } : null
 
   const wear = async (tid: string | null) => {
     await api.setTitle(tid)
@@ -73,35 +77,41 @@ export default function Player() {
 
   return (
     <>
-      <section className="profile-head card with-banner">
-        <div className="profile-banner-wrap">
-          <Banner id={player.bannerId} className="profile-banner" />
-          {showcase.length > 0 && (
-            <div className="showcase" aria-label="Vitrine">
-              {showcase.map((s) => <SuccessMedal key={s.id} s={s} size={44} />)}
-            </div>
-          )}
+      <section className={`hero-profile${showcase.length ? ' has-case' : ''}`}>
+        <Banner id={player.bannerId} className="hp-banner" />
+        <div className="hp-shade" />
+        <div className="hp-content">
+          <div className="hp-avatar" aria-hidden>
+            <b>{player.avatarUrl ? <img src={player.avatarUrl} alt="" referrerPolicy="no-referrer" /> : player.pseudo.slice(0, 1).toUpperCase()}</b>
+          </div>
+          <div className="hp-who">
+            <h1>
+              {player.pseudo}
+              {rank && <span className="hp-rank" title={rank.label}>n°{rank.n}</span>}
+              <Champi spot="profil" />
+            </h1>
+            {title && <span className="hp-title"><TitleText t={title} /></span>}
+          </div>
         </div>
-        <div className="avatar" aria-hidden>
-          {player.avatarUrl ? <img src={player.avatarUrl} alt="" referrerPolicy="no-referrer" /> : player.pseudo.slice(0, 1).toUpperCase()}
-        </div>
-        <div className="profile-id">
-          <h1>{player.pseudo} <Champi spot="profil" /></h1>
-          {title && <p className="profile-title"><TitleText t={title} /></p>}
-          <p className="muted">
-            {flag(player.country)} {countryName(player.country)} · inscrit le {formatDate(player.createdAt)}
-          </p>
-          <p className="links">
-            {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>}
-            {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
-            {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
-            {isMe && <Link to="/mon-profil" className="pill">Modifier mon profil</Link>}
-            {isMe && <Link to="/collection" className="pill">Changer de bannière</Link>}
-            {isMe && <button className="pill" onClick={() => setTab('titres')}>Changer de titre</button>}
-            {isMe && <button className="pill" onClick={() => api.signOut()}>Se déconnecter</button>}
-          </p>
-        </div>
+        {showcase.length > 0 && (
+          <div className="showcase" aria-label="Vitrine">
+            {showcase.map((s) => <SuccessMedal key={s.id} s={s} size={46} />)}
+          </div>
+        )}
       </section>
+      <div className="profile-meta">
+        <span className="muted">{flag(player.country)} {countryName(player.country)} · inscrit le {formatDate(player.createdAt)}</span>
+        <span className="links">
+          {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>}
+          {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
+          {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
+          {isMe && <Link to="/mon-profil" className="pill">Modifier mon profil</Link>}
+          {isMe && <Link to="/collection" className="pill">Bannière</Link>}
+          {isMe && <button className="pill" onClick={() => setTab('titres')}>Titre</button>}
+          {isMe && <button className="pill" onClick={() => setTab('succes')}>Vitrine</button>}
+          {isMe && <button className="pill" onClick={() => api.signOut()}>Se déconnecter</button>}
+        </span>
+      </div>
 
       <div className="stat-row">
         <div className="stat">
