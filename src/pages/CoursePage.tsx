@@ -103,7 +103,7 @@ function MedalSep({ courseId, m }: { courseId: string; m: (typeof MEDALS)[number
 }
 
 
-/* Pastilles de preuve (Nicolas, 2026-12-04) : photo = aperçu au survol, grande au clic ; vidéo = lien YouTube. */
+/* Pastille de preuve (Nicolas, 2026-12-04) : une seule par ligne, la vidéo remplace la photo. Grises, discrètes. */
 function ProofPills({ photo, video, time, pseudo, onVideo }: { photo?: string | null; video?: string | null; time: string; pseudo: string; onVideo: () => void }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -115,7 +115,7 @@ function ProofPills({ photo, video, time, pseudo, onVideo }: { photo?: string | 
   if (!photo && !video) return null
   return (
     <span className="pp-row">
-      {photo && (
+      {photo && !video && (
         <span className="pp-wrap">
           <button type="button" className="pp pp-photo" onClick={() => setOpen(true)} aria-label={`Photo du temps de ${pseudo}`}>
             <svg viewBox="0 0 24 24" aria-hidden><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" /><circle cx="12" cy="13" r="3.6" /></svg>
