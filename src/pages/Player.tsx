@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Banner } from '../components/Banner'
 import { CourseThumb, Loading, RankCell, useData, useSession, useWallet } from '../components/common'
 import { Champi, useSecrets } from '../components/Secrets'
@@ -11,9 +11,11 @@ import { formatTotal } from '../lib/rankings'
 import { useRankings } from './Ranking'
 import { formatDate, formatTime } from '../lib/rules'
 import { medalFor } from '../lib/medals'
+import { BANNERS } from '../lib/banners'
+import { BannerCollection } from './Collection'
 
 const STATUS: Record<string, string> = { approved: 'Validé', pending: 'En vérification', rejected: 'Refusé' }
-type Tab = 'temps' | 'succes' | 'titres'
+type Tab = 'temps' | 'succes' | 'titres' | 'bannieres'
 
 function MedalChip({ courseId, timeMs }: { courseId: string; timeMs: number }) {
   const m = medalFor(courseId, timeMs)
@@ -24,7 +26,9 @@ export default function Player() {
   const { id = '' } = useParams()
   const { session } = useSession()
   const { unlock } = useSecrets()
-  const [tab, setTab] = useState<Tab>('temps')
+  const [params] = useSearchParams()
+  const askTab = params.get('onglet') === 'bannieres' ? 'bannieres' : 'temps'
+  const [tab, setTab] = useState<Tab>(askTab)
   const { data: res, error } = useData(async () => ({ d: await api.getPlayer(id) }), [id, session?.profile?.score])
   const prog = useData(() => api.getProgress(id), [id])
   const { rankings, entries: allEntries } = useRankings()
@@ -36,7 +40,7 @@ export default function Player() {
   )
 
   // Pièces des succès : encaissées quand le joueur regarde son propre profil (une seule fois par succès).
-  const { refreshWallet } = useWallet()
+  const { wallet, refreshWallet } = useWallet()
   const [gain, setGain] = useState(0)
   useEffect(() => {
     if (!unlocks || !session?.profile || session.profile.id !== id) return
@@ -51,7 +55,7 @@ export default function Player() {
   const meId = session?.profile?.id
   // Tant que le nouveau profil charge, on garde l'ancien à l'écran : on attend le bon.
   const pseudo = d?.player.id === id ? d.player.pseudo : undefined
-  useEffect(() => setTab('temps'), [id])
+  useEffect(() => setTab(askTab), [id, askTab])
   const isEmperor = !!pseudo && rankings?.temps[0]?.playerId === id
   useEffect(() => {
     if (!meId || !pseudo) return
@@ -128,7 +132,6 @@ export default function Player() {
             {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
             {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
             {/* Plus de doublons avec les onglets Exploits/Titres (Nicolas, 2026-12-04) : seulement ce qui n'est pas dans les onglets. */}
-            {isMe && <Link to="/collection" className="pill">Changer de bannière</Link>}
             {isMe && <Link to="/mon-profil" className="pill">Paramètres</Link>}
             {isMe && <button className="pill pill-quiet" onClick={() => api.signOut()}>Se déconnecter</button>}
           </span>
@@ -140,6 +143,11 @@ export default function Player() {
         <button role="tab" aria-selected={tab === 'succes'} onClick={() => setTab('succes')}>
           Exploits {unlocks && <small>{unlocks.successes.size}/{SUCCESSES.length}</small>}
         </button>
+        {isMe && (
+          <button role="tab" aria-selected={tab === 'bannieres'} onClick={() => setTab('bannieres')}>
+            Bannières {wallet && <small>{wallet.owned.length}/{BANNERS.length}</small>}
+          </button>
+        )}
         <button role="tab" aria-selected={tab === 'titres'} onClick={() => setTab('titres')}>
           Titres {unlocks && <small>{unlocks.titles.size}/{TITLES.length}</small>}
         </button>
@@ -185,6 +193,12 @@ export default function Player() {
           {unlocks && progress ? (
             <SuccessGrid unlocks={unlocks} isMe={isMe} showcase={progress.showcase.filter((x) => unlocks.successes.has(x))} onShowcase={isMe ? setCase : undefined} />
           ) : <Loading error={prog.error} />}
+        </section>
+      )}
+
+      {tab === 'bannieres' && isMe && (
+        <section className="card">
+          <BannerCollection />
         </section>
       )}
 

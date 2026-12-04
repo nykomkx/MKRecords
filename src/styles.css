@@ -957,3 +957,9 @@ input:disabled { opacity: 0.7; }
 }
 /* Chiffres du porte-monnaie bien centrés : sans jambage, ils paraissaient trop hauts (Nicolas, 2026-12-04). */
 .wnum { position: relative; top: 1px; display: inline-flex; align-items: baseline; gap: 5px; }
+/* Onglets du profil : 3 ou 4 (Bannières, seulement sur son propre profil) sur une ligne */
+.seg { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+@media (max-width: 560px) {
+  .seg { gap: 2px; padding: 3px; border-radius: 18px; }
+  .seg button { white-space: normal; line-height: 1.15; font-size: 13px; padding: 8px 2px; border-radius: 15px; }
+}

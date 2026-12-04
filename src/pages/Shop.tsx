@@ -140,7 +140,7 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
       <div className="shop-info">
         <span className={`rar-chip r-${b.rar}`}>{RARITY_LABEL[b.rar]}</span>
         {owned ? (
-          <Link to="/collection" className="shop-owned">Dans ta collection</Link>
+          <Link to="/collection" className="shop-owned">Dans tes bannières</Link>
         ) : !session?.profile ? (
           <span className="price-pill"><Coin size={14} /> {nf(price)}</span>
         ) : (
