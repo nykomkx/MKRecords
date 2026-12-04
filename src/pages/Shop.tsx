@@ -53,8 +53,13 @@ export default function Shop() {
 
       {tab === 'titles' ? <TitleShop now={now} /> : <>
       <div className="timers">
-        <span>Vedettes : nouvelles dans <b>{formatLeft(clock.leftDay)}</b></span>
-        <span>Cases : nouvelles dans <b>{formatLeft(clock.leftHalf)}</b></span>
+        {/* Une seule pastille quand tout change en même temps (Nicolas, 2026-12-04) */}
+        {formatLeft(clock.leftDay) === formatLeft(clock.leftHalf) ? (
+          <span>Nouvelle boutique dans <b>{formatLeft(clock.leftDay)}</b></span>
+        ) : (<>
+          <span>Nouvelles bannières dans <b>{formatLeft(clock.leftHalf)}</b></span>
+          <span>Nouvelles vedettes dans <b>{formatLeft(clock.leftDay)}</b></span>
+        </>)}
         {mythic && (
           <a className="myth-pill" href="#mythique" onClick={(e) => { e.preventDefault(); document.getElementById('mythique')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
             ✦ Une mythique est en vente aujourd’hui ↓
