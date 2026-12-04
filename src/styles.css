@@ -910,3 +910,7 @@ input:disabled { opacity: 0.7; }
   .collection-grid, .shop-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
 }
 .sent-list .status { justify-self: start; }
+/* Confirmation d'achat d'un titre : les boutons passent sous le nom du circuit pour ne plus déborder (Nicolas, 2026-12-04). */
+.tfoot:has(.confirm) { flex-wrap: wrap; }
+.tfoot .confirm { flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tfoot .confirm > * { justify-content: center; min-width: 0; }
