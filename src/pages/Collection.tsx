@@ -38,7 +38,7 @@ export function BannerCollection() {
 
   return (
     <div className="trophy-list">
-      <p className="muted small">Touche une bannière que tu as pour la mettre sur ton profil. Les autres s’achètent en <Link to="/boutique">boutique</Link>. <Champi spot="collection" /></p>
+      <p className="muted small">Touche une bannière que tu as pour l’équiper. Les autres s’achètent en <Link to="/boutique">boutique</Link>. <Champi spot="collection" /></p>
       {error && <p className="notice error">{error}</p>}
       {CATS.map((cat) => (
         <section key={cat} className="trophy-group">
@@ -54,7 +54,7 @@ export function BannerCollection() {
                   {own ? <Banner id={b.id} /> : <div className={`bn-hidden r-${b.rar}`} aria-hidden><span>?</span></div>}
                   <span className="coll-name">{b.name}</span>
                   <span className={`rar-chip r-${b.rar}`}>{RARITY_LABEL[b.rar]}</span>
-                  {on ? <span className="coll-state on">✓ Sur ton profil</span> : own ? <span className="coll-state">Mettre</span> : <span className="coll-state">🔒 À la boutique</span>}
+                  {on ? <span className="coll-state on">✓ Équipée</span> : own ? <span className="coll-state">Équiper</span> : <span className="coll-state">🔒 À la boutique</span>}
                 </button>
               )
             })}

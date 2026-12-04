@@ -111,7 +111,7 @@ export default function Player() {
                 <Champi spot="profil" />
               </h1>
               {title ? <TitleTip t={title} style={{ ['--n' as string]: title.name.length }} />
-                : isMe ? <button className="hp-title hp-title-empty" onClick={() => setTab('titres')}>+ Choisir un titre</button> : null}
+                : isMe ? <button className="hp-title hp-title-empty" onClick={() => setTab('titres')}>+ Équiper un titre</button> : null}
             </div>
           </div>
           {showcase.length > 0 && (

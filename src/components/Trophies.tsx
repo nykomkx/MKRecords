@@ -270,7 +270,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
     <div className="trophy-list">
       {isMe && (
         <p className="muted small">
-          Touche un exploit pour voir comment l’obtenir. Tu peux en mettre 3 sur ta bannière.
+          Touche un exploit pour voir comment l’obtenir. Tu peux en équiper 3 sur ta bannière.
         </p>
       )}
       {isMe && onShowcase && showcase.length > 1 && <ShowcaseOrder ids={showcase} onChange={onShowcase} />}
@@ -298,7 +298,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                         <p className={got(s) ? 'ok small' : 'muted small'}>{got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué'} · <span className="coin" /> {SUCCESS_COINS[s.rar]} pièces</p>
                         {isMe && got(s) && onShowcase && (
                           <button className="btn btn-small" onClick={() => toggle(s.id)}>
-                            {showcase.includes(s.id) ? 'Retirer de ma bannière' : 'Mettre sur ma bannière'}
+                            {showcase.includes(s.id) ? 'Retirer de ma bannière' : 'Équiper sur ma bannière'}
                           </button>
                         )}
                         {msg && <p className="notice error small">{msg}</p>}
@@ -318,8 +318,8 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
 /* ---------- Onglet Titres ---------- */
 
 const RAR_HELP: Partial<Record<string, string>> = {
-  mythique: 'Temporaires : un seul joueur peut le porter, il passe au nouveau n°1 quand quelqu’un fait mieux.',
-  legendaire: 'Temporaires : plusieurs joueurs peuvent le porter, il se perd quand quelqu’un fait mieux.',
+  mythique: 'Temporaires : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
+  legendaire: 'Temporaires : plusieurs joueurs peuvent le détenir, il se perd quand quelqu’un fait mieux.',
 }
 
 const GROUP_HELP: Record<string, string> = {
@@ -383,7 +383,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
                       {got ? <TitleText t={t} /> : ghost ? (
                         <span className="ttl-ghost">{t.name}<small>détenu du {shortDate(ghost.since)} au {shortDate(ghost.until)}</small></span>
                       ) : <span className="ttl-locked">🔒 {t.name}</span>}
-                      {current === t.id && <span className="worn-tag">porté</span>}
+                      {current === t.id && <span className="worn-tag">équipé</span>}
                     </button>
                     {sel === t.id && (
                       <div className="trophy-detail title-detail">
@@ -397,7 +397,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
                         )}
                         {isMe && onWear && got && (
                           <button className="btn btn-small" onClick={() => { onWear(current === t.id ? null : t.id); setSel(null) }}>
-                            {current === t.id ? 'Ne plus porter ce titre' : 'Porter ce titre'}
+                            {current === t.id ? 'Retirer ce titre' : 'Équiper ce titre'}
                           </button>
                         )}
                       </div>
