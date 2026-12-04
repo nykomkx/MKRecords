@@ -543,8 +543,12 @@ input:disabled { opacity: 0.7; }
 .smd svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .smd.locked { filter: grayscale(1) brightness(1.15) opacity(.45); }
 .smd.r-legendaire:not(.locked) svg { filter: drop-shadow(0 0 4px rgba(255, 200, 40, .95)) drop-shadow(0 0 10px rgba(255, 170, 0, .55)); }
-.smd.r-mythique:not(.locked) svg { animation: smdHue 5s linear infinite; filter: drop-shadow(0 0 6px rgba(255, 43, 214, .7)); }
-@keyframes smdHue { to { filter: hue-rotate(360deg) drop-shadow(0 0 6px rgba(255, 43, 214, .7)); } }
+.smd.r-mythique:not(.locked) svg { animation: smdMyth 3s linear infinite; }
+@keyframes smdMyth {
+  0%, 100% { filter: drop-shadow(0 0 4px #ff2bd6) drop-shadow(0 0 9px #22d3ff); }
+  33% { filter: drop-shadow(0 0 4px #ffe94a) drop-shadow(0 0 9px #ff2a6d); }
+  66% { filter: drop-shadow(0 0 4px #3dff8a) drop-shadow(0 0 9px #8b5cff); }
+}
 .trophy-detail { display: grid; gap: 6px; justify-items: start; }
 .trophy-detail p { margin: 0; }
 .trophy-detail .ok { color: #0b7a55; font-weight: 700; }
