@@ -1,5 +1,5 @@
 // Médailles de circuit : comparées au temps de référence (record de France fixé par NYKOMKX).
-// Diamant ≤ réf + 1,25 %, Or ≤ + 2,5 %, Argent ≤ + 5 %, Bronze ≤ + 10 %, Fer = n'importe quel temps.
+// Diamant ≤ réf + 1,25 %, Or ≤ + 2,5 %, Argent ≤ + 5 %, Bronze ≤ + 7,5 %, Fer = n'importe quel temps.
 import { parseTime } from './rules'
 
 export type MedalId = 'diamant' | 'or' | 'argent' | 'bronze' | 'fer'
@@ -20,7 +20,7 @@ export const MEDALS: Medal[] = [
   { id: 'diamant', name: 'Diamant', pct: 1.25, value: 5, coins: 100, color: '#2bb3ff' },
   { id: 'or', name: 'Or', pct: 2.5, value: 3, coins: 50, color: '#ffc41f' },
   { id: 'argent', name: 'Argent', pct: 5, value: 2, coins: 25, color: '#a9b6cf' },
-  { id: 'bronze', name: 'Bronze', pct: 10, value: 1, coins: 10, color: '#ff9a52' },
+  { id: 'bronze', name: 'Bronze', pct: 7.5, value: 1, coins: 10, color: '#ff9a52' },
   { id: 'fer', name: 'Fer', pct: Infinity, value: 0, coins: 0, color: '#8a93a3' },
 ]
 
