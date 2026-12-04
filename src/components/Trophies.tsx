@@ -305,6 +305,7 @@ const GROUP_HELP: Record<string, string> = {
   Classement: '',
   Progression: '',
   'Maîtres de coupe': '',
+  Coupes: '',
   Circuits: 'Un titre par circuit, à acheter en boutique après avoir posté un temps dessus.',
 }
 

@@ -41,7 +41,7 @@ export interface SuccessDef { id: string; name: string; icon: string; rar: Rarit
 const T = (group: string, list: [string, Rarity, string][], temp = false): TitleDef[] =>
   list.map(([name, rar, how]) => ({ id: 't:' + name, name, rar, how, group, temp }))
 
-export const TITLE_GROUPS = ['Classement', 'Progression', 'Maîtres de coupe', 'Circuits'] as const
+export const TITLE_GROUPS = ['Classement', 'Progression', 'Maîtres de coupe', 'Coupes', 'Circuits'] as const
 
 const RANK_TITLES = T('Classement', [
   // Mythiques = un seul porteur à la fois (Nicolas, 2026-12-04)
@@ -65,6 +65,7 @@ const PROGRESS_TITLES = T('Progression', [
   ['Roi du drift', 'rare', 'Médaille Argent sur 24 circuits'],
   ['Rétro-gamer', 'rare', 'Médaille Argent sur les 10 circuits SNES'],
   ['Pilote confirmé', 'rare', 'Atteindre le niveau 10 (les niveaux arrivent bientôt)'],
+  ['Outsider', 'rare', 'Entrer dans le top 10 d’un circuit, avec au moins une médaille Bronze'],
   ['Le Régulier', 'rare', 'Poster au moins un temps par semaine, 8 semaines de suite'],
   ['Expert', 'epique', 'Atteindre le niveau 20 (les niveaux arrivent bientôt)'],
   ['Le Métronome', 'epique', 'Médaille Or sur 24 circuits'],
@@ -86,11 +87,25 @@ const MASTER_TITLES = T('Maîtres de coupe', [
   ['Double impact', 'epique', 'Diamant sur les 8 circuits « 2 »'],
 ])
 
+// Titres rares de coupe : version facile des Maîtres, médaille Bronze sur toute la coupe (Nicolas, 2026-12-04).
+const CUP_TITLES = T('Coupes', [
+  ['Prince Champignon', 'rare', 'Bronze (ou mieux) sur les 4 circuits de la coupe Champignon'],
+  ['Nomade du désert', 'rare', 'Bronze (ou mieux) sur les 4 circuits de la coupe Fleur'],
+  ['Poussière d’étoile', 'rare', 'Bronze (ou mieux) sur les 4 circuits de la coupe Étoile'],
+  ['Carapace verte', 'rare', 'Bronze (ou mieux) sur les 4 circuits de la coupe Carapace'],
+  ['Pelure de banane', 'rare', 'Bronze (ou mieux) sur les 4 circuits de la coupe Banane'],
+  ['Feuille d’automne', 'rare', 'Bronze (ou mieux) sur les 4 circuits de la coupe Feuille'],
+  ['Étincelle de Bowser', 'rare', 'Bronze (ou mieux) sur les 4 circuits de la coupe Éclair'],
+  ['Reflet arc-en-ciel', 'rare', 'Bronze (ou mieux) sur les 4 circuits de la coupe Spéciale'],
+  ['Cartouche dorée', 'rare', 'Bronze (ou mieux) sur les 10 circuits SNES'],
+  ['Double tour', 'rare', 'Bronze (ou mieux) sur les 8 circuits « 2 »'],
+])
+
 const COURSE_TITLES: TitleDef[] = COURSES.map((c) => ({
   id: 'c:' + c.id, name: RECORD_TITLES[c.id], rar: 'commun', how: 'Poster un temps sur ' + c.name + ', puis l’acheter en boutique', group: 'Circuits',
 }))
 
-export const TITLES: TitleDef[] = [...RANK_TITLES, ...PROGRESS_TITLES, ...MASTER_TITLES, ...COURSE_TITLES]
+export const TITLES: TitleDef[] = [...RANK_TITLES, ...PROGRESS_TITLES, ...MASTER_TITLES, ...CUP_TITLES, ...COURSE_TITLES]
 export const TITLE_BY_ID: Record<string, TitleDef> = Object.fromEntries(TITLES.map((t) => [t.id, t]))
 
 // ---------------------------------------------------------------- Succès
@@ -319,6 +334,8 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   add('Diamant brut', maxTier >= 4)
   add('Increvable', p.visitDays >= 100)
   for (const [id, ids] of MASTER_CUPS) if (all(ids, 4)) titles.add(id)
+  MASTER_CUPS.forEach(([, ids], i) => { if (all(ids, 1)) titles.add(CUP_TITLES[i].id) })
+  add('Outsider', entries.some((e) => e.rank <= 10 && TIER[medalFor(e.courseId, e.timeMs).id] >= 1))
   // Titres de circuit : achetés en boutique après un temps sur le circuit (Nicolas, 2026-12-04)
   for (const id of p.titles ?? []) if (COURSE_BY_ID[id]) titles.add('c:' + id)
 
