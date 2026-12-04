@@ -74,8 +74,8 @@ export function createDemoApi(): Api {
   const delay = <T,>(v: T) => new Promise<T>((res) => setTimeout(() => res(v), 120))
 
   const me = () => data.players.find((p) => p.id === ME)
-  // Porte-monnaie de démo : on part de 400 pièces pour pouvoir essayer la boutique.
-  const purse = { bonus: 400, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], daily: 0,
+  // Porte-monnaie de démo : on part de 10 000 pièces pour pouvoir essayer la boutique.
+  const purse = { bonus: 10000, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], daily: 0,
     bought: [] as { bannerId: string; boughtAt: string }[], title: null as string | null, showcase: [] as string[],
     events: {} as Record<string, Set<string>>, secrets: new Set<string>(), selfViews: 0, bannerChanges: 0 }
   const today = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
