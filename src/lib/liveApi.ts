@@ -265,6 +265,15 @@ export function createLiveApi(url: string, anonKey: string): Api {
       const { error } = await sb.rpc('force_rename', { p_player: playerId })
       if (error) fail(error)
     },
+    async setBanned(playerId, banned) {
+      const { error } = await sb.rpc('set_banned', { p_player: playerId, p_banned: banned })
+      if (error) fail(error)
+    },
+    async listBanned() {
+      const { data, error } = await sb.from('profiles').select('id, pseudo').eq('is_banned', true).order('pseudo')
+      if (error) fail(error)
+      return (data ?? []) as { id: string; pseudo: string }[]
+    },
     async listVideos() {
       const { data, error } = await sb.rpc('list_videos')
       if (error) fail(error)

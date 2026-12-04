@@ -968,3 +968,5 @@ input:disabled { opacity: 0.7; }
 .mod-search { width: 100%; max-width: 360px; margin: 4px 0 12px; }
 .pseudo-must { color: #d61f45; font-weight: 700; }
 .pseudo-notice a { font-weight: 800; }
+.btn-ban { color: #d61f45; border-color: #d61f45; }
+.mod-sub { margin: 22px 0 8px; font-size: 1.05rem; }

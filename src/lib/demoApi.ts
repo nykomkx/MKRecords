@@ -365,6 +365,16 @@ export function createDemoApi(): Api {
       notify()
       return delay(undefined)
     },
+    async setBanned(playerId, banned) {
+      const p = data.players.find((x) => x.id === playerId)
+      if (!p) throw new ApiError('Joueur introuvable.')
+      p.banned = banned
+      notify()
+      return delay(undefined)
+    },
+    async listBanned() {
+      return delay(data.players.filter((p) => p.banned).map((p) => ({ id: p.id, pseudo: p.pseudo })))
+    },
     async listVideos() {
       return delay(
         data.times

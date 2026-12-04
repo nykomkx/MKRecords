@@ -182,6 +182,9 @@ export interface Api {
   closeFeedback(id: number): Promise<void>
   /** Modération : remplace un pseudo inapproprié par « Pilote-XXXXXX » et oblige le joueur à en choisir un autre. */
   forceRename(playerId: string): Promise<void>
+  /** Modération : bannir (temps cachés, plus d'envoi ni d'achat) ou débannir un joueur. */
+  setBanned(playerId: string, banned: boolean): Promise<void>
+  listBanned(): Promise<{ id: string; pseudo: string }[]>
 }
 
 /** Porte-monnaie et collection du joueur connecté. */
