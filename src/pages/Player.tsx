@@ -101,10 +101,10 @@ export default function Player() {
           )}
         </div>
         <div className="pstats">
-          <div><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total{tTotal ? <small>{formatTotal(tTotal.totalMs)}</small> : null}</span></div>
+          <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total{tTotal ? <small>{formatTotal(tTotal.totalMs)}</small> : null}</span></div>
           <div><b>{entries.filter((e) => e.rank === 1).length}</b><span>Records{pos('records') ? <small>#{pos('records')!.position} au classement</small> : null}</span></div>
           <div><b>{entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length}</b><span>Diamant{pos('medailles') ? <small>#{pos('medailles')!.position} aux médailles</small> : null}</span></div>
-          <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b><span>Complétion{pct !== null && pct > 100 ? <small>Succès cachés : bonus</small> : null}</span></div>
+          <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Succès cachés : bonus</small> : null}</span></div>
         </div>
         <div className="pmeta">
           <span className="pmeta-id">{flag(player.country)} {countryName(player.country)} · inscrit le {formatDate(player.createdAt)}</span>

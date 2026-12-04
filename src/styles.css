@@ -622,10 +622,16 @@ input:disabled { opacity: 0.7; }
 .pstats b i { font-style: normal; font-size: .9rem; color: var(--muted); }
 .pstats span { font-size: 13px; font-weight: 700; color: var(--muted); display: grid; }
 .pstats small { font-weight: 600; font-size: 12px; opacity: .85; }
-.pstats > div:nth-child(1) b { color: var(--blue); }
-.pstats > div:nth-child(2) b { color: var(--pink); }
-.pstats > div:nth-child(3) b { color: #1aa3e0; }
-.pstats > div:nth-child(4) b { color: #0f9f6e; }
+/* Bande des chiffres en néon (Nicolas, 2026-12-04) : prolonge la bannière, chiffres blancs lumineux, #1 en or */
+.pstats { background: linear-gradient(180deg, #0b0f2a, #141a40); border-bottom: 0; }
+.pstats b { color: #fff; text-shadow: 0 0 12px rgba(120, 160, 255, .55); }
+.pstats > .top1 b { color: #ffd23a; text-shadow: 0 0 12px rgba(255, 190, 0, .6); }
+.pstats span { color: #9fb0e0; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.pstats small { color: #7f8cc0; text-transform: none; letter-spacing: 0; font-size: 12px; }
+.pstats > div + div::before { background: rgba(255, 255, 255, .12); }
+.pstats .pbar { display: block; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .12); overflow: hidden; margin: 5px 0 3px; text-transform: none; }
+.pstats .pbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2457ff, #8b5cff, #ff5cf0); box-shadow: 0 0 8px rgba(139, 92, 255, .7); }
+.pstats .pct-done .pbar i { background: linear-gradient(90deg, #ffb800, #ffe066, #ff9d00); box-shadow: 0 0 8px rgba(255, 190, 0, .7); }
 .pmeta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 18px; }
 .pmeta-id { color: var(--muted); font-size: 14px; }
 .pmeta-links { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -641,7 +647,7 @@ input:disabled { opacity: 0.7; }
   .pcard .hero-profile { min-height: 200px; }
   .pstats { grid-template-columns: repeat(2, 1fr); }
   .pstats > div:nth-child(3)::before { display: none; }
-  .pstats > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .pstats > div:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, .12); }
   .pstats > div { padding: 12px 14px; }
   .pstats b { font-size: 1.4rem; }
   .seg button { padding: 9px 4px; font-size: 14px; }
@@ -665,4 +671,4 @@ input:disabled { opacity: 0.7; }
 .case-num { position: absolute; top: 6px; left: 8px; font-weight: 800; font-size: 13px; color: var(--blue, #2457ff); }
 .case-name { font-size: 12.5px; font-weight: 700; text-align: center; line-height: 1.2; }
 /* Complétion : à 100 % et plus, le chiffre passe en or brillant */
-.pstats .pct-done b { background: linear-gradient(90deg, #ffb800, #ffe066, #ff9d00); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pstats .pct-done b { background: linear-gradient(90deg, #ffb800, #ffe066, #ff9d00); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 8px rgba(255, 190, 0, .5)); }
