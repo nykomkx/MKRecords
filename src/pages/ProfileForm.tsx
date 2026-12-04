@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Loading, useSession } from '../components/common'
 import { api } from '../lib/api'
-import { COUNTRIES } from '../lib/countries'
-import { flag, formatFriendCodeInput, normalizeFriendCode } from '../lib/rules'
+import { formatFriendCodeInput, normalizeFriendCode } from '../lib/rules'
 
 export default function ProfileForm() {
   const { session, loading, refresh } = useSession()
@@ -11,7 +10,7 @@ export default function ProfileForm() {
   const isWelcome = useLocation().pathname === '/bienvenue'
   const p = session?.profile
   const [pseudo, setPseudo] = useState(p?.pseudo ?? '')
-  const [country, setCountry] = useState(p?.country ?? 'FR')
+  const country = p?.country ?? 'FR' // drapeaux retirés (Nicolas, 2026-12-04) : champ gardé en base, plus demandé
   const [friendCode, setFriendCode] = useState(p?.friendCode ?? '')
   const [youtube, setYoutube] = useState(p?.youtubeUrl ?? '')
   const [twitch, setTwitch] = useState(p?.twitchUrl ?? '')
@@ -65,14 +64,6 @@ export default function ProfileForm() {
         <label className="field">
           <span>Pseudo</span>
           <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={20} placeholder="Ton pseudo de pilote" required />
-        </label>
-        <label className="field">
-          <span>Pays</span>
-          <select value={country} onChange={(e) => setCountry(e.target.value)}>
-            {COUNTRIES.map((c) => (
-              <option key={c.code} value={c.code}>{flag(c.code)} {c.name}</option>
-            ))}
-          </select>
         </label>
         <label className="field">
           <span>Code ami Switch</span>

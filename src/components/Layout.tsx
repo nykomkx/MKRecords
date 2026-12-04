@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
-import { flag } from '../lib/rules'
 import { Coin, useSession, useWallet } from './common'
 import { Champi, SecretsProvider, useLogoClicks } from './Secrets'
 
@@ -58,9 +57,7 @@ function LayoutInner() {
               <Link to={`/joueur/${session.profile.id}`} className="me" onClick={close}>
                 {session.profile.avatarUrl ? (
                   <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
-                ) : (
-                  <span aria-hidden>{flag(session.profile.country)}</span>
-                )}{' '}
+                ) : null}{' '}
                 {session.profile.pseudo}
               </Link>
             ) : session ? (

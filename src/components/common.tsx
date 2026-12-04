@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, GROUP_COLORS } from '../lib/courses'
-import { flag, levelInfo } from '../lib/rules'
+import { levelInfo } from '../lib/rules'
 import type { DailyResult, Session, Wallet } from '../lib/types'
 
 /* ---------- Session ---------- */
@@ -117,9 +117,6 @@ export function LevelChip({ xp }: { xp: number }) {
 export function PlayerLink({ id, pseudo, country, xp }: { id: string; pseudo: string; country: string; xp?: number }) {
   return (
     <Link to={`/joueur/${id}`} className="player-link">
-      <span className="flag" aria-hidden>
-        {flag(country)}
-      </span>
       <span className="pseudo">{pseudo}</span>
       {xp !== undefined && <LevelChip xp={xp} />}
     </Link>

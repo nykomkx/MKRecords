@@ -7,10 +7,9 @@ import { ShowcaseBar, SuccessGrid, TitleList, TitleText } from '../components/Tr
 import { completion, computeUnlocks, shownShowcase, shownTitle, SUCCESSES, TITLES } from '../lib/achievements'
 import { api } from '../lib/api'
 import { COURSE_BY_ID } from '../lib/courses'
-import { countryName } from '../lib/countries'
 import { formatTotal } from '../lib/rankings'
 import { useRankings } from './Ranking'
-import { flag, formatDate, formatTime } from '../lib/rules'
+import { formatDate, formatTime } from '../lib/rules'
 import { medalFor } from '../lib/medals'
 
 const STATUS: Record<string, string> = { approved: 'Validé', pending: 'En vérification', rejected: 'Refusé' }
@@ -120,7 +119,7 @@ export default function Player() {
           <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Exploits cachés : bonus</small> : null}</span></div>
         </div>
         <div className="pmeta">
-          <span className="pmeta-id">{flag(player.country)} {countryName(player.country)} · inscrit le {formatDate(player.createdAt)}</span>
+          <span className="pmeta-id">Inscrit le {formatDate(player.createdAt)}</span>
           <span className="pmeta-links">
             {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>}
             {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
