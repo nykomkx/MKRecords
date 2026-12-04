@@ -18,7 +18,7 @@ type Tab = 'temps' | 'succes' | 'titres'
 
 function MedalChip({ courseId, timeMs }: { courseId: string; timeMs: number }) {
   const m = medalFor(courseId, timeMs)
-  return <span className="medal-chip"><span className="medal-dot" style={{ background: m.color }} /> {m.name}</span>
+  return <span className="medal-chip" title={m.name}><span className="medal-dot" style={{ background: m.color }} /> <span className="mc-long">{m.name}</span><span className="mc-short">{m.name.length > 3 ? `${m.name.slice(0, 3)}.` : m.name}</span></span>
 }
 
 export default function Player() {
@@ -156,7 +156,7 @@ export default function Player() {
                     <th>Circuit</th>
                     <th className="num">Place</th>
                     <th className="num">Temps</th>
-                    <th className="num">Médaille</th>
+                    <th className="num"><span className="mc-long">Médaille</span><span className="mc-short">Méd.</span></th>
                   </tr>
                 </thead>
                 <tbody>

@@ -738,3 +738,6 @@ input:disabled { opacity: 0.7; }
 @media (max-width: 640px) { .tgrid-4 .tplate { height: 80px; } }
 .myth-pill { border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 800; color: #fff; text-decoration: none; background: linear-gradient(90deg, #ff2bd6, #7c5cff, #00b8ff); box-shadow: 0 0 14px rgba(255, 43, 214, .45); }
 #mythique { scroll-margin-top: 90px; }
+/* Colonne médaille du profil : mot entier sur ordinateur, abrégé sur téléphone (« Dia. », « Or. »…) */
+.mc-short { display: none; }
+@media (max-width: 560px) { .mc-long { display: none; } .mc-short { display: inline; } }
