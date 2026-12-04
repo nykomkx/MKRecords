@@ -142,6 +142,7 @@ export function TitleText({ t, className = '' }: { t: TitleDef; className?: stri
 export function ShowcaseBar({ items }: { items: SuccessDef[] }) {
   const [tip, setTip] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
+  const hover = useRef(false)
   useEffect(() => {
     if (!tip) return
     const close = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setTip(null) }
@@ -150,16 +151,18 @@ export function ShowcaseBar({ items }: { items: SuccessDef[] }) {
   }, [tip])
   const cur = items.find((s) => s.id === tip)
   return (
-    <div className="showcase" aria-label="Exploits sur la bannière" ref={ref} onMouseLeave={() => setTip(null)}>
+    <div className="showcase" aria-label="Exploits sur la bannière" ref={ref} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setTip(null) }}>
       {items.map((s) => (
         <button
           key={s.id}
           type="button"
           className={`case-btn${tip === s.id ? ' on' : ''}`}
           aria-label={s.name}
-          onMouseEnter={() => setTip(s.id)}
-          onFocus={() => setTip(s.id)}
-          onClick={() => setTip(tip === s.id ? null : s.id)}
+          // Au toucher, le téléphone envoie aussi « survol » et « focus » juste avant le clic : on ne garde que le clic,
+          // sinon la bulle s'ouvrait puis se refermait aussitôt (signalé par Nicolas, 2026-12-04).
+          onPointerEnter={(e) => { if (e.pointerType === 'mouse') setTip(s.id) }}
+          onClick={() => setTip((t) => (t === s.id && !hover.current ? null : s.id))}
+          onPointerDown={(e) => { hover.current = e.pointerType === 'mouse' }}
         >
           <SuccessMedal s={s} size={44} />
         </button>
