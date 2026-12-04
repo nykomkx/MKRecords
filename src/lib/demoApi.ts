@@ -186,6 +186,18 @@ export function createDemoApi(): Api {
           isAdmin: true,
           banned: false,
         })
+      // Aperçu : le compte de test arrive avec un temps sur les 48 circuits (médailles variées) pour tout essayer.
+      if (!existing) {
+        const r = rng(7)
+        COURSES.forEach((c, i) => {
+          const gap = [0.008, 0.02, 0.04, 0.08, 0.15][i % 5] * (0.6 + r() * 0.4)
+          data.times.push({
+            id: data.nextId++, playerId: ME, courseId: c.id, timeMs: Math.round((REF_TIMES[c.id] || 100_000) * (1 + gap)),
+            status: 'approved', proofUrl: null, videoUrl: null, videoOk: false,
+            createdAt: new Date(Date.now() - (48 - i) * 3600_000 * 5).toISOString(), reviewNote: null,
+          })
+        })
+      }
       notify()
     },
     async submitTime(input) {
