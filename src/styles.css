@@ -8,7 +8,7 @@
   --text: #121a33;
   --muted: #5f6b85;
   --blue: #2457ff;
-  --pink: #ff2e7e;
+  --pink: #ff2d55; /* rouge du logo (Nicolas, 2026-12-04) */
   --yellow: #ffc41f;
   --green: #10b981;
   --orange: #ff7a1a;
@@ -25,7 +25,7 @@
   --discord: #5865f2;
   --shadow: 0 1px 2px rgba(18, 26, 51, 0.06), 0 6px 18px rgba(18, 26, 51, 0.06);
   --radius: 16px;
-  --font-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  --font-display: 'Rubik', 'Figtree', system-ui, sans-serif; /* police du logo */
   --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   color-scheme: light;
@@ -43,8 +43,8 @@ body {
 }
 a { color: inherit; }
 h1, h2, h3 { line-height: 1.1; margin: 0 0 0.5em; font-family: var(--font-display); text-wrap: balance; }
-h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; }
-h2 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 900; font-style: italic; letter-spacing: -0.03em; }
+h2 { font-size: 1.25rem; font-weight: 900; font-style: italic; letter-spacing: -0.01em; }
 p { margin: 0 0 0.8em; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .strong { font-weight: 700; }
@@ -124,7 +124,7 @@ p { margin: 0 0 0.8em; }
 .page-head { margin-bottom: 24px; }
 .lead { color: var(--muted); font-size: 1.05rem; max-width: 62ch; }
 .page-head.center .lead { margin: 0 auto; }
-.eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; font-weight: 800; color: var(--pink); margin: 0 0 6px; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; font-weight: 800; font-style: italic; font-family: var(--font-display); color: var(--pink); margin: 0 0 6px; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
 .narrow { max-width: 480px; margin: 0 auto; }
@@ -837,3 +837,7 @@ input:disabled { opacity: 0.7; }
 .tr-rar.open .tr-chev { transform: rotate(180deg); }
 .tr-rar.open { padding-bottom: 12px; }
 .tr-rar .title-sub { margin: 10px 0 6px; font-weight: 700; }
+
+/* Style du logo « Vitesse » sur tout le site (Nicolas, 2026-12-04) : boutons principaux penchés et épais. */
+.btn { font-family: var(--font-display); }
+.btn-primary { font-style: italic; font-weight: 800; }
