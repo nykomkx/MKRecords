@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import {
-  RARITY_NAME, SUCCESS_BY_ID, SUCCESS_COINS, SUCCESSES, SUCCESS_CATS, TITLES, TITLE_GROUPS,
+  RARITY_NAME, RARITY_ORDER, SUCCESS_BY_ID, SUCCESS_COINS, SUCCESSES, SUCCESS_CATS, TITLES, TITLE_GROUPS,
   type Rarity, type SuccessDef, type TitleDef, type Unlocks,
 } from '../lib/achievements'
 import { ICONS } from '../lib/icons'
@@ -296,8 +296,13 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
 
 /* ---------- Onglet Titres ---------- */
 
+const RAR_HELP: Partial<Record<string, string>> = {
+  mythique: 'Temporaires : un seul joueur peut le porter, il passe au nouveau n°1 quand quelqu’un fait mieux.',
+  legendaire: 'Temporaires : plusieurs joueurs peuvent le porter, il se perd quand quelqu’un fait mieux.',
+}
+
 const GROUP_HELP: Record<string, string> = {
-  Classement: 'Ils passent au nouveau n°1 quand quelqu’un fait mieux.',
+  Classement: '',
   Progression: '',
   'Maîtres de coupe': '',
   Circuits: 'Un titre par circuit, à acheter en boutique après avoir posté un temps dessus.',
@@ -319,22 +324,32 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
   lost?: { title: string; since: string; until: string }[]
 }) {
   const [sel, setSel] = useState<string | null>(null)
+  // Titres rangés par rareté, chaque rareté se déplie en la touchant (Nicolas, 2026-12-04).
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  const toggle = (r: string) => setOpen((o) => { const n = new Set(o); if (n.has(r)) n.delete(r); else n.add(r); return n })
   return (
     <div className="trophy-list">
-      {isMe && <p className="muted small">Touche un titre pour voir comment l’obtenir, puis porte celui que tu préfères : il s’affiche sous ton pseudo.</p>}
-      {TITLE_GROUPS.map((g) => {
-        const list = TITLES.filter((t) => t.group === g)
+      {isMe && <p className="muted small">Touche une rareté pour voir ses titres, puis un titre pour savoir comment l’obtenir. Le titre que tu portes s’affiche sous ton pseudo.</p>}
+      {[...RARITY_ORDER].reverse().map((r) => {
+        const list = TITLES.filter((t) => t.rar === r)
+        if (!list.length) return null
         const n = list.filter((t) => unlocks.titles.has(t.id)).length
+        const isOpen = open.has(r)
+        const groups = TITLE_GROUPS.filter((g) => list.some((t) => t.group === g))
         return (
-          <section key={g} className="trophy-group">
-            <h3>{g} <span className="muted small">{n}/{list.length}</span></h3>
-            {GROUP_HELP[g] && <p className="muted small">{GROUP_HELP[g]}</p>}
-            {(g === 'Classement'
-              ? ([['mythique', 'Un seul joueur peut le porter'], ['legendaire', 'Plusieurs joueurs peuvent le porter']] as const).map(([r, help]) => ({ r, help, items: list.filter((t) => t.rar === r) }))
-              : [{ r: null, help: '', items: list }]
-            ).map(({ r, help, items }) => (
-            <Fragment key={r ?? 'all'}>
-            {r && <p className="title-sub"><span className={`rar-chip r-${r}`}>{RARITY_NAME[r]}s</span> <span className="muted small">{help}</span></p>}
+          <section key={r} className={`trophy-group tr-rar${isOpen ? ' open' : ''}`}>
+            <button type="button" className="tr-rar-head" aria-expanded={isOpen} onClick={() => toggle(r)}>
+              <span className={`rar-chip r-${r}`}>{RARITY_NAME[r]}s</span>
+              <span className="muted small">{n}/{list.length}</span>
+              <span className="tr-chev" aria-hidden>▾</span>
+            </button>
+            {isOpen && RAR_HELP[r] && <p className="muted small">{RAR_HELP[r]}</p>}
+            {isOpen && groups.map((g) => {
+              const items = list.filter((t) => t.group === g)
+              return (
+            <Fragment key={g}>
+            {groups.length > 1 && <p className="title-sub muted small">{g}{GROUP_HELP[g] ? ` · ${GROUP_HELP[g]}` : ''}</p>}
+            {groups.length === 1 && GROUP_HELP[g] && r !== 'mythique' && r !== 'legendaire' && <p className="muted small">{GROUP_HELP[g]}</p>}
             <div className="title-chips">
               {items.map((t) => {
                 const got = unlocks.titles.has(t.id)
@@ -370,7 +385,8 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
               })}
             </div>
             </Fragment>
-            ))}
+              )
+            })}
           </section>
         )
       })}

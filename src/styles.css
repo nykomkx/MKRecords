@@ -820,3 +820,10 @@ input:disabled { opacity: 0.7; }
 /* Titres de classement : mythiques en haut, légendaires dessous (Nicolas, 2026-12-04) */
 .title-sub { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; }
 .title-sub .rar-chip { font-size: 10px; }
+.tr-rar { border: 2px solid var(--line); border-radius: 16px; padding: 4px 12px; margin-bottom: 8px; }
+.tr-rar-head { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 8px 0; font: inherit; cursor: pointer; text-align: left; }
+.tr-rar-head .rar-chip { font-size: 12px; padding: 4px 10px; }
+.tr-chev { margin-left: auto; color: #9aa3b5; transition: transform .2s; }
+.tr-rar.open .tr-chev { transform: rotate(180deg); }
+.tr-rar.open { padding-bottom: 12px; }
+.tr-rar .title-sub { margin: 10px 0 6px; font-weight: 700; }
