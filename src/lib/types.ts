@@ -62,6 +62,8 @@ export interface MyProfile extends PlayerPublic {
   isAdmin: boolean
   /** Dernier changement de pseudo (null = jamais changé depuis l'inscription). */
   pseudoChangedAt?: string | null
+  /** La modération a jugé le pseudo inapproprié : le joueur doit en choisir un autre. */
+  pseudoMustChange?: boolean
 }
 
 export interface Session {
@@ -178,6 +180,8 @@ export interface Api {
   sendFeedback(kind: FeedbackKind, message: string, page: string): Promise<void>
   listFeedback(): Promise<Feedback[]>
   closeFeedback(id: number): Promise<void>
+  /** Modération : remplace un pseudo inapproprié par « Pilote-XXXXXX » et oblige le joueur à en choisir un autre. */
+  forceRename(playerId: string): Promise<void>
 }
 
 /** Porte-monnaie et collection du joueur connecté. */

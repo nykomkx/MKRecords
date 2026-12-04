@@ -14,6 +14,7 @@ const ERRORS: Record<string, string> = {
   not_a_pb: 'Tu as déjà un temps égal ou meilleur sur ce circuit.',
   proof_required: 'Une photo est obligatoire pour entrer dans le top 10.',
   pseudo_taken: 'Ce pseudo est déjà pris.',
+  pseudo_refused: 'Ce pseudo n’est pas accepté. Choisis-en un autre.',
   pseudo_too_soon: 'Tu as déjà changé de pseudo il y a moins de 3 mois.',
   friend_code_taken: 'Ce code ami est déjà utilisé par un autre compte.',
   forbidden: "Tu n'as pas accès à cette page.",
@@ -145,7 +146,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
       // Reprend la photo Discord (elle peut changer d'une connexion à l'autre).
       if (p) p.avatar_url = (await sb.rpc('sync_avatar')).data ?? null
       const profile: MyProfile | null = p
-        ? { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, avatarUrl: p.avatar_url, friendCode: p.friend_code, isAdmin: p.is_admin, pseudoChangedAt: p.pseudo_changed_at ?? null }
+        ? { id: p.id, pseudo: p.pseudo, country: p.country, score: p.score, peakXp: p.peak_xp, createdAt: p.created_at, youtubeUrl: p.youtube_url, twitchUrl: p.twitch_url, mkcUrl: p.mkc_url, avatarUrl: p.avatar_url, friendCode: p.friend_code, isAdmin: p.is_admin, pseudoChangedAt: p.pseudo_changed_at ?? null, pseudoMustChange: !!p.pseudo_must_change }
         : null
       return { userId: user.id, email: user.email ?? null, profile }
     },
@@ -258,6 +259,10 @@ export function createLiveApi(url: string, anonKey: string): Api {
     },
     async closeFeedback(id) {
       const { error } = await sb.rpc('close_feedback', { p_id: id })
+      if (error) fail(error)
+    },
+    async forceRename(playerId) {
+      const { error } = await sb.rpc('force_rename', { p_player: playerId })
       if (error) fail(error)
     },
     async listVideos() {

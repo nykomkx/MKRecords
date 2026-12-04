@@ -88,6 +88,11 @@ function LayoutInner() {
         </div>
       )}
       <main className="wrap main">
+        {session?.profile?.pseudoMustChange && (
+          <p className="notice error pseudo-notice">
+            Ton pseudo a été jugé inapproprié par la modération. <Link to="/mon-profil">Choisis-en un nouveau</Link>.
+          </p>
+        )}
         <Outlet />
       </main>
 

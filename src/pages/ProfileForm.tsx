@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Loading, useSession } from '../components/common'
 import { DISCORD_URL } from '../components/Layout'
 import { api } from '../lib/api'
+import { pseudoIsClean } from '../lib/pseudoFilter'
 import { formatFriendCodeInput, nextPseudoChange, normalizeFriendCode } from '../lib/rules'
 
 export default function ProfileForm() {
@@ -18,7 +19,8 @@ export default function ProfileForm() {
   const [mkc, setMkc] = useState(p?.mkcUrl ?? '')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const pseudoLocked = p ? nextPseudoChange(p.pseudoChangedAt) : null
+  const mustChange = !!p?.pseudoMustChange
+  const pseudoLocked = p && !mustChange ? nextPseudoChange(p.pseudoChangedAt) : null
 
   if (loading) return <Loading />
   if (!session) return <Navigate to="/connexion" replace />
@@ -30,6 +32,8 @@ export default function ProfileForm() {
     const name = pseudo.trim()
     if (name.length < 2 || name.length > 20) return setError('Le pseudo doit faire entre 2 et 20 caractères.')
     if (!/^[\p{L}\p{N}_ .-]+$/u.test(name)) return setError('Le pseudo peut contenir des lettres, chiffres, espaces, points, tirets et _.')
+    if (!pseudoIsClean(name)) return setError('Ce pseudo n’est pas accepté. Choisis-en un autre.')
+    if (mustChange && name.toLowerCase() === p!.pseudo.toLowerCase()) return setError('Choisis un nouveau pseudo.')
     const fc = p ? p.friendCode : normalizeFriendCode(friendCode)
     if (!fc) return setError('Le code ami doit contenir 12 chiffres (SW-1234-5678-9012).')
     const check = (v: string, re: RegExp, label: string) => {
@@ -67,7 +71,9 @@ export default function ProfileForm() {
           <span>Pseudo</span>
           <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={20} placeholder="Ton pseudo de pilote" required disabled={!!pseudoLocked} />
           <small>
-            {pseudoLocked
+            {mustChange
+              ? <b className="pseudo-must">Ton ancien pseudo a été jugé inapproprié par la modération. Choisis-en un nouveau (ce changement ne compte pas dans la limite des 3 mois).</b>
+              : pseudoLocked
               ? <>Tu as changé de pseudo récemment. Prochain changement possible le {pseudoLocked.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.</>
               : p
                 ? 'Tu peux changer de pseudo une fois tous les 3 mois.'
