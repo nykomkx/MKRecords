@@ -127,10 +127,9 @@ export default function Player() {
             {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>}
             {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
             {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
-            {isMe && <Link to="/collection" className="pill">Bannière</Link>}
-            {isMe && <button className="pill" onClick={() => setTab('titres')}>Titre</button>}
-            {isMe && <button className="pill" onClick={() => setTab('succes')}>Exploits</button>}
-            {isMe && <Link to="/mon-profil" className="pill">Mon profil</Link>}
+            {/* Plus de doublons avec les onglets Exploits/Titres (Nicolas, 2026-12-04) : seulement ce qui n'est pas dans les onglets. */}
+            {isMe && <Link to="/collection" className="pill">Changer de bannière</Link>}
+            {isMe && <Link to="/mon-profil" className="pill">Paramètres</Link>}
             {isMe && <button className="pill pill-quiet" onClick={() => api.signOut()}>Se déconnecter</button>}
           </span>
         </div>

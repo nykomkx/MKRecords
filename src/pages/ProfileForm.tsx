@@ -58,7 +58,7 @@ export default function ProfileForm() {
   return (
     <div className="narrow">
       <div className="page-head center">
-        <h1>{isWelcome ? 'Bienvenue sur MK Records !' : 'Mon profil'}</h1>
+        <h1>{isWelcome ? 'Bienvenue sur MK Records !' : 'Paramètres'}</h1>
         {isWelcome && <p className="lead">Encore trois infos et tu peux poster tes temps.</p>}
       </div>
       <form className="card form" onSubmit={onSubmit}>
