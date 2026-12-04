@@ -32,6 +32,33 @@ function shade(hex: string) {
 }
 let gid = 0
 
+/* Légendaire : médaille en or brillant (validée par Nicolas le 2026-12-04) */
+const GOLD_OUT = burst(16, 31.5, 27.5), GOLD_RIM = burst(16, 28.6, 25)
+function sparkle(x: number, y: number, r: number, delay: number, anim: boolean) {
+  const tw = anim ? `<animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="${delay}s" repeatCount="indefinite"/>` : ''
+  return `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="#fff">${tw}</path>`
+}
+function goldSvg(id: string, icon: string, anim: boolean) {
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".22" stop-color="#ffe36b"/><stop offset=".45" stop-color="#f7b500"/><stop offset=".62" stop-color="#ffe680"/><stop offset=".8" stop-color="#d48a00"/><stop offset="1" stop-color="#8a5200"/></linearGradient>
+      <radialGradient id="${id}b" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff6b8"/><stop offset=".35" stop-color="#ffd23a"/><stop offset=".75" stop-color="#e59a00"/><stop offset="1" stop-color="#9c5c00"/></radialGradient>
+      <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <clipPath id="${id}c"><circle cx="32" cy="32" r="22.6"/></clipPath>
+    </defs>
+    <path class="base" d="${GOLD_OUT}" fill="url(#${id}a)" stroke="#7a4300" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="${GOLD_RIM}" fill="none" stroke="#fff3a8" stroke-width="1" opacity=".9"/>
+    <circle cx="32" cy="32" r="23.6" fill="#8a5200"/>
+    <circle cx="32" cy="32" r="22.6" fill="url(#${id}b)"/>
+    <circle cx="32" cy="32" r="20.8" fill="none" stroke="#fff1a0" stroke-width="1" opacity=".85"/>
+    <g clip-path="url(#${id}c)"><ellipse cx="27" cy="18" rx="20" ry="9" fill="#fff" opacity=".35"/>
+    ${anim ? `<rect y="-10" width="11" height="84" fill="url(#${id}s)" transform="rotate(25 32 32)"><animate attributeName="x" from="-40" to="80" dur="2.6s" repeatCount="indefinite"/></rect>` : ''}</g>
+    <g transform="translate(18.2 19.2) scale(1.15)" fill="none" stroke="#6b3a00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".8">${icon}</g>
+    <g transform="translate(18.2 18.2) scale(1.15)" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
+    ${anim ? sparkle(50, 12, 5.5, 0, true) + sparkle(13, 49, 3.8, 0.8, true) + sparkle(55, 46, 2.6, 1.5, true) : ''}
+  </svg>`
+}
+
 export function SuccessMedal({ s, locked, hidden, size = 56 }: { s: SuccessDef; locked?: boolean; hidden?: boolean; size?: number }) {
   const [id] = useState(() => 'sm' + ++gid)
   const rar = hidden ? 'commun' : s.rar
@@ -39,7 +66,7 @@ export function SuccessMedal({ s, locked, hidden, size = 56 }: { s: SuccessDef; 
   const [d, din] = SHAPES[SHAPE[rar]]
   const icon = ICONS[hidden ? 'question' : s.icon] ?? ICONS.star
   const shiny = !locked && (rar === 'epique' || rar === 'legendaire' || rar === 'mythique')
-  const svg = `<svg viewBox="0 0 64 64" aria-hidden="true">
+  const svg = rar === 'legendaire' ? goldSvg(id, icon, !locked) : `<svg viewBox="0 0 64 64" aria-hidden="true">
     <defs>
       <linearGradient id="${id}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c2}"/><stop offset="1" stop-color="${shade(c2)}"/></linearGradient>
       <clipPath id="${id}c"><path d="${d}"/></clipPath>
