@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Loading, PlayerLink, RankCell, useData } from '../components/common'
+import { Loading, PlayerLink, RankCell, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSES } from '../lib/courses'
 import { computeRankings, formatTotal, RANKING_KINDS, type GeneralRow, type RankingKind } from '../lib/rankings'
@@ -28,6 +28,8 @@ export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow
   if (rows.length === 0)
     return <p className="empty">{kind === 'records' ? 'Aucun record pour l’instant.' : kind === 'medailles' ? 'Personne n’a encore de médaille Bronze ou mieux.' : 'Personne n’a encore posté de temps. Sois le premier !'}</p>
   const leader = rows[0]
+  const { session } = useSession()
+  const me = session?.profile?.id
   return (
     <div className="table-wrap">
       <table className="table">
@@ -50,7 +52,7 @@ export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.playerId}>
+            <tr key={r.playerId} className={r.playerId === me ? 'is-me' : undefined}>
               <td className="num"><RankCell rank={r.position} /></td>
               <td><PlayerLink id={r.playerId} pseudo={r.pseudo} country={r.country} /></td>
               {kind === 'temps' && <td className="num mono strong">{formatTotal(r.totalMs)}</td>}

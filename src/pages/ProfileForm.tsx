@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Loading, useSession } from '../components/common'
+import { DISCORD_URL } from '../components/Layout'
 import { api } from '../lib/api'
 import { formatFriendCodeInput, normalizeFriendCode } from '../lib/rules'
 
@@ -80,7 +81,7 @@ export default function ProfileForm() {
           />
           <small>
             {p
-              ? 'Le code ami ne peut pas être changé ici. Contacte Nyko en cas d’erreur.'
+              ? <>Le code ami ne peut pas être changé ici. En cas d’erreur, écris à Nyko sur <a href={DISCORD_URL} target="_blank" rel="noreferrer">Discord</a>.</>
               : 'Il reste privé. Un même code ne peut servir qu’à un seul compte. Tu le trouves dans le menu de la Switch, en touchant ton icône de profil.'}
           </small>
         </label>

@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
-import { Loading, PlayerLink, RankCell, useData, useSession } from '../components/common'
+import { Loading, PlayerLink, RankCell, useData, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, RECORD_TITLES } from '../lib/courses'
 import { formatDate, formatTime } from '../lib/rules'
@@ -12,8 +12,11 @@ export default function CoursePage() {
   const course = COURSE_BY_ID[id]
   const { session } = useSession()
   const { data, error } = useData(() => api.getCourseLeaderboard(id), [id])
+  const { wallet } = useWallet()
   if (!course) return <Navigate to="/circuits" replace />
   const leader = data?.[0]
+  const titleOwned = !!wallet?.titles?.includes(id)
+  const titlePlayed = !!wallet?.played?.includes(id)
 
   return (
     <>
@@ -22,7 +25,8 @@ export default function CoursePage() {
           <p className="eyebrow">{course.cup}</p>
           <h1>{course.name} <Champi spot="circuit" /></h1>
           <p className="record-title" title="Titre gagné pour toujours dès que tu postes un temps sur ce circuit">
-            🏷️ Titre du circuit : <b>{RECORD_TITLES[id]}</b> (poste un temps ici pour pouvoir l’acheter en boutique)
+            🏷️ Titre du circuit : <b>{RECORD_TITLES[id]}</b>{' '}
+            {titleOwned ? '(dans tes titres)' : titlePlayed ? '(débloqué : achète-le quand il passe en boutique)' : '(poste un temps ici pour pouvoir l’acheter en boutique)'}
           </p>
           {leader && (
             <p className="lead">

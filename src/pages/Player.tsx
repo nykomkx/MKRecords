@@ -17,7 +17,7 @@ type Tab = 'temps' | 'succes' | 'titres'
 
 function MedalChip({ courseId, timeMs }: { courseId: string; timeMs: number }) {
   const m = medalFor(courseId, timeMs)
-  return <span className="medal-chip" title={m.name}><span className="medal-dot" style={{ background: m.color }} /> <span className="mc-long">{m.name}</span><span className="mc-short">{m.name.length > 3 ? `${m.name.slice(0, 3)}.` : m.name}</span></span>
+  return <span className="medal-chip" title={m.name}><span className="medal-dot" style={{ background: m.color }} /> <span className="mc-long">{m.name}</span></span>
 }
 
 export default function Player() {
@@ -155,7 +155,7 @@ export default function Player() {
                     <th>Circuit</th>
                     <th className="num">Place</th>
                     <th className="num">Temps</th>
-                    <th className="num"><span className="mc-long">Médaille</span><span className="mc-short">Méd.</span></th>
+                    <th className="num"><span className="mc-long">Médaille</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -196,9 +196,10 @@ export default function Player() {
 
       {tab === 'temps' && isMe && myTimes && myTimes.length > 0 && (
         <section className="card">
-          <h2>Mes envois</h2>
+          <h2>Mes derniers envois</h2>
           <ul className="sent-list">
-            {myTimes.slice(0, 30).map((t) => (
+            {/* Les temps en attente ou refusés, puis seulement les 5 derniers validés (Nicolas, 2026-12-04). */}
+            {myTimes.filter((t) => t.status !== 'approved' || myTimes.filter((o) => o.status === 'approved').indexOf(t) < 5).map((t) => (
               <li key={t.id}>
                 <span>{COURSE_BY_ID[t.courseId]?.name}</span>
                 <span className="mono">{formatTime(t.timeMs)}</span>
