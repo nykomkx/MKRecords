@@ -978,3 +978,16 @@ input:disabled { opacity: 0.7; }
 .ban-pending { border: 2px solid #ffb547; }
 .ban-form { display: grid; gap: 8px; width: 100%; max-width: 380px; }
 @media (max-width: 640px) { .mod-row { grid-template-columns: 1fr; } .mod-row .row { justify-content: flex-start; } }
+
+/* Exemple de photo acceptée (Règles, Poster un temps) */
+.proof-example { margin: 10px 0 0; display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; }
+.proof-example.compact { grid-template-columns: 150px 1fr; font-size: .88rem; }
+.proof-example-img { position: relative; padding: 0; border: 3px solid #1fbf6a; border-radius: 12px; overflow: hidden; cursor: zoom-in; background: none; }
+.proof-example-img img { display: block; width: 100%; }
+.proof-ok { position: absolute; left: 6px; bottom: 6px; background: #1fbf6a; color: #fff; font-weight: 800; font-size: .72rem; padding: 2px 8px; border-radius: 999px; }
+.proof-example figcaption { line-height: 1.45; }
+.proof-zoom { position: fixed; inset: 0; z-index: 90; background: rgba(10, 12, 20, .88); display: grid; place-items: center; gap: 10px; padding: 16px; cursor: zoom-out; }
+.proof-zoom img { max-width: 100%; max-height: 85vh; border-radius: 10px; }
+.proof-zoom span { color: #fff; font-size: .85rem; }
+.rules-sub { margin: 16px 0 6px; }
+@media (max-width: 640px) { .proof-example, .proof-example.compact { grid-template-columns: 1fr; } }
