@@ -22,7 +22,7 @@ export default function CoursePage() {
           <p className="eyebrow">{course.cup}</p>
           <h1>{course.name} <Champi spot="circuit" /></h1>
           <p className="record-title" title="Titre gagné pour toujours dès que tu postes un temps sur ce circuit">
-            🏷️ Titre du circuit : <b>{RECORD_TITLES[id]}</b> (débloqué en postant un temps ici)
+            🏷️ Titre du circuit : <b>{RECORD_TITLES[id]}</b> (poste un temps ici pour pouvoir l’acheter en boutique)
           </p>
           {leader && (
             <p className="lead">

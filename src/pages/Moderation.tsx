@@ -12,6 +12,8 @@ export default function Moderation() {
   const [busy, setBusy] = useState<number | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const videos = useData(() => (session?.profile?.isAdmin ? api.listVideos() : Promise.resolve([])), [session?.profile?.isAdmin])
+  const fb = useData(() => (session?.profile?.isAdmin ? api.listFeedback() : Promise.resolve([])), [session?.profile?.isAdmin])
+  const [fbDone, setFbDone] = useState<number[]>([])
 
   if (loading) return <Loading />
   if (!session?.profile?.isAdmin) return <Navigate to="/" replace />
@@ -76,6 +78,26 @@ export default function Moderation() {
                   <button className="btn btn-danger" disabled={busy === t.id} onClick={() => review(t.id, false)}>Refuser</button>
                 </div>
               </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <h2 className="shop-title">Retours des testeurs</h2>
+      <p className="lead">Envoyés avec le bouton « Un souci ? ». « C’est lu » les retire de la liste.</p>
+      {!fb.data ? (
+        <Loading error={fb.error} />
+      ) : fb.data.filter((f) => !fbDone.includes(f.id)).length === 0 ? (
+        <p className="empty">Aucun retour pour l’instant.</p>
+      ) : (
+        <div className="fb-list">
+          {fb.data.filter((f) => !fbDone.includes(f.id)).map((f) => (
+            <article key={f.id} className="card fb-row">
+              <div>
+                <p><span className={`fb-kind ${f.kind}`}>{f.kind === 'bug' ? 'Bug' : f.kind === 'idee' ? 'Idée' : 'Autre'}</span>{f.message}</p>
+                <p className="fb-meta">{f.pseudo ?? 'Visiteur'} · page {f.page} · {formatDate(f.createdAt)}</p>
+              </div>
+              <button className="btn btn-ghost" onClick={() => { setFbDone((d) => [...d, f.id]); void api.closeFeedback(f.id) }}>C’est lu</button>
             </article>
           ))}
         </div>

@@ -3,6 +3,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { Coin, useSession, useWallet } from './common'
 import { Champi, SecretsProvider, useLogoClicks } from './Secrets'
+import { FeedbackButton, TesterWelcome } from './TestPhase'
+import { TEST_PHASE } from '../lib/config'
 
 export const YOUTUBE_URL = 'https://www.youtube.com/@NYKOMKX'
 export const TWITCH_URL = 'https://www.twitch.tv/nykomkx'
@@ -32,6 +34,9 @@ function LayoutInner() {
     <div className="app">
       {api.mode === 'demo' && (
         <div className="demo-banner">Aperçu avec de faux joueurs : rien n'est enregistré.</div>
+      )}
+      {api.mode !== 'demo' && TEST_PHASE && (
+        <div className="demo-banner test-banner">Phase de test : tout sera remis à zéro à l’ouverture officielle.</div>
       )}
       <header className="topbar">
         <div className="wrap topbar-inner">
@@ -105,6 +110,8 @@ function LayoutInner() {
           </p>
         </div>
       </footer>
+      {TEST_PHASE && <FeedbackButton />}
+      {TEST_PHASE && <TesterWelcome />}
     </div>
   )
 }

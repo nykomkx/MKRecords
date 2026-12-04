@@ -3,7 +3,7 @@ import { COURSES, RECORD_TITLES } from './courses'
 import { SUCCESS_BY_ID, SUCCESS_COINS } from './achievements'
 import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
-import { ApiError, type Api, type Session } from './types'
+import { ApiError, type Api, type Feedback, type Session } from './types'
 import { dailyCoins, REF_TIMES, timeCoins } from './medals'
 import { BANNER_BY_ID, BANNERS, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
 
@@ -66,6 +66,12 @@ function makeData() {
   })
   return { players, times, nextId: id }
 }
+
+// Deux faux retours de testeurs pour l'aperçu de la page Modération.
+const feedback: Feedback[] = [
+  { id: 2, kind: 'bug', message: 'Sur mon téléphone, le bouton Envoyer mon temps est caché par le clavier.', page: '/poster', pseudo: 'Pistache', createdAt: '2026-12-04T10:12:00Z' },
+  { id: 1, kind: 'idee', message: 'Ce serait cool de pouvoir comparer mon temps avec celui d’un ami sur un circuit.', page: '/circuit/peach-stadium', pseudo: 'Zéphyr', createdAt: '2026-12-04T09:40:00Z' },
+]
 
 export function createDemoApi(): Api {
   const data = makeData()
@@ -326,6 +332,18 @@ export function createDemoApi(): Api {
       else if (key && key !== ME) (purse.events[kind] ??= new Set()).add(key)
     },
 
+    async sendFeedback(kind, message, page) {
+      feedback.unshift({ id: Date.now(), kind, message: message.slice(0, 1000), page, pseudo: 'Nyko', createdAt: new Date().toISOString() })
+      return delay(undefined)
+    },
+    async listFeedback() {
+      return delay([...feedback])
+    },
+    async closeFeedback(id) {
+      const i = feedback.findIndex((f) => f.id === id)
+      if (i >= 0) feedback.splice(i, 1)
+      return delay(undefined)
+    },
     async listVideos() {
       return delay(
         data.times

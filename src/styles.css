@@ -783,3 +783,32 @@ input:disabled { opacity: 0.7; }
 .pp-lb-x { position: absolute; top: -12px; right: -12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #0d1230; font-weight: 900; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
 @keyframes ppIn { from { opacity: 0; } }
 @media (max-width: 640px) { .pp { width: 26px; height: 26px; } .pp-row { gap: 4px; } }
+
+/* Phase de test : bouton « Un souci ? », fenêtre de retour et accueil des testeurs */
+.test-banner { background: #0d1230; }
+.tp-fab { position: fixed; right: 16px; bottom: 16px; z-index: 90; padding: 9px 14px; border-radius: 999px; border: 1px solid #d9dde8; background: #fff; color: #2a3045; font: 700 13px var(--font, inherit); box-shadow: 0 6px 18px rgba(13, 18, 48, .14); cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.tp-fab:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(13, 18, 48, .2); }
+.tp-overlay { position: fixed; inset: 0; z-index: 120; background: rgba(8, 10, 30, .55); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 16px; animation: ppIn .15s ease-out; }
+.tp-card { position: relative; width: min(460px, 100%); background: #fff; border-radius: 18px; padding: 22px; display: grid; gap: 12px; box-shadow: 0 24px 60px rgba(8, 10, 30, .35); }
+.tp-card h2 { margin: 0; font-size: 1.3rem; }
+.tp-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #eef0f5; color: #2a3045; font-weight: 900; cursor: pointer; }
+.tp-kinds { display: flex; gap: 8px; flex-wrap: wrap; }
+.tp-kinds button { padding: 7px 14px; border-radius: 999px; border: 1.5px solid #d9dde8; background: #fff; color: #2a3045; font-weight: 700; cursor: pointer; }
+.tp-kinds button.on { border-color: #2457ff; background: #eaf1ff; color: #2457ff; }
+.tp-card textarea { width: 100%; box-sizing: border-box; border: 1.5px solid #d9dde8; border-radius: 12px; padding: 10px 12px; font: inherit; resize: vertical; min-height: 110px; }
+.tp-card textarea:focus { outline: none; border-color: #2457ff; }
+.tp-hint { margin: -4px 0 0; color: var(--muted); font-size: 12px; }
+.tp-thanks { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 10px 0; }
+.tp-thanks p { margin: 0; color: var(--muted); }
+.tp-welcome { width: min(500px, 100%); }
+.tp-welcome ul { margin: 0; padding-left: 18px; display: grid; gap: 10px; line-height: 1.45; }
+.tp-tag { margin: 0; justify-self: start; padding: 4px 10px; border-radius: 999px; background: #0d1230; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.tp-mini { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid #d9dde8; font-size: .85em; font-weight: 700; white-space: nowrap; }
+.fb-list { display: grid; gap: 10px; }
+.fb-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
+.fb-row p { margin: 0; white-space: pre-wrap; }
+.fb-meta { color: var(--muted); font-size: 13px; margin-top: 6px !important; }
+.fb-kind { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eef0f5; font-size: 12px; font-weight: 800; margin-right: 6px; }
+.fb-kind.bug { background: #ffe8ec; color: #c8102e; }
+.fb-kind.idee { background: #eaf1ff; color: #2457ff; }
+.app:has(.tp-fab) .footer { padding-bottom: 72px; }

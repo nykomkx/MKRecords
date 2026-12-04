@@ -242,6 +242,19 @@ export function createLiveApi(url: string, anonKey: string): Api {
       await sb.rpc('track_event', { p_kind: kind, p_key: key ?? null })
     },
 
+    async sendFeedback(kind, message, page) {
+      const { error } = await sb.rpc('send_feedback', { p_kind: kind, p_message: message, p_page: page })
+      if (error) fail(error)
+    },
+    async listFeedback() {
+      const { data, error } = await sb.rpc('list_feedback')
+      if (error) fail(error)
+      return ((data as any[]) ?? []).map((r) => ({ id: r.id, kind: r.kind, message: r.message, page: r.page, pseudo: r.pseudo, createdAt: r.created_at }))
+    },
+    async closeFeedback(id) {
+      const { error } = await sb.rpc('close_feedback', { p_id: id })
+      if (error) fail(error)
+    },
     async listVideos() {
       const { data, error } = await sb.rpc('list_videos')
       if (error) fail(error)
