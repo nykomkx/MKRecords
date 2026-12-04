@@ -895,3 +895,7 @@ input:disabled { opacity: 0.7; }
 .page-head.shop-top { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 8px 14px; }
 .page-head.shop-top h1 { margin: 0; }
 .page-head.shop-top .wallet-big { margin-top: 4px; }
+/* Les 3 onglets de classement toujours sur une ligne (Nicolas, 2026-12-04) */
+.tabs[role='tablist'] { flex-wrap: nowrap; gap: 6px; }
+.tabs[role='tablist'] .tab { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 8px 6px; }
+@media (max-width: 480px) { .tabs[role='tablist'] .tab { font-size: 14px; padding: 7px 4px; } }
