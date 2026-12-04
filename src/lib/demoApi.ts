@@ -4,7 +4,7 @@ import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK } from './rules'
 import { ApiError, type Api, type Session } from './types'
 import { coinsFromTimes, dailyCoins, REF_TIMES, VIDEO_COINS } from './medals'
-import { BANNER_BY_ID, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE } from './banners'
+import { BANNER_BY_ID, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
 
 function rng(seed: number) {
   return () => {
@@ -251,6 +251,7 @@ export function createDemoApi(): Api {
     },
     async buyTitle(courseId) {
       if (!me() || !RECORD_TITLES[courseId]) throw new ApiError('Titre introuvable.')
+      if (!titleSlots().includes(courseId)) throw new ApiError('Ce titre n’est plus en vente.')
       const w = wallet()
       if (w.titles.includes(courseId)) throw new ApiError('Tu as déjà ce titre.')
       if (!w.played.includes(courseId)) throw new ApiError('Poste d’abord un temps sur ce circuit.')

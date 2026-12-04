@@ -1,3 +1,4 @@
+import { COURSES } from './courses'
 // Bannières de profil : catalogue et boutique, repris de l'atelier validé par Nicolas (2026-12-03).
 // La même boutique pour tout le monde : tirage au hasard « à graine », avec retour garanti.
 
@@ -179,4 +180,22 @@ export function formatLeft(ms: number): string {
   const m = Math.ceil(ms / 60000)
   const h = Math.floor(m / 60)
   return (h ? h + ' h ' : '') + String(m % 60).padStart(h ? 2 : 1, '0') + ' min'
+}
+
+/* Titres de circuit en boutique (Nicolas, 2026-12-04) : 4 à la fois, les mêmes pour tous, qui changent à 8 h et 20 h.
+   Les 48 passent chacun une fois par cycle de 6 jours (12 renouvellements), dans un ordre tiré au hasard à chaque cycle. */
+export const TITLE_SLOTS = 4
+const TITLE_CYCLE = Math.ceil(COURSES.length / TITLE_SLOTS)
+export function titleSlots(now = Date.now()): string[] {
+  const start = Math.floor((Date.UTC(2026, 11, 1) - 8 * 3600000) / 43200000)
+  const h = shopClock(now).half - start
+  const cycle = Math.floor(h / TITLE_CYCLE)
+  const r = rng(cycle * 92821 + 17)
+  const ids = COURSES.map((c) => c.id)
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1))
+    ;[ids[i], ids[j]] = [ids[j], ids[i]]
+  }
+  const k = ((h % TITLE_CYCLE) + TITLE_CYCLE) % TITLE_CYCLE
+  return ids.slice(k * TITLE_SLOTS, k * TITLE_SLOTS + TITLE_SLOTS)
 }

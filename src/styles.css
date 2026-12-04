@@ -729,3 +729,10 @@ input:disabled { opacity: 0.7; }
   .tshop-intro { padding: 12px 14px; }
   .tplate { height: 64px; }
 }
+.tgrid-4 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.tgrid-4 .tplate { height: 96px; }
+.tgrid-4 .tplate-name { font-size: 1.1rem; }
+.tcourse { display: grid; line-height: 1.2; }
+.tcourse small { font-size: 12px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.tshop .timers { margin-top: 2px; }
+@media (max-width: 640px) { .tgrid-4 .tplate { height: 80px; } }

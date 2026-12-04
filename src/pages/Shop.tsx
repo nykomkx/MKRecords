@@ -50,7 +50,7 @@ export default function Shop() {
         </button>
       </div>
 
-      {tab === 'titles' ? <TitleShop /> : <>
+      {tab === 'titles' ? <TitleShop now={now} /> : <>
       <div className="timers">
         <span>Vedettes : nouvelles dans <b>{formatLeft(clock.leftDay)}</b></span>
         <span>Cases : nouvelles dans <b>{formatLeft(clock.leftHalf)}</b></span>

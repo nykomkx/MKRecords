@@ -2,34 +2,27 @@ import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Coin, useSession, useWallet } from './common'
 import { api } from '../lib/api'
-import { TITLE_PRICE } from '../lib/banners'
-import { courseGroups, GROUP_COLORS, RECORD_TITLES, type Course } from '../lib/courses'
+import { formatLeft, shopClock, TITLE_PRICE, titleSlots } from '../lib/banners'
+import { COURSE_BY_ID, courseGroups, GROUP_COLORS, RECORD_TITLES, type Course } from '../lib/courses'
 
 /* Coin « Titres de circuit » de la boutique (Nicolas, 2026-12-04) :
    poster un temps sur un circuit débloque son titre, qu'on achète ensuite avec des pièces.
-   Toujours en vente (pas de tirage au hasard). */
+   4 titres à la fois, les mêmes pour tous, renouvelés à 8 h et 20 h (titleSlots). */
 
-type Filter = 'buy' | 'all' | 'own'
-
-export function TitleShop() {
+export function TitleShop({ now }: { now: number }) {
   const { session } = useSession()
   const { wallet } = useWallet()
   const played = new Set(wallet?.played ?? [])
   const owned = new Set(wallet?.titles ?? [])
-  const groups = courseGroups()
-  const all = groups.flatMap((g) => g.courses)
-  const nBuy = all.filter((c) => played.has(c.id) && !owned.has(c.id)).length
-  const [filter, setFilter] = useState<Filter>('all')
-
-  const keep = (c: Course) =>
-    filter === 'all' ? true : filter === 'own' ? owned.has(c.id) : played.has(c.id) && !owned.has(c.id)
+  const slots = titleSlots(now).map((id) => COURSE_BY_ID[id])
+  const left = shopClock(now).leftHalf
 
   return (
     <div className="tshop">
       <div className="tshop-intro">
         <div>
           <b>Un titre pour chaque circuit</b>
-          <span>Poste un temps sur un circuit pour débloquer son titre, puis achète-le <b className="nowrap"><Coin size={14} /> {TITLE_PRICE}</b>. Il s’affiche sous ton pseudo, sur ta bannière.</span>
+          <span>Poste un temps sur un circuit pour débloquer son titre, puis achète-le <b className="nowrap"><Coin size={14} /> {TITLE_PRICE}</b> quand il passe en boutique. Il s’affiche sous ton pseudo, sur ta bannière.</span>
         </div>
         {session?.profile && (
           <div className="tshop-count">
@@ -39,40 +32,38 @@ export function TitleShop() {
         )}
       </div>
 
-      {session?.profile && (
-        <div className="seg tseg" role="tablist">
-          <button role="tab" aria-selected={filter === 'buy'} onClick={() => setFilter('buy')}>À acheter <small>{nBuy}</small></button>
-          <button role="tab" aria-selected={filter === 'all'} onClick={() => setFilter('all')}>Tous <small>48</small></button>
-          <button role="tab" aria-selected={filter === 'own'} onClick={() => setFilter('own')}>Possédés <small>{owned.size}</small></button>
-        </div>
-      )}
+      <div className="timers">
+        <span>Titres : nouveaux dans <b>{formatLeft(left)}</b></span>
+      </div>
 
-      {groups.map((g) => {
-        const list = g.courses.filter(keep)
-        if (!list.length) return null
-        const [c1, c2] = GROUP_COLORS[g.name]
-        const have = g.courses.filter((c) => owned.has(c.id)).length
-        return (
-          <section key={g.name} className="tgroup" style={{ '--c1': c1, '--c2': c2 } as CSSProperties}>
-            <h3 className="tgroup-head"><i />{g.name}<small>{have}/{g.courses.length}</small></h3>
-            <div className="tgrid">
-              {list.map((c) => (
-                <TitleCard key={c.id} c={c} played={played.has(c.id)} owned={owned.has(c.id)} />
-              ))}
+      <h2 className="shop-title">En ce moment</h2>
+      <div className="tgrid tgrid-4">
+        {slots.map((c) => {
+          const g = groupOf(c)
+          const [c1, c2] = GROUP_COLORS[g]
+          return (
+            <div key={c.id} style={{ '--c1': c1, '--c2': c2 } as CSSProperties}>
+              <TitleCard c={c} cup={g} played={played.has(c.id)} owned={owned.has(c.id)} />
             </div>
-          </section>
-        )
-      })}
-      {filter !== 'all' && !all.some(keep) && (
-        <p className="tempty">
-          {filter === 'buy' ? 'Rien à acheter pour l’instant : poste un temps sur un nouveau circuit pour débloquer son titre.' : 'Tu n’as encore aucun titre de circuit.'}
-        </p>
-      )}
+          )
+        })}
+      </div>
+
+      <div className="odds card">
+        <b>Comment marchent les titres</b>
+        <span>4 titres en vente, les mêmes pour tout le monde. Ils changent à 8 h et à 20 h.</span>
+        <span>Les 48 titres passent tous une fois tous les 6 jours, dans un ordre tiré au hasard.</span>
+        <span>Pour en acheter un, il faut avoir posté un temps sur son circuit. Sinon, la carte t’emmène au circuit.</span>
+      </div>
     </div>
   )
 }
 
-function TitleCard({ c, played, owned }: { c: Course; played: boolean; owned: boolean }) {
+function groupOf(c: Course): string {
+  return courseGroups().find((g) => g.courses.includes(c))?.name ?? c.cup
+}
+
+function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: boolean; owned: boolean }) {
   const { session } = useSession()
   const { wallet, refreshWallet } = useWallet()
   const [confirm, setConfirm] = useState(false)
@@ -104,7 +95,7 @@ function TitleCard({ c, played, owned }: { c: Course; played: boolean; owned: bo
         {logged && played && !owned && <span className="tplate-tag new">Débloqué</span>}
       </div>
       <div className="tfoot">
-        <Link to={`/circuit/${c.id}`} className="tcourse">{c.name}</Link>
+        <Link to={`/circuit/${c.id}`} className="tcourse">{c.name}<small>{cup}</small></Link>
         {owned ? (
           <span className="tdone">Dans tes titres</span>
         ) : locked ? (
