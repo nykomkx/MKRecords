@@ -757,3 +757,29 @@ input:disabled { opacity: 0.7; }
 
 /* Titre du profil toujours sur une ligne : la taille baisse un peu pour les titres longs sur téléphone (Nicolas, 2026-12-04). */
 .hp-title { white-space: nowrap; max-width: 100%; font-size: min(1.1rem, calc((100vw - 190px) / (var(--n, 12) * .56))); }
+
+/* Pastilles de preuve dans le classement d'un circuit */
+.proofs { white-space: nowrap; }
+.proof-h { width: 1%; }
+.pp-row { display: inline-flex; gap: 6px; align-items: center; vertical-align: middle; }
+.pp-wrap { position: relative; display: inline-flex; }
+.pp { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; border: 0; padding: 0; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.pp svg { width: 16px; height: 16px; }
+.pp-photo { background: #eaf1ff; color: #2457ff; }
+.pp-photo svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.pp-video { background: #ffe8ec; color: #ff1f4b; }
+.pp-video svg { fill: currentColor; }
+.pp:hover, .pp:focus-visible { transform: scale(1.12); box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent), 0 0 12px color-mix(in srgb, currentColor 45%, transparent); outline: none; }
+.pp-pop, .pp-tip { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 30; opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+.pp-pop { width: 220px; padding: 6px; border-radius: 12px; background: #0d1230; box-shadow: 0 12px 30px rgba(13, 18, 48, .35); display: grid; gap: 4px; }
+.pp-pop img { width: 100%; border-radius: 8px; display: block; }
+.pp-pop small { color: #c7d0f5; font-size: 11px; text-align: center; }
+.pp-tip { white-space: nowrap; padding: 6px 10px; border-radius: 8px; background: #0d1230; color: #fff; font-size: 12px; font-weight: 700; }
+@media (hover: hover) { .pp-wrap:hover .pp-pop, .pp-wrap:hover .pp-tip { opacity: 1; transform: none; } }
+.pp-lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(8, 10, 30, .78); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; animation: ppIn .15s ease-out; }
+.pp-lb-in { position: relative; max-width: min(900px, 100%); display: grid; gap: 8px; }
+.pp-lb-in img { max-width: 100%; max-height: 80vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.pp-lb-cap { color: #fff; text-align: center; font-size: 14px; }
+.pp-lb-x { position: absolute; top: -12px; right: -12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; color: #0d1230; font-weight: 900; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
+@keyframes ppIn { from { opacity: 0; } }
+@media (max-width: 640px) { .pp { width: 26px; height: 26px; } .pp-row { gap: 4px; } }

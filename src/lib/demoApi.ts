@@ -56,7 +56,7 @@ function makeData() {
         courseId: c.id,
         timeMs,
         status: 'approved',
-        proofUrl: null,
+        proofUrl: r() < 0.6 ? fakeProof(timeMs) : null,
         videoUrl: r() < 0.12 ? 'https://www.youtube.com/' : null,
         videoOk: true,
         createdAt: new Date(start + r() * 30 * 86400_000).toISOString(),
@@ -391,4 +391,12 @@ export function createDemoApi(): Api {
   ;['chez-nyko', 'egare', 'coucou'].forEach((k) => purse.secrets.add(k))
   purse.showcase = ['semaine', 'premier-or', 'premier-achat']
   return api
+}
+
+/* Fausse photo de preuve pour l'aperçu (aucune image du jeu) : un écran sombre avec le temps. */
+function fakeProof(ms: number): string {
+  const m = Math.floor(ms / 60000), sec = Math.floor((ms % 60000) / 1000), mil = ms % 1000
+  const t = `${m}:${String(sec).padStart(2, '0')}.${String(mil).padStart(3, '0')}`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2a6b"/><stop offset="1" stop-color="#5a1f6e"/></linearGradient></defs><rect width="480" height="270" fill="url(#g)"/><circle cx="400" cy="60" r="90" fill="#ffffff10"/><text x="240" y="120" font-family="Arial" font-size="20" fill="#ffffffaa" text-anchor="middle">PHOTO DE PREUVE (aperçu)</text><text x="240" y="175" font-family="Arial" font-weight="bold" font-size="54" fill="#ffd34d" text-anchor="middle">${t}</text></svg>`
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
 }

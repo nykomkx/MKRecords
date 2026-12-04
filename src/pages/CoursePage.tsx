@@ -4,7 +4,7 @@ import { api } from '../lib/api'
 import { COURSE_BY_ID, RECORD_TITLES } from '../lib/courses'
 import { formatDate, formatTime } from '../lib/rules'
 import { MEDALS, medalFor, medalLimit } from '../lib/medals'
-import { Fragment } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Champi } from '../components/Secrets'
 
 export default function CoursePage() {
@@ -47,7 +47,7 @@ export default function CoursePage() {
                 <th className="num">Temps</th>
                 <th className="num hide-sm">Écart</th>
                 <th className="num">Médaille</th>
-                <th className="hide-sm">Preuve</th>
+                <th className="proof-h"><span className="hide-sm">Preuves</span></th>
                 <th className="hide-sm">Date</th>
               </tr>
             </thead>
@@ -62,9 +62,8 @@ export default function CoursePage() {
                   <td className="num mono strong">{formatTime(e.timeMs)}</td>
                   <td className="num mono muted hide-sm">{leader && e.rank > 1 ? `+${((e.timeMs - leader.timeMs) / 1000).toFixed(3)}` : ''}</td>
                   <td className="num"><span className="medal-chip"><span className="medal-dot" style={{ background: medalFor(e.courseId, e.timeMs).color }} /> {medalFor(e.courseId, e.timeMs).name}</span></td>
-                  <td className="hide-sm proofs">
-                    {e.proofUrl && <a href={e.proofUrl} target="_blank" rel="noreferrer" title="Photo">📷</a>}
-                    {e.videoUrl && <a href={e.videoUrl} target="_blank" rel="noreferrer" title="Vidéo" onClick={() => void api.trackEvent('video_watch', String(e.timeId))}>🎥</a>}
+                  <td className="proofs">
+                    <ProofPills photo={e.proofUrl} video={e.videoUrl} time={formatTime(e.timeMs)} pseudo={e.pseudo} onVideo={() => void api.trackEvent('video_watch', String(e.timeId))} />
                   </td>
                   <td className="hide-sm muted">{formatDate(e.createdAt)}</td>
                 </tr>
@@ -103,3 +102,44 @@ function MedalSep({ courseId, m }: { courseId: string; m: (typeof MEDALS)[number
   )
 }
 
+
+/* Pastilles de preuve (Nicolas, 2026-12-04) : photo = aperçu au survol, grande au clic ; vidéo = lien YouTube. */
+function ProofPills({ photo, video, time, pseudo, onVideo }: { photo?: string | null; video?: string | null; time: string; pseudo: string; onVideo: () => void }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const k = (ev: KeyboardEvent) => { if (ev.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [open])
+  if (!photo && !video) return null
+  return (
+    <span className="pp-row">
+      {photo && (
+        <span className="pp-wrap">
+          <button type="button" className="pp pp-photo" onClick={() => setOpen(true)} aria-label={`Photo du temps de ${pseudo}`}>
+            <svg viewBox="0 0 24 24" aria-hidden><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" /><circle cx="12" cy="13" r="3.6" /></svg>
+          </button>
+          <span className="pp-pop" aria-hidden><img src={photo} alt="" loading="lazy" /><small>Clique pour agrandir</small></span>
+        </span>
+      )}
+      {video && (
+        <span className="pp-wrap">
+          <a className="pp pp-video" href={video} target="_blank" rel="noreferrer" onClick={onVideo} aria-label={`Vidéo du temps de ${pseudo} sur YouTube`}>
+            <svg viewBox="0 0 24 24" aria-hidden><path d="M8 5.5v13l10.5-6.5z" /></svg>
+          </a>
+          <span className="pp-tip" aria-hidden>Voir la vidéo sur YouTube ↗</span>
+        </span>
+      )}
+      {open && photo && (
+        <span className="pp-lightbox" role="dialog" aria-label="Photo de preuve" onClick={() => setOpen(false)}>
+          <span className="pp-lb-in" onClick={(ev) => ev.stopPropagation()}>
+            <img src={photo} alt={`Photo du temps ${time} de ${pseudo}`} />
+            <span className="pp-lb-cap"><b>{pseudo}</b> · <span className="mono">{time}</span></span>
+            <button type="button" className="pp-lb-x" onClick={() => setOpen(false)} aria-label="Fermer">✕</button>
+          </span>
+        </span>
+      )}
+    </span>
+  )
+}
