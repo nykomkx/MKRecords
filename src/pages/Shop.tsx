@@ -34,9 +34,9 @@ export default function Shop() {
           <p className="lead">Bannières et titres pour ton profil, à acheter avec tes pièces.</p>
         </div>
         {wallet ? (
-          <Link to="/collection" className="wallet-big" title="Ma collection">
+          <span className="wallet-big" title="Tes pièces">
             <Coin size={22} /> {nf(wallet.coins)} <small>pièces</small>
-          </Link>
+          </span>
         ) : (
           !session?.profile && <Link to="/connexion" className="btn btn-primary">Connecte-toi pour acheter</Link>
         )}

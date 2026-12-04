@@ -57,8 +57,8 @@ function LayoutInner() {
             <Link to={`/joueur/${session.profile.id}`} className="me" onClick={close}>
               {session.profile.avatarUrl ? (
                 <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
-              ) : null}{' '}
-              {session.profile.pseudo}
+              ) : <span className="me-avatar me-initial" aria-hidden>{session.profile.pseudo.slice(0, 1).toUpperCase()}</span>}
+              <span className="me-name">{session.profile.pseudo}</span>
             </Link>
           ) : session ? (
             <Link to="/bienvenue" className="me" onClick={close}>Terminer l'inscription</Link>
@@ -66,7 +66,7 @@ function LayoutInner() {
             <Link to="/connexion" className="me" onClick={close}>Connexion</Link>
           )}
           {wallet && (
-            <Link to="/collection" className="wallet-pill" onClick={close} title="Mes pièces et ma collection">
+            <Link to="/boutique" className="wallet-pill" onClick={close} title="Tes pièces : dépense-les en boutique">
               <Coin /> {wallet.coins.toLocaleString('fr-FR')}
             </Link>
           )}

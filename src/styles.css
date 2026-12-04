@@ -867,3 +867,19 @@ input:disabled { opacity: 0.7; }
 .wallet-big small { color: #7a4a00; font-style: normal; }
 .wallet-pill .coin, .wallet-big .coin { box-shadow: inset 0 0 0 2px #fff3b0, 0 0 0 2px #c67c00; }
 @media (prefers-reduced-motion: reduce) { .wallet-pill::after, .wallet-big::after { animation: none; display: none; } }
+/* Pseudo en haut dans le style du logo (Nicolas, 2026-12-04) */
+.nav-me .me { gap: 8px; }
+.me-name { font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 1.05rem; letter-spacing: -0.01em; color: var(--text); }
+.me-initial { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font: italic 900 15px var(--font-display);
+  background: linear-gradient(135deg, #ff2d55, #ff7a1a); box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ff2d55; }
+.nav-me .me .me-avatar { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ff2d55; }
+.nav-me .me:hover .me-name { color: #ff2d55; }
+@media (max-width: 860px) {
+  .logo-word { font-size: 1.3rem; padding-left: 18px; }
+  .logo-word::before { width: 12px; }
+  .nav-me { gap: 6px; }
+  .nav-me .me { gap: 6px; padding: 4px 2px; max-width: none; }
+  .me-name { font-size: .95rem; max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 2px; }
+  .me-initial, .nav-me .me .me-avatar { width: 24px; height: 24px; font-size: 12px; }
+  .nav-me .wallet-pill { font-size: 14px; padding: 4px 10px 4px 5px; }
+}
