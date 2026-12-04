@@ -61,3 +61,6 @@ begin
 end $$;
 
 revoke execute on function public.time_coins(uuid) from public, anon, authenticated;
+
+-- Prix des bannières mythiques (Supernovas) : 2 000 pièces au lieu de 5 000 (Nicolas, 2026-12-04).
+update public.banners set price = 2000 where rarity = 'mythique';
