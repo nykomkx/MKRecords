@@ -82,6 +82,12 @@ export function createDemoApi(): Api {
   const delay = <T,>(v: T) => new Promise<T>((res) => setTimeout(() => res(v), 120))
 
   const me = () => data.players.find((p) => p.id === ME)
+  // Aperçu : Volt est modérateur et a banni Wally ; le bannissement attend la décision de Nyko.
+  const mods = new Set<string>(['p11'])
+  const bans = new Map<string, { reason: string; by: string; at: string; confirmed: boolean }>([
+    ['p29', { reason: 'Raccourci avec un glitch sur Plage Koopa, visible sur sa vidéo.', by: 'Volt', at: new Date(Date.now() - 2 * 3600_000).toISOString(), confirmed: false }],
+  ])
+  for (const id of bans.keys()) { const p = data.players.find((x) => x.id === id); if (p) p.banned = true }
   // Porte-monnaie de démo : on part de 10 000 pièces pour pouvoir essayer la boutique.
   const purse = { bonus: 10000, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], daily: 0,
     bought: [] as { bannerId: string; boughtAt: string }[], titles: [] as string[], claimed: new Set<string>(), title: null as string | null, showcase: [] as string[],
@@ -364,6 +370,37 @@ export function createDemoApi(): Api {
       p.pseudoChangedAt = null
       notify()
       return delay(undefined)
+    },
+    async banPlayer(playerId, reason) {
+      if (!reason.trim()) throw new ApiError('Écris en quelques mots pourquoi tu bannis ce joueur.')
+      const p = data.players.find((x) => x.id === playerId)
+      if (!p) throw new ApiError('Joueur introuvable.')
+      p.banned = true
+      bans.set(playerId, { reason: reason.trim(), by: 'Nyko', at: new Date().toISOString(), confirmed: true })
+      mods.delete(playerId)
+      notify()
+      return delay(undefined)
+    },
+    async decideBan(playerId, keep) {
+      const p = data.players.find((x) => x.id === playerId)
+      const b = bans.get(playerId)
+      if (!p || !b) throw new ApiError('Joueur introuvable.')
+      if (keep) b.confirmed = true
+      else { p.banned = false; bans.delete(playerId) }
+      notify()
+      return delay(undefined)
+    },
+    async listBans() {
+      return delay([...bans].map(([id, b]) => ({ id, pseudo: data.players.find((p) => p.id === id)?.pseudo ?? '?', reason: b.reason, byPseudo: b.by, bannedAt: b.at, confirmed: b.confirmed }))
+        .sort((a, b) => Number(a.confirmed) - Number(b.confirmed)))
+    },
+    async setModerator(playerId, on) {
+      if (on) mods.add(playerId)
+      else mods.delete(playerId)
+      return delay(undefined)
+    },
+    async listModerators() {
+      return delay([...mods].map((id) => ({ id, pseudo: data.players.find((p) => p.id === id)?.pseudo ?? '?' })))
     },
     async listVideos() {
       return delay(

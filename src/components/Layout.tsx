@@ -50,7 +50,7 @@ function LayoutInner() {
             </Link>
             <NavLink to="/boutique" onClick={close}><NavIcon d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" />Boutique</NavLink>
             <NavLink to="/regles" onClick={close}><NavIcon d="M6 4h9l3 3v13H6zM9 10h6M9 14h6" />Règles</NavLink>
-            {session?.profile?.isAdmin && <NavLink to="/moderation" onClick={close}><NavIcon d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" />Modération</NavLink>}
+            {(session?.profile?.isAdmin || session?.profile?.isModerator) && <NavLink to="/moderation" onClick={close}><NavIcon d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" />Modération</NavLink>}
           </nav>
           <div className="nav-me">
           {session?.profile ? (

@@ -60,6 +60,8 @@ export interface PlayerDetail {
 export interface MyProfile extends PlayerPublic {
   friendCode: string
   isAdmin: boolean
+  /** Modérateur nommé par l'admin : accès à la page Modération (sauf retours des testeurs). */
+  isModerator?: boolean
   /** Dernier changement de pseudo (null = jamais changé depuis l'inscription). */
   pseudoChangedAt?: string | null
   /** La modération a jugé le pseudo inapproprié : le joueur doit en choisir un autre. */
@@ -182,6 +184,24 @@ export interface Api {
   closeFeedback(id: number): Promise<void>
   /** Modération : remplace un pseudo inapproprié par « Pilote-XXXXXX » et oblige le joueur à en choisir un autre. */
   forceRename(playerId: string): Promise<void>
+  /** Bannir (temps cachés, plus d'envoi ni d'achat). Par un modérateur : provisoire, l'admin décide ensuite. */
+  banPlayer(playerId: string, reason: string): Promise<void>
+  /** Admin : garder le bannissement (définitif) ou l'annuler (débannir). */
+  decideBan(playerId: string, keep: boolean): Promise<void>
+  listBans(): Promise<Ban[]>
+  /** Admin : nommer ou retirer un modérateur. */
+  setModerator(playerId: string, on: boolean): Promise<void>
+  listModerators(): Promise<{ id: string; pseudo: string }[]>
+}
+
+export interface Ban {
+  id: string
+  pseudo: string
+  reason: string | null
+  byPseudo: string | null
+  bannedAt: string | null
+  /** true = décidé par l'admin (définitif) ; false = en attente de sa décision. */
+  confirmed: boolean
 }
 
 /** Porte-monnaie et collection du joueur connecté. */
