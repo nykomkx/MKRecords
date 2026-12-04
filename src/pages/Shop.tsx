@@ -8,6 +8,7 @@ import { Champi } from '../components/Secrets'
 import { TitleShop } from '../components/TitleShop'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
+const RANK = { commun: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4 } as const
 
 export default function Shop() {
   const { session } = useSession()
@@ -54,30 +55,36 @@ export default function Shop() {
       <div className="timers">
         <span>Vedettes : nouvelles dans <b>{formatLeft(clock.leftDay)}</b></span>
         <span>Cases : nouvelles dans <b>{formatLeft(clock.leftHalf)}</b></span>
+        {mythic && (
+          <a className="myth-pill" href="#mythique" onClick={(e) => { e.preventDefault(); document.getElementById('mythique')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
+            ✦ Une mythique est en vente aujourd’hui ↓
+          </a>
+        )}
+      </div>
+
+      {/* Ordre de la page (Nicolas, 2026-12-04) : on monte en rareté en descendant, la mythique tout en bas. */}
+      <h2 className="shop-title">En ce moment <small>communes et rares</small></h2>
+      <div className="shop-grid">
+        {[...slots].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
+          <ShopCard key={b.id} b={b} />
+        ))}
+      </div>
+
+      <h2 className="shop-title">★ Vedettes du jour <small>épique et légendaire</small></h2>
+      <div className="shop-feat">
+        {[...featured].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
+          <ShopCard key={b.id} b={b} big />
+        ))}
       </div>
 
       {mythic && (
         <>
-          <h2 className="shop-title mythic-title">✦ Mythique du jour <small>rare : profites-en !</small></h2>
+          <h2 className="shop-title mythic-title" id="mythique">✦ Mythique du jour <small>rare : profites-en !</small></h2>
           <div className="shop-feat">
             <ShopCard b={mythic} big />
           </div>
         </>
       )}
-
-      <h2 className="shop-title">★ Vedettes du jour</h2>
-      <div className="shop-feat">
-        {featured.map((b) => (
-          <ShopCard key={b.id} b={b} big />
-        ))}
-      </div>
-
-      <h2 className="shop-title">En ce moment</h2>
-      <div className="shop-grid">
-        {slots.map((b) => (
-          <ShopCard key={b.id} b={b} />
-        ))}
-      </div>
 
       <div className="odds card">
         <b>Comment marche la boutique</b>

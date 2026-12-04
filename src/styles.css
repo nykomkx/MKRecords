@@ -736,3 +736,5 @@ input:disabled { opacity: 0.7; }
 .tcourse small { font-size: 12px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 .tshop .timers { margin-top: 2px; }
 @media (max-width: 640px) { .tgrid-4 .tplate { height: 80px; } }
+.myth-pill { border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 800; color: #fff; text-decoration: none; background: linear-gradient(90deg, #ff2bd6, #7c5cff, #00b8ff); box-shadow: 0 0 14px rgba(255, 43, 214, .45); }
+#mythique { scroll-margin-top: 90px; }
