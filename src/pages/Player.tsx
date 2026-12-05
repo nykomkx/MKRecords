@@ -47,7 +47,7 @@ export default function Player() {
     if (!unlocks || !session?.profile || session.profile.id !== id) return
     let alive = true
     api.claimSuccesses([...unlocks.successes]).then((n) => {
-      if (alive && n > 0) { setGain(n); void refreshWallet(); setTimeout(() => alive && setGain(0), 6000) }
+      if (alive && n > 0) { setGain(n); play('exploit'); void refreshWallet(); setTimeout(() => alive && setGain(0), 6000) }
     }).catch(() => {})
     return () => { alive = false }
   }, [unlocks, session?.profile, id, refreshWallet])
