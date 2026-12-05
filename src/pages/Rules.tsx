@@ -102,7 +102,7 @@ export default function Rules() {
           <li>Hors du top 10, ton temps est publié tout de suite. La photo est facultative.</li>
           <li>Pour entrer dans le top 10 d'un circuit, une photo est obligatoire. Le temps est publié après vérification.</li>
           <li>Une vidéo n'est jamais obligatoire. Le staff regarde chaque vidéo avant de la publier, et les 10 jetons arrivent une fois la vidéo validée.</li>
-          <li><b>Interdit : utiliser des bugs ou des glitches du jeu.</b> Un temps obtenu avec un bug est supprimé, et le compte peut être banni.</li>
+          <li>Tout ce que le jeu permet est autorisé, raccourcis compris. <b>Interdit : toute forme de triche qui n'est pas prévue par le jeu, et tout glitch.</b> Un temps obtenu ainsi est supprimé, et le compte peut être banni.</li>
           <li>Un seul compte par joueur : ton code ami Switch ne peut servir qu'à un compte. Les doubles comptes et les faux temps sont exclus.</li>
           <li>Tu peux changer de pseudo une fois tous les 3 mois, pour que chacun s'y retrouve dans les classements.</li>
         </ul>
