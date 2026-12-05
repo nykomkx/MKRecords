@@ -17,11 +17,11 @@ import { play } from '../lib/sound'
 const nf = (n: number) => n.toLocaleString('fr-FR')
 const BY_NAME = [...COURSES].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 
-function MedalBall({ medal, big = false }: { medal: Medal; big?: boolean }) {
+function MedalBall({ medal, big = false, rank }: { medal: Medal; big?: boolean; rank?: number | null }) {
   const [a, b, c] = MEDAL_SHADES[medal.id]
   return (
     <span className={big ? 'medal-big' : 'medal-ball'} style={{ background: `radial-gradient(circle at 35% 30%, ${a}, ${b} 58%, ${c})`, '--glow': b } as React.CSSProperties} aria-hidden>
-      ★
+      {rank ? <span className="medal-rank" style={{ fontSize: rank >= 100 ? 42 : rank >= 10 ? 54 : undefined }}><small>n°</small>{rank}</span> : '★'}
     </span>
   )
 }
@@ -338,10 +338,10 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
       <canvas ref={canvas} />
       <div className="win-in">
         <div className="rays" />
-        <MedalBall medal={win.medal} big />
+        <MedalBall medal={win.medal} big rank={win.result.rank} />
         <h2 id="winTitle">{pending ? 'Temps en vérification' : record ? 'Nouveau record de France !' : `Médaille ${win.medal.name} !`}</h2>
         <p className="sub">
-          <span className="mono">{formatTime(win.timeMs)}</span> sur {course?.name} · n°{win.result.rank}
+          <span className="mono">{formatTime(win.timeMs)}</span> sur {course?.name}
         </p>
         <div className="total"><span className="coin" />+{nf(count)}</div>
         <div className="lines">
