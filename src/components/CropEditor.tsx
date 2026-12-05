@@ -73,8 +73,8 @@ export function CropEditor({ img, url, onDone, onCancel }: {
           ))}
         </div>
         <div className="crop-actions">
-          <button type="button" className="btn btn-primary" onClick={() => onDone(quad)}>Valider le cadre</button>
-          <button type="button" className="btn btn-ghost" onClick={() => onDone(null)}>Garder la photo entière</button>
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => onDone(quad)}>Valider le cadre</button>
+          <button type="button" className="btn btn-ghost btn-lg" onClick={() => onDone(null)}>Garder la photo entière</button>
           <button type="button" className="crop-cancel" onClick={onCancel}>Annuler</button>
         </div>
       </div>
