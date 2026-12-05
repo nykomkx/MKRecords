@@ -16,7 +16,6 @@ export default function ProfileForm() {
   const [friendCode, setFriendCode] = useState(p?.friendCode ?? '')
   const [youtube, setYoutube] = useState(p?.youtubeUrl ?? '')
   const [twitch, setTwitch] = useState(p?.twitchUrl ?? '')
-  const [mkc, setMkc] = useState(p?.mkcUrl ?? '')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const mustChange = !!p?.pseudoMustChange
@@ -49,7 +48,7 @@ export default function ProfileForm() {
         friendCode: fc,
         youtubeUrl: check(youtube, /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//, 'YouTube'),
         twitchUrl: check(twitch, /^https:\/\/(www\.)?twitch\.tv\//, 'Twitch'),
-        mkcUrl: check(mkc, /^https:\/\/(www\.)?(mkcentral\.com|mariokartcentral\.com)\//, 'MK Central'),
+        mkcUrl: null,
       })
       await refresh()
       nav(isWelcome ? '/poster' : `/joueur/${session!.userId}`)
@@ -100,7 +99,7 @@ export default function ProfileForm() {
           </small>
         </label>
         <details className="optional" open={!isWelcome}>
-          <summary>Liens facultatifs (YouTube, Twitch, MK Central)</summary>
+          <summary>Liens facultatifs (YouTube, Twitch)</summary>
           <label className="field">
             <span>Ma chaîne YouTube</span>
             <input type="url" value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="https://www.youtube.com/@…" />
@@ -108,10 +107,6 @@ export default function ProfileForm() {
           <label className="field">
             <span>Ma chaîne Twitch</span>
             <input type="url" value={twitch} onChange={(e) => setTwitch(e.target.value)} placeholder="https://www.twitch.tv/…" />
-          </label>
-          <label className="field">
-            <span>Mon profil MK Central</span>
-            <input type="url" value={mkc} onChange={(e) => setMkc(e.target.value)} placeholder="https://mkcentral.com/…" />
           </label>
         </details>
         {error && <p className="notice error">{error}</p>}
