@@ -8,6 +8,7 @@ import { coinLines, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal
 import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
 import { Champi } from '../components/Secrets'
+import { ProofExample } from '../components/ProofExample'
 import { play } from '../lib/sound'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
@@ -225,9 +226,10 @@ export default function Submit() {
             {photoUrl ? <img src={photoUrl} alt="Aperçu de ta photo" /> : <span>{photoBusy ? 'Réduction de la photo…' : '📷 Prendre ou choisir une photo de l’écran de fin'}</span>}
           </label>
           <p className="hint">
-            Une photo au téléphone suffit, tant que le temps et le circuit se lisent bien.
+            Une photo au téléphone suffit, tant que tout se lit bien.
             {photo && ` Photo réduite à ${Math.round(photo.size / 1024)} Ko.`}
           </p>
+          <ProofExample compact />
           <label className="video-label" htmlFor="video">
             Lien vidéo <em className="opt">facultatif</em> <span className="bonus"><span className="coin" />+{VIDEO_COINS} pièces</span>
           </label>
