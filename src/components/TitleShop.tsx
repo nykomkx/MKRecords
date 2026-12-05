@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { Coin, useSession, useWallet } from './common'
 import { api } from '../lib/api'
-import { formatLeft, shopClock, TITLE_PRICE, titleSlots } from '../lib/banners'
+import { formatShort, shopClock, TITLE_PRICE, titleSlots } from '../lib/banners'
 import { COURSE_BY_ID, courseGroups, GROUP_COLORS, RECORD_TITLES, type Course } from '../lib/courses'
 import { RARITY_NAME, TITLES } from '../lib/achievements'
 import { play } from '../lib/sound'
@@ -22,7 +22,7 @@ export function TitleShop({ now }: { now: number }) {
   return (
     <div className="tshop">
       <div className="timers">
-        <span>Titres : nouveaux dans <b>{formatLeft(left)}</b></span>
+        <Timer label="Nouveaux titres" ms={left} />
         {session?.profile && <span className="tshop-count"><b>{owned.size}</b>/48 titres</span>}
       </div>
 
@@ -111,5 +111,15 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
       </div>
       {error && <p className="miss">{error}</p>}
     </article>
+  )
+}
+
+/** Minuteur sobre : petite horloge, ce qui change, et dans combien de temps (Nicolas, 2026-12-05). */
+export function Timer({ label, ms }: { label: string; ms: number }) {
+  return (
+    <span className="timer" title={`${label} : renouvelées dans ${formatShort(ms)}`}>
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 9v4l2.5 2M9.5 2.5h5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+      {label} <b>{formatShort(ms)}</b>
+    </span>
   )
 }
