@@ -82,8 +82,8 @@ function LayoutInner() {
           )}
           {session?.profile && <LoyaltyChest />}
           {wallet && (
-            <Link to="/boutique" className="wallet-pill" onClick={close} title="Tes pièces : dépense-les en boutique">
-              <Coin /> <span className="wnum">{wallet.coins.toLocaleString('fr-FR')}</span>
+            <Link to="/boutique" className="wallet-pill" onClick={close} title={`${wallet.coins.toLocaleString('fr-FR')} pièces : dépense-les en boutique`}>
+              <Coin /> <span className="wnum">{shortCoins(wallet.coins)}</span>
             </Link>
           )}
           <SoundToggle />
@@ -126,4 +126,11 @@ function LayoutInner() {
 /** Petite icône des liens du haut (visible seulement sur téléphone). */
 function NavIcon({ d }: { d: string }) {
   return <svg className="nav-ico" viewBox="0 0 24 24" aria-hidden><path d={d} /></svg>
+}
+
+/** Pièces en court dans la barre du haut : 9 850, puis 41K, 1,2M (Nicolas, 2026-12-05). Le nombre exact est dans la bulle et en boutique. */
+export function shortCoins(n: number): string {
+  if (n < 10_000) return n.toLocaleString('fr-FR')
+  if (n < 1_000_000) return `${Math.floor(n / 1000)}K`
+  return `${(Math.floor(n / 100_000) / 10).toLocaleString('fr-FR')}M`
 }
