@@ -128,9 +128,14 @@ function NavIcon({ d }: { d: string }) {
   return <svg className="nav-ico" viewBox="0 0 24 24" aria-hidden><path d={d} /></svg>
 }
 
-/** Pièces en court dans la barre du haut : 9 850, puis 41K, 1,2M (Nicolas, 2026-12-05). Le nombre exact est dans la bulle et en boutique. */
+/** Pièces en court dans la barre du haut, 3 chiffres au plus (Nicolas, 2026-12-05) : 900, 9,8K, 49K, 1,2M.
+ *  Toujours arrondi vers le bas (on n'affiche jamais plus que ce qu'on a). Le nombre exact est dans la bulle et en boutique. */
 export function shortCoins(n: number): string {
-  if (n < 10_000) return n.toLocaleString('fr-FR')
-  if (n < 1_000_000) return `${Math.floor(n / 1000)}K`
-  return `${(Math.floor(n / 100_000) / 10).toLocaleString('fr-FR')}M`
+  const fmt = (v: number, unit: string) => {
+    const d = v < 10 ? Math.floor(v * 10) / 10 : Math.floor(v)
+    return `${d.toLocaleString('fr-FR')}${unit}`
+  }
+  if (n < 1000) return String(n)
+  if (n < 1_000_000) return fmt(n / 1000, 'K')
+  return fmt(n / 1_000_000, 'M')
 }
