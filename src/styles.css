@@ -1296,3 +1296,15 @@ input:disabled { opacity: 0.7; }
 .me-name { text-overflow: clip; }
 .me-text { overflow: hidden; }
 .me-name.cut { -webkit-mask-image: linear-gradient(to right, #000 60%, transparent); mask-image: linear-gradient(to right, #000 60%, transparent); }
+
+/* Classements en noir/rouge/rose, assortis au bandeau d'accueil (Nicolas, 2026-12-05).
+   Seuls les bandeaux de titre sont sombres (fine bande), les tableaux restent blancs. */
+.card-band .card-head { background: linear-gradient(90deg, #0b0b12 0%, #5a0a1e 38%, #ff2d55 78%, #ff4fa0 100%); }
+.card-band.band-warm .card-head { background: linear-gradient(90deg, #ff4fa0 0%, #ff2d55 22%, #5a0a1e 62%, #0b0b12 100%); }
+.tab-temps[aria-selected='true'] { background: #14141c; }
+.tab-records[aria-selected='true'] { background: #ff2d55; }
+.tab-medailles[aria-selected='true'] { background: #ff4fa0; }
+.tab[aria-selected='true'] { box-shadow: 0 4px 12px rgba(255, 45, 85, .25); }
+.rank.top10 { color: #ff2d55; background: color-mix(in srgb, #ff2d55 9%, transparent); }
+.table tr.is-me { background: color-mix(in srgb, #ff4fa0 14%, transparent); }
+.nav a.active { color: #ff2d55; background: color-mix(in srgb, #ff2d55 9%, transparent); }
