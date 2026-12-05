@@ -1292,3 +1292,4 @@ input:disabled { opacity: 0.7; }
 .hp-who h1 { max-width: 100%; min-width: 0; }
 .hp-who { grid-template-columns: minmax(0, 1fr); }
 .hp-who .hp-title { overflow: hidden; text-overflow: ellipsis; }
+.nav-me .me .me-initial, .nav-me .me .me-avatar { flex: none; }
