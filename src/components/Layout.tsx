@@ -80,12 +80,12 @@ function LayoutInner() {
           ) : (
             <Link to="/connexion" className="me" onClick={close}>Connexion</Link>
           )}
-          {session?.profile && <LoyaltyChest />}
           {wallet && (
             <Link to="/boutique" className="wallet-pill" onClick={close} title={`${wallet.coins.toLocaleString('fr-FR')} pièces : dépense-les en boutique`}>
               <Coin /> <span className="wnum">{shortCoins(wallet.coins)}</span>
             </Link>
           )}
+          {session?.profile && <LoyaltyChest />}
           <SoundToggle />
           </div>
         </div>

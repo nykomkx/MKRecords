@@ -1079,12 +1079,9 @@ input:disabled { opacity: 0.7; }
 
 /* Porte-monnaie du haut, version compacte (Nicolas, 2026-12-05) : propositions A / B / C */
 .nav-me .wallet-pill { gap: 4px; font-size: 13px; letter-spacing: -.01em; }
-body.wv-a .nav-me .wallet-pill { box-shadow: inset 0 0 0 1px rgba(200, 120, 0, .35); padding: 0 9px 0 4px; }
-body.wv-b .nav-me .wallet-pill { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1.5px #ffc81e; padding: 0 10px 0 4px; }
-body.wv-b .nav-me .wallet-pill::after { display: none; }
-body.wv-c .nav-me .wallet-pill { background: none; box-shadow: none; color: var(--text); padding: 0 2px; font-size: 14px; }
-body.wv-c .nav-me .wallet-pill::after { display: none; }
-body.wv-c .nav-me .wallet-pill .coin { width: 18px; height: 18px; }
+/* Choix B de Nicolas : pastille blanche, fin contour doré */
+.nav-me .wallet-pill { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1.5px #ffc81e; padding: 0 10px 0 4px; }
+.nav-me .wallet-pill::after { display: none; }
 /* Téléphone : pseudo, coffre, pièces et son exactement à la même hauteur */
 @media (max-width: 860px) {
   .nav-me .me.me-pill, .nav-me .wallet-pill, .chest-btn, .sound-btn { height: 28px; box-sizing: border-box; }
