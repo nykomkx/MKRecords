@@ -4,7 +4,6 @@ import { Banner } from '../components/Banner'
 import { Coin, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { formatShort, MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
-import { Champi } from '../components/Secrets'
 import { Timer, TitleShop } from '../components/TitleShop'
 import { play } from '../lib/sound'
 
@@ -31,7 +30,7 @@ export default function Shop() {
     <div className="shop">
       <div className="page-head shop-top">
         <div>
-          <h1>Boutique <Champi spot="boutique" /></h1>
+          <h1>Boutique</h1>
         </div>
         {wallet ? (
           <span className="wallet-big" title="Tes pièces">

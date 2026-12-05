@@ -16,7 +16,7 @@ interface SecretsCtx {
 const Ctx = createContext<SecretsCtx>({ unlock: () => {}, champiSpots: [], findChampi: () => {}, toast: () => {} })
 export const useSecrets = () => useContext(Ctx)
 
-export const CHAMPI_SPOTS = ['accueil', 'classement', 'circuits', 'circuit', 'regles', 'boutique', 'collection', 'profil', 'poster', 'pied'] as const
+export const CHAMPI_SPOTS = ['accueil', 'classement', 'circuits', 'circuit', 'regles', 'collection', 'profil', 'poster', 'pied'] as const
 
 const parisToday = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
 function seeded(str: string) {
