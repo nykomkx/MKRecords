@@ -75,7 +75,7 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
   }
 
   return (
-    <article className={`tcard ${owned ? 'own' : ''} ${locked ? 'lock' : ''} ${logged && played && !owned ? 'ready' : ''}`}>
+    <article className={`tcard r-${rar} ${owned ? 'own' : ''} ${locked ? 'lock' : ''} ${logged && played && !owned ? 'ready' : ''}`}>
       <div className="tplate">
         <span className="tplate-name">{RECORD_TITLES[c.id]}</span>
         {/* Rareté du titre, comme sur les bannières (Nicolas, 2026-12-04). */}
