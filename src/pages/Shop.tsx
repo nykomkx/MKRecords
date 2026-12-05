@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Banner } from '../components/Banner'
 import { Coin, showProfileWave, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
@@ -91,6 +91,7 @@ export default function Shop() {
 
 function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
   const { session } = useSession()
+  const navigate = useNavigate()
   const { wallet, refreshWallet } = useWallet()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -128,6 +129,7 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
       play('banner')
       await refreshWallet()
       setEquipped(true)
+      if (session?.profile) navigate(`/joueur/${session.profile.id}`)
     } catch (e) {
       play('nope')
       setError((e as Error).message)

@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Coin, showProfileWave, useSession, useWallet } from './common'
 import { api } from '../lib/api'
 import { formatShort, shopClock, TITLE_PRICE, titleSlots } from '../lib/banners'
@@ -49,6 +49,7 @@ function groupOf(c: Course): string {
 
 function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: boolean; owned: boolean }) {
   const { session } = useSession()
+  const navigate = useNavigate()
   const { wallet, refreshWallet } = useWallet()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -84,6 +85,7 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
       await api.setTitle('c:' + c.id)
       play('title')
       setEquipped(true)
+      if (session?.profile) navigate(`/joueur/${session.profile.id}`)
     } catch (e) {
       play('nope')
       setError((e as Error).message)
