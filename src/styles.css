@@ -1353,3 +1353,9 @@ input:disabled { opacity: 0.7; }
 .hero-gp .btn-hot, .hero-gp .btn-primary { box-shadow: 0 8px 24px rgba(255, 45, 85, .45); }
 .hero-gp .btn-ghost { border-width: 1.5px; }
 .hero-gp .btn-ghost:hover { background: #fff; color: #0b0b12; }
+/* Bandeaux des classements au style « Rouge et noir » : noir avec un trait rouge, comme le bandeau d'accueil ; plus de rose */
+.card-band .card-head, .card-band.band-warm .card-head { background: #0b0b12; border-bottom: 3px solid #ff2d55; }
+.tab-temps[aria-selected='true'], .tab-records[aria-selected='true'], .tab-medailles[aria-selected='true'] { background: #ff2d55; }
+.tab[aria-selected='true'] { box-shadow: 0 6px 16px rgba(255, 45, 85, .22); }
+.tab:hover { border-color: #0b0b12; color: #0b0b12; }
+.table tr.is-me { background: #fff0f3; }
