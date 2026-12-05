@@ -1265,3 +1265,34 @@ input:disabled { opacity: 0.7; }
 .equip-btn { white-space: nowrap; border: 0; border-radius: 999px; padding: 8px 14px; font: italic 900 13.5px var(--font-display); color: #fff; background: #ff2d55; box-shadow: 0 4px 12px rgba(255, 45, 85, .35); cursor: pointer; }
 .equip-done { font-weight: 800; font-size: 14px; color: #0b7a55; }
 @media (max-width: 640px) { .shop-grid .eq-long { display: none; } }
+
+/* Pseudos longs (Nicolas, 2026-12-05) : 14 caractères maximum, et rien ne déborde jamais.
+   - Classements : le pseudo est coupé avec « … » pour que le temps reste toujours visible (pseudo entier au survol).
+   - Barre du haut : la pastille rétrécit avec « … » au lieu de faire passer la barre sur deux lignes.
+   - Profil : pseudo toujours entier, la police rétrécit toute seule pour les pseudos longs. */
+.table td:has(> .player-link) { max-width: 0; width: 100%; }
+.table td > .player-link { display: flex; max-width: 100%; }
+.player-link .pseudo { min-width: 0; }
+.me-name { display: block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-text { min-width: 0; }
+.nav-me .me.me-pill { min-width: 0; }
+@media (max-width: 860px) {
+  .nav-me { flex: 1 1 0; min-width: 0; justify-content: flex-end; }
+  .nav-me > * { flex: none; }
+  .nav-me > .me.me-pill { flex: 0 1 auto; }
+  .me-name { max-width: 110px; }
+}
+.hp-name { font-size: min(1em, max(.95rem, calc((100vw - 245px) / (var(--len) * .62)))); overflow-wrap: anywhere; word-break: break-word; min-width: 0; max-width: 100%; }
+.record-who { min-width: 0; }
+.record-who > .player-link { display: flex; max-width: 100%; }
+@media (min-width: 521px) { .record-who { max-width: 150px; } }
+@media (max-width: 860px) {
+  .nav-me > .me { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.hp-who h1 { max-width: 100%; min-width: 0; }
+.hp-who { grid-template-columns: minmax(0, 1fr); }
+.hp-who .hp-title { font-size: min(1.1rem, max(.72rem, calc((100vw - 215px) / (var(--n, 12) * .6)))); white-space: normal; }
+.nav-me .me .me-initial, .nav-me .me .me-avatar { flex: none; }
+.me-name { text-overflow: clip; }
+.me-text { overflow: hidden; }
+.me-name.cut { -webkit-mask-image: linear-gradient(to right, #000 60%, transparent); mask-image: linear-gradient(to right, #000 60%, transparent); }

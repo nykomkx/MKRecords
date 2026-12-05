@@ -17,7 +17,7 @@ function rng(seed: number) {
 }
 
 const PSEUDOS = [
-  'Kaizo', 'LunaDrift', 'Mistral', 'Pistache', 'TurboTom', 'Zéphyr', 'Nébula', 'Clem_TT', 'Saphir', 'Oxygène',
+  'MaximeLeRapide', 'Kaizo', 'LunaDrift', 'Mistral', 'Pistache', 'TurboTom', 'Zéphyr', 'Nébula', 'Clem_TT', 'Saphir', 'Oxygène',
   'Riko', 'Volt', 'Mirabelle', 'Fennec', 'Gaspard', 'Inès_MK', 'Jojo74', 'Kestrel', 'Lilou', 'Marlou',
   'Nox', 'Orphée', 'Pixel', 'Quentin_R', 'Rafale', 'Sora', 'Tempête', 'Ulysse', 'Vega', 'Wally',
   'Xéna', 'Yuzu', 'Zorro_TT', 'Ambre', 'Bastos', 'Cobalt', 'Dédé', 'Éclipse', 'Flocon', 'Grenat',

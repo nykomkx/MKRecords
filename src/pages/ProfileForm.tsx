@@ -4,7 +4,7 @@ import { Loading, useSession } from '../components/common'
 import { DISCORD_URL } from '../components/Layout'
 import { api } from '../lib/api'
 import { pseudoIsClean } from '../lib/pseudoFilter'
-import { formatFriendCodeInput, nextPseudoChange, normalizeFriendCode } from '../lib/rules'
+import { PSEUDO_MAX, formatFriendCodeInput, nextPseudoChange, normalizeFriendCode } from '../lib/rules'
 
 export default function ProfileForm() {
   const { session, loading, refresh } = useSession()
@@ -30,7 +30,7 @@ export default function ProfileForm() {
     e.preventDefault()
     setError(null)
     const name = pseudo.trim()
-    if (name.length < 2 || name.length > 20) return setError('Le pseudo doit faire entre 2 et 20 caractères.')
+    if (name.length < 2 || name.length > PSEUDO_MAX) return setError(`Le pseudo doit faire entre 2 et ${PSEUDO_MAX} caractères.`)
     if (!/^[\p{L}\p{N}_ .-]+$/u.test(name)) return setError('Le pseudo peut contenir des lettres, chiffres, espaces, points, tirets et _.')
     if (!pseudoIsClean(name)) return setError('Ce pseudo n’est pas accepté. Choisis-en un autre.')
     if (mustChange && name.toLowerCase() === p!.pseudo.toLowerCase()) return setError('Choisis un nouveau pseudo.')
@@ -69,7 +69,7 @@ export default function ProfileForm() {
       <form className="card form" onSubmit={onSubmit}>
         <label className="field">
           <span>Pseudo</span>
-          <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={20} placeholder="Ton pseudo de pilote" required disabled={!!pseudoLocked} />
+          <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={PSEUDO_MAX} placeholder="Ton pseudo de pilote" required disabled={!!pseudoLocked} />
           <small>
             {mustChange
               ? <b className="pseudo-must">Ton ancien pseudo a été jugé inapproprié par la modération. Choisis-en un nouveau (ce changement ne compte pas dans la limite des 3 mois).</b>

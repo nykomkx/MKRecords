@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { Coin, useSession, useWallet } from './common'
@@ -83,7 +83,7 @@ function LayoutInner() {
                 ? <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
                 : <span className="me-initial" aria-hidden>{session.profile.pseudo.slice(0, 1).toUpperCase()}</span>}
               <span className="me-text">
-                <span className="me-name">{session.profile.pseudo}</span>
+                <FitName text={session.profile.pseudo} />
                 <small className="me-sub">Mon profil</small>
               </span>
             </Link>
@@ -150,4 +150,25 @@ export function shortCoins(n: number): string {
   if (n < 1000) return String(n)
   if (n < 1_000_000) return fmt(n / 1000, 'K')
   return fmt(n / 1_000_000, 'M')
+}
+
+/** Pseudo de la barre du haut (Nicolas, 2026-12-05) : s'il ne tient pas, on garde le plus de lettres possible
+ *  et les dernières s'effacent en fondu (choix de Nicolas, plutôt que « … »). */
+function FitName({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const box = el.parentElement ?? el
+    const fit = () => el.classList.toggle('cut', el.scrollWidth > el.clientWidth + 1 || box.scrollWidth > box.clientWidth + 1)
+    fit()
+    // La place change quand le porte-monnaie ou le coffre apparaissent, ou quand la police finit de charger.
+    const bar = el.closest('.nav-me')
+    const mo = new MutationObserver(fit)
+    if (bar) mo.observe(bar, { childList: true })
+    void document.fonts?.ready.then(fit)
+    window.addEventListener('resize', fit)
+    return () => { mo.disconnect(); window.removeEventListener('resize', fit) }
+  }, [text])
+  return <span ref={ref} className="me-name" title={text}>{text}</span>
 }
