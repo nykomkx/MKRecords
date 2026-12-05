@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Banner } from '../components/Banner'
 import { Coin, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
-import { formatShort, MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
+import { MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
 import { Champi } from '../components/Secrets'
 import { Timer, TitleShop } from '../components/TitleShop'
 import { play } from '../lib/sound'
@@ -52,30 +52,23 @@ export default function Shop() {
       </div>
 
       {tab === 'titles' ? <TitleShop now={now} /> : <>
-      <div className="timers">
-        {/* Une seule pastille quand tout change en même temps (Nicolas, 2026-12-04) */}
-        {formatShort(clock.leftDay) === formatShort(clock.leftHalf) ? (
-          <Timer label="Nouvelle boutique" ms={clock.leftDay} />
-        ) : (<>
-          <Timer label="Bannières" ms={clock.leftHalf} />
-          <Timer label="Vedettes" ms={clock.leftDay} />
-        </>)}
-        {mythic && (
+      {mythic && (
+        <div className="timers">
           <a className="myth-pill" href="#mythique" onClick={(e) => { e.preventDefault(); document.getElementById('mythique')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
             ✦ Une mythique est en vente aujourd’hui ↓
           </a>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Ordre de la page (Nicolas, 2026-12-04) : on monte en rareté en descendant, la mythique tout en bas. */}
-      <h2 className="shop-title">En ce moment <small>communes et rares</small></h2>
+      <h2 className="shop-title">En ce moment <Timer ms={clock.leftHalf} /> <small>communes et rares</small></h2>
       <div className="shop-grid">
         {[...slots].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
           <ShopCard key={b.id} b={b} />
         ))}
       </div>
 
-      <h2 className="shop-title">★ Vedettes du jour <small>épiques, et une légendaire un jour sur deux</small></h2>
+      <h2 className="shop-title">★ Vedettes du jour <Timer ms={clock.leftDay} /> <small>épiques, et une légendaire un jour sur deux</small></h2>
       <div className="shop-feat">
         {[...featured].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
           <ShopCard key={b.id} b={b} big />
@@ -84,7 +77,7 @@ export default function Shop() {
 
       {mythic && (
         <>
-          <h2 className="shop-title mythic-title" id="mythique">✦ Mythique du jour <small>rare : profites-en !</small></h2>
+          <h2 className="shop-title mythic-title" id="mythique">✦ Mythique du jour <Timer ms={clock.leftDay} /> <small>rare : profites-en !</small></h2>
           <div className="shop-feat">
             <ShopCard b={mythic} big />
           </div>
