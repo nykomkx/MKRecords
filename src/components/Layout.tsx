@@ -73,7 +73,7 @@ function LayoutInner() {
       <header className="topbar">
         <div className="wrap topbar-inner">
           <Link to="/" className="logo" onClick={() => { close(); logoClick() }}>
-            <span className="logo-word">MK<i>RECORDS</i></span>
+            <span className="logo-word"><span className="logo-mkb"><span>MK</span></span><i>RECORDS</i></span>
           </Link>
           <nav className="nav">
             <NavLink to="/classement" onClick={close}><NavIcon d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />Classements</NavLink>
