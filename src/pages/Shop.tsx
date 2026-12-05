@@ -34,7 +34,7 @@ export default function Shop() {
           <h1>Boutique <Champi spot="boutique" /></h1>
         </div>
         {wallet ? (
-          <span className="wallet-big" title="Tes pièces">
+          <span className="wallet-big" title="Tes jetons">
             <Coin size={18} /> <span className="wnum">{nf(wallet.coins)}</span>
           </span>
         ) : (
@@ -133,7 +133,7 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
           <span className="price-pill"><Coin size={14} /> {nf(price)}</span>
         ) : (
           <button className={`price-pill buy-pill ${miss > 0 || locked ? 'poor' : ''}${confirm ? ' on' : ''}`} disabled={miss > 0 || locked} onClick={() => setConfirm((c) => !c)}
-            title={locked ? `Il faut un temps sur ${need} circuits` : miss > 0 ? `Il te manque ${nf(miss)} pièces` : 'Acheter'}>
+            title={locked ? `Il faut un temps sur ${need} circuits` : miss > 0 ? `Il te manque ${nf(miss)} jetons` : 'Acheter'}>
             {locked ? '🔒' : <Coin size={14} />} {nf(price)}
           </button>
         )}
@@ -143,7 +143,7 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
           {locked ? '🔒' : '✓'} Un temps sur {need === 48 ? 'les 48' : need} circuits{wallet ? ` (toi : ${wallet.coursesPlayed})` : ''}
         </p>
       )}
-      {!owned && session?.profile && miss > 0 && <p className="miss">Il te manque {nf(miss)} pièces</p>}
+      {!owned && session?.profile && miss > 0 && <p className="miss">Il te manque {nf(miss)} jetons</p>}
       {error && <p className="miss">{error}</p>}
       {confirm && !owned && (
         <div className="confirm shop-confirm">

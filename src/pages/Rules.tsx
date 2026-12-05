@@ -82,10 +82,10 @@ export default function Rules() {
         </section>
 
         <section className="card">
-          <h2>Pièces</h2>
-          <p>Les pièces servent à acheter des bannières dans la boutique. Pas de vrai argent : tout se gagne en jouant.</p>
-          <p className="example">Tu peux poster autant de temps que tu veux. Seules les 5 premières améliorations de la journée rapportent 15 pièces (tous circuits confondus) ; les médailles, elles, sont toujours payées.</p>
-          <p className="example">Une médaille donne aussi les pièces de celles en dessous : un Diamant du premier coup rapporte 10 + 25 + 50 + 100 = 185 pièces. Si tu passes ensuite d'Or à Diamant, tu touches les 100 qui manquent.</p>
+          <h2>Jetons</h2>
+          <p>Les jetons servent à acheter des bannières dans la boutique. Pas de vrai argent : tout se gagne en jouant.</p>
+          <p className="example">Tu peux poster autant de temps que tu veux. Seules les 5 premières améliorations de la journée rapportent 15 jetons (tous circuits confondus) ; les médailles, elles, sont toujours payées.</p>
+          <p className="example">Une médaille donne aussi les jetons de celles en dessous : un Diamant du premier coup rapporte 10 + 25 + 50 + 100 = 185 jetons. Si tu passes ensuite d'Or à Diamant, tu touches les 100 qui manquent.</p>
           <table className="table small-table">
             <tbody>
               {COINS.map(([what, much]) => (
@@ -101,7 +101,7 @@ export default function Rules() {
         <ul className="plain">
           <li>Hors du top 10, ton temps est publié tout de suite. La photo est facultative.</li>
           <li>Pour entrer dans le top 10 d'un circuit, une photo est obligatoire. Le temps est publié après vérification.</li>
-          <li>Une vidéo n'est jamais obligatoire. Le staff regarde chaque vidéo avant de la publier, et les 10 pièces arrivent une fois la vidéo validée.</li>
+          <li>Une vidéo n'est jamais obligatoire. Le staff regarde chaque vidéo avant de la publier, et les 10 jetons arrivent une fois la vidéo validée.</li>
           <li><b>Interdit : utiliser des bugs ou des glitches du jeu.</b> Un temps obtenu avec un bug est supprimé, et le compte peut être banni.</li>
           <li>Un seul compte par joueur : ton code ami Switch ne peut servir qu'à un compte. Les doubles comptes et les faux temps sont exclus.</li>
           <li>Tu peux changer de pseudo une fois tous les 3 mois, pour que chacun s'y retrouve dans les classements.</li>

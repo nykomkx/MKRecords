@@ -1,5 +1,5 @@
 /* Coffre de fidélité et bouton son, en haut à côté du porte-monnaie (Nicolas, 2026-12-05).
-   Le coffre brille quand les pièces du jour sont prêtes ; on le touche, une grande fenêtre s'ouvre sur place
+   Le coffre brille quand les jetons du jour sont prêtes ; on le touche, une grande fenêtre s'ouvre sur place
    (pas de nouvelle page) avec la série en cours, la frise des 7 jours et les paliers. */
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -38,8 +38,8 @@ export function LoyaltyChest() {
       <button
         className={`chest-btn${ready ? ' ready' : ''}`}
         onClick={() => { play('open'); setOpen(true) }}
-        title={ready ? 'Tes pièces du jour t’attendent !' : 'Ta fidélité'}
-        aria-label={ready ? 'Coffre du jour : pièces à récupérer' : 'Coffre de fidélité'}
+        title={ready ? 'Tes jetons du jour t’attendent !' : 'Ta fidélité'}
+        aria-label={ready ? 'Coffre du jour : jetons à récupérer' : 'Coffre de fidélité'}
       >
         <ChestIcon />
         {ready && <span className="chest-dot" aria-hidden />}
@@ -67,7 +67,7 @@ function LoyaltyWindow({ onClose }: { onClose: () => void }) {
   // Frise des 7 jours : jours de visite de la semaine en cours (le 7e jour rapporte le bonus).
   const todayIdx = weekPos(loyalty.streak)
   const done = ready ? todayIdx - 1 : todayIdx
-  // Palier en cours : celui d'aujourd'hui tant que les pièces ne sont pas prises, sinon le suivant.
+  // Palier en cours : celui d'aujourd'hui tant que les jetons ne sont pas pris, sinon le suivant.
   const goal = MILESTONES.find((m) => (ready ? m.days >= loyalty.totalDays : m.days > loyalty.totalDays)) ?? MILESTONES[MILESTONES.length - 1]
   const pct = Math.min(100, (loyalty.totalDays / goal.days) * 100)
 
@@ -100,7 +100,7 @@ function LoyaltyWindow({ onClose }: { onClose: () => void }) {
             </>
           )}
         </div>
-        <h2 id="loy-title">{ready ? 'Coffre du jour' : gain ? <span className="loy-won"><Coin size={26} /> +{gain} pièces</span> : 'À demain !'}</h2>
+        <h2 id="loy-title">{ready ? 'Coffre du jour' : gain ? <span className="loy-won"><Coin size={26} /> +{gain} jetons</span> : 'À demain !'}</h2>
         <p className="loy-sub"><b>{loyalty.streak} jour{loyalty.streak > 1 ? 's' : ''}</b> de suite</p>
 
         <ol className="loy-week" aria-label="Ta semaine">
@@ -118,10 +118,10 @@ function LoyaltyWindow({ onClose }: { onClose: () => void }) {
 
         {ready ? (
           <button className="btn loy-claim" onClick={claim} disabled={busy}>
-            <Coin size={20} /> Récupérer {coins} pièces
+            <Coin size={20} /> Récupérer {coins} jetons
           </button>
         ) : (
-          <p className="loy-next">Reviens demain pour <b>+{tomorrow} pièces</b></p>
+          <p className="loy-next">Reviens demain pour <b>+{tomorrow} jetons</b></p>
         )}
         {error && <p className="notice error">{error}</p>}
 

@@ -66,7 +66,7 @@ export default function Submit() {
   useEffect(() => setMismatchOk(false), [timeMs])
   const me = session?.profile?.id
 
-  // Mon meilleur temps actuel sur ce circuit (pour ne donner les pièces d'une médaille qu'une fois).
+  // Mon meilleur temps actuel sur ce circuit (pour ne donner les jetons d'une médaille qu'une fois).
   useEffect(() => {
     setMyBest(null)
     if (!courseId || !me) return
@@ -271,7 +271,7 @@ export default function Submit() {
                 <div>
                   <strong>{rank === 1 && medal.id === 'diamant' ? 'Nouveau record de France !' : `Médaille ${medal.name}${rank ? ` · n°${rank}` : ''}`}</strong>
                   <small>{needsProof ? 'Top 10 : la photo est obligatoire.' : 'Publié tout de suite.'}</small>
-                  <span className="gain"><span className="coin" />+{nf(total)} pièces</span>
+                  <span className="gain"><span className="coin" />+{nf(total)} jetons</span>
                 </div>
               </>
             )}
@@ -280,7 +280,7 @@ export default function Submit() {
 
         <section className="card step">
           <div className="step-label">
-            <b>3</b> Preuves {needsProof ? <em className="req">photo obligatoire</em> : <em className="opt">photo facultative</em>} <span className="bonus"><span className="coin" />+{PHOTO_COINS} pièces</span>
+            <b>3</b> Preuves {needsProof ? <em className="req">photo obligatoire</em> : <em className="opt">photo facultative</em>} <span className="bonus"><span className="coin" />+{PHOTO_COINS} jetons</span>
           </div>
           <label className="upload">
             <input type="file" accept="image/*" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
@@ -302,10 +302,10 @@ export default function Submit() {
           )}
           <ProofExample compact />
           <label className="video-label" htmlFor="video">
-            Lien vidéo <em className="opt">facultatif</em> <span className="bonus"><span className="coin" />+{VIDEO_COINS} pièces</span>
+            Lien vidéo <em className="opt">facultatif</em> <span className="bonus"><span className="coin" />+{VIDEO_COINS} jetons</span>
           </label>
           <input id="video" type="url" placeholder="https://youtu.be/…" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
-          <p className="hint">Le staff regarde chaque vidéo avant de la publier. Les {VIDEO_COINS} pièces arrivent une fois la vidéo validée, à la place des {PHOTO_COINS} de la photo. Les preuves rapportent seulement quand le temps rapporte.</p>
+          <p className="hint">Le staff regarde chaque vidéo avant de la publier. Les {VIDEO_COINS} jetons arrivent une fois la vidéo validée, à la place des {PHOTO_COINS} de la photo. Les preuves rapportent seulement quand le temps rapporte.</p>
         </section>
 
         {error && <p className="notice error">{error}</p>}
@@ -360,7 +360,7 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
             <div className="line" key={label}><span>{label}</span><span>+{nf(n)}</span></div>
           ))}
           {pending && (
-            <div className="line wait"><span>Top 10 : ta photo va être vérifiée. Les pièces arrivent une fois le temps validé.</span></div>
+            <div className="line wait"><span>Top 10 : ta photo va être vérifiée. Les jetons arrivent une fois le temps validé.</span></div>
           )}
           {win.video && (
             <div className="line wait"><span>Lien vidéo · en vérification par le staff</span><span>+{VIDEO_COINS} plus tard</span></div>

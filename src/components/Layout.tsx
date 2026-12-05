@@ -81,7 +81,7 @@ function LayoutInner() {
             <Link to="/connexion" className="me" onClick={close}>Connexion</Link>
           )}
           {wallet && (
-            <Link to="/boutique" className="wallet-pill" onClick={close} title={`${wallet.coins.toLocaleString('fr-FR')} pièces : dépense-les en boutique`}>
+            <Link to="/boutique" className="wallet-pill" onClick={close} title={`${wallet.coins.toLocaleString('fr-FR')} jetons : dépense-les en boutique`}>
               <Coin /> <span className="wnum">{shortCoins(wallet.coins)}</span>
             </Link>
           )}
@@ -128,7 +128,7 @@ function NavIcon({ d }: { d: string }) {
   return <svg className="nav-ico" viewBox="0 0 24 24" aria-hidden><path d={d} /></svg>
 }
 
-/** Pièces en court dans la barre du haut, 3 chiffres au plus (Nicolas, 2026-12-05) : 900, 9,8K, 49K, 1,2M.
+/** Jetons en court dans la barre du haut, 3 chiffres au plus (Nicolas, 2026-12-05) : 900, 9,8K, 49K, 1,2M.
  *  Toujours arrondi vers le bas (on n'affiche jamais plus que ce qu'on a). Le nombre exact est dans la bulle et en boutique. */
 export function shortCoins(n: number): string {
   const fmt = (v: number, unit: string) => {

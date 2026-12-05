@@ -132,7 +132,7 @@ export default function Moderation() {
       </>}
 
       <h2 className="shop-title">Vidéos à vérifier</h2>
-      <p className="lead">Le lien n'est montré aux autres joueurs qu'une fois validé. Valider donne 10 pièces au joueur ; refuser retire le lien.</p>
+      <p className="lead">Le lien n'est montré aux autres joueurs qu'une fois validé. Valider donne 10 jetons au joueur ; refuser retire le lien.</p>
       {!videos.data ? (
         <Loading error={videos.error} />
       ) : videos.data.length === 0 ? (
@@ -159,7 +159,7 @@ export default function Moderation() {
       <h2 className="shop-title">Joueurs</h2>
       <p className="lead">
         <b>Renommer</b> : pour un pseudo inapproprié qui a passé le filtre. Il devient « Pilote-… » tout de suite et le joueur doit en choisir
-        un nouveau (ses temps et ses pièces ne bougent pas).<br />
+        un nouveau (ses temps et ses jetons ne bougent pas).<br />
         <b>Bannir</b> : pour un tricheur (bug, glitch, faux temps, double compte). Le joueur disparaît des classements tout de suite et ne peut
         plus rien envoyer ni acheter. {isAdmin
           ? 'Quand un modérateur bannit quelqu’un, c’est toi qui décides ensuite : garder ou annuler.'

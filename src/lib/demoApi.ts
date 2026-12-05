@@ -89,7 +89,7 @@ export function createDemoApi(): Api {
     ['p29', { reason: 'Raccourci avec un glitch sur Plage Koopa, visible sur sa vidéo.', by: 'Volt', at: new Date(Date.now() - 2 * 3600_000).toISOString(), confirmed: false }],
   ])
   for (const id of bans.keys()) { const p = data.players.find((x) => x.id === id); if (p) p.banned = true }
-  // Porte-monnaie de démo : on part de 10 000 pièces pour pouvoir essayer la boutique.
+  // Porte-monnaie de démo : on part de 10 000 jetons pour pouvoir essayer la boutique.
   const purse = { bonus: 10000, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], claimedDay: '', daily: 0,
     bought: [] as { bannerId: string; boughtAt: string }[], titles: [] as string[], claimed: new Set<string>(), title: null as string | null, showcase: [] as string[],
     events: {} as Record<string, Set<string>>, secrets: new Set<string>(), selfViews: 0, bannerChanges: 0 }
@@ -277,7 +277,7 @@ export function createDemoApi(): Api {
       const w = wallet()
       if (w.owned.includes(id)) throw new ApiError('Tu as déjà cette bannière.')
       if (w.coursesPlayed < MIN_COURSES[b.rar]) throw new ApiError(`Il faut un temps sur ${MIN_COURSES[b.rar]} circuits pour l’acheter.`)
-      if (w.coins < PRICE[b.rar]) throw new ApiError('Pas assez de pièces.')
+      if (w.coins < PRICE[b.rar]) throw new ApiError('Pas assez de jetons.')
       purse.spent += PRICE[b.rar]
       purse.owned.push(id)
       purse.bought.push({ bannerId: id, boughtAt: new Date().toISOString() })
@@ -290,7 +290,7 @@ export function createDemoApi(): Api {
       const w = wallet()
       if (w.titles.includes(courseId)) throw new ApiError('Tu as déjà ce titre.')
       if (!w.played.includes(courseId)) throw new ApiError('Poste d’abord un temps sur ce circuit.')
-      if (w.coins < TITLE_PRICE) throw new ApiError('Pas assez de pièces.')
+      if (w.coins < TITLE_PRICE) throw new ApiError('Pas assez de jetons.')
       purse.spent += TITLE_PRICE
       purse.titles.push(courseId)
       notify()
@@ -452,7 +452,7 @@ export function createDemoApi(): Api {
     },
   }
 
-  // Aperçu (demande de Nicolas, 2026-12-04) : on arrive déjà connecté en tant que Nyko, avec beaucoup de pièces,
+  // Aperçu (demande de Nicolas, 2026-12-04) : on arrive déjà connecté en tant que Nyko, avec beaucoup de jetons,
   // un temps sur les 48 circuits, une partie des bannières et des titres, et une série de visites.
   // Le reste de la boutique reste à acheter pour pouvoir tester. « Se déconnecter » marche toujours.
   session = { userId: ME, email: null, profile: null }

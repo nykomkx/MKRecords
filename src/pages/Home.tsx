@@ -23,7 +23,7 @@ export default function Home() {
           <p className="eyebrow">Classement francophone<br />contre-la-montre <Champi spot="accueil" /></p>
           <h1 className="sr-only">MK Records, le classement contre-la-montre de Mario Kart World</h1>
           <p className="lead">
-            Poste tes meilleurs temps sur Mario Kart World, décroche des médailles, gagne des pièces
+            Poste tes meilleurs temps sur Mario Kart World, décroche des médailles, gagne des jetons
             et débloque des récompenses.
           </p>
           <div className="hero-actions">
@@ -87,7 +87,7 @@ export default function Home() {
             <b>Décroche des médailles</b> sur chaque circuit, de Fer à Diamant, selon ton écart avec le record de France.
           </li>
           <li>
-            <b>Gagne des pièces</b> et débloque des récompenses.
+            <b>Gagne des jetons</b> et débloque des récompenses.
           </li>
         </ol>
       </section>
