@@ -49,6 +49,8 @@ export default function Submit() {
   const [photoBusy, setPhotoBusy] = useState(false)
   const [photoTimes, setPhotoTimes] = useState<PhotoTimes | null>(null) // temps lus sur la photo
   const [reading, setReading] = useState(false)
+  const readPromise = useRef<Promise<PhotoTimes> | null>(null)
+  const [waitRead, setWaitRead] = useState(false)
   const [mismatchOk, setMismatchOk] = useState(false)
   const readId = useRef(0)
   const [cropping, setCropping] = useState<{ img: Source; url: string } | null>(null)
@@ -127,7 +129,9 @@ export default function Submit() {
       setPhotoTimes(null)
       setMismatchOk(false)
       setReading(true)
-      void readTimes(blob).then((t) => {
+      const pr = readTimes(blob)
+      readPromise.current = pr
+      void pr.then((t) => {
         if (readId.current !== id) return
         setPhotoTimes(t)
         setReading(false)
@@ -146,7 +150,6 @@ export default function Submit() {
   }
 
   const photoMatch = photo ? matchesPhoto(photoTimes, timeMs) : null
-  const askMismatch = photoMatch === false && !mismatchOk
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -157,7 +160,15 @@ export default function Submit() {
     if (needsProof && !photo) return setError('Ce temps entre dans le top 10 : ajoute une photo de l’écran du circuit (menu du contre-la-montre).')
     const video = videoUrl.trim()
     if (video && !/^https:\/\//.test(video)) return setError('Le lien vidéo doit commencer par https://')
-    if (askMismatch) return setError('Attention : le temps ne correspond pas à la photo. Vérifie-le, ou touche « Envoyer quand même ».')
+    // La lecture de la photo n'est pas finie : on l'attend avant d'envoyer, sinon la vérification serait sautée.
+    let match = photoMatch
+    if (photo && reading && readPromise.current && !mismatchOk) {
+      setWaitRead(true)
+      const t = await readPromise.current
+      setWaitRead(false)
+      match = matchesPhoto(t, timeMs)
+    }
+    if (match === false && !mismatchOk) return setError('Attention : le temps ne correspond pas à la photo. Vérifie-le, ou touche « Envoyer quand même ».')
     setBusy(true)
     try {
       const result = await api.submitTime({ courseId, timeMs, photo, videoUrl: video || null })
@@ -298,7 +309,7 @@ export default function Submit() {
         </section>
 
         {error && <p className="notice error">{error}</p>}
-        <button className="btn btn-primary btn-lg send" disabled={busy || photoBusy}>{busy ? 'Envoi…' : 'Envoyer mon temps'}</button>
+        <button className="btn btn-primary btn-lg send" disabled={busy || photoBusy || waitRead}>{waitRead ? 'Lecture de la photo…' : busy ? 'Envoi…' : 'Envoyer mon temps'}</button>
       </form>
 
       {win && <WinScreen win={win} onAgain={again} />}
