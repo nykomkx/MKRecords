@@ -159,7 +159,7 @@ export function formatTimeInput(input: string): string {
 }
 
 /** Longueur maximale d'un pseudo (Nicolas, 2026-12-05) : au-delà, ça déborde sur téléphone. */
-export const PSEUDO_MAX = 16
+export const PSEUDO_MAX = 14
 
 /** Changement de pseudo : une fois tous les 3 mois (la base fait la même vérification). */
 export function nextPseudoChange(changedAt: string | null | undefined): Date | null {

@@ -1266,7 +1266,7 @@ input:disabled { opacity: 0.7; }
 .equip-done { font-weight: 800; font-size: 14px; color: #0b7a55; }
 @media (max-width: 640px) { .shop-grid .eq-long { display: none; } }
 
-/* Pseudos longs (Nicolas, 2026-12-05) : 16 caractères maximum, et rien ne déborde jamais.
+/* Pseudos longs (Nicolas, 2026-12-05) : 14 caractères maximum, et rien ne déborde jamais.
    - Classements : le pseudo est coupé avec « … » pour que le temps reste toujours visible (pseudo entier au survol).
    - Barre du haut : la pastille rétrécit avec « … » au lieu de faire passer la barre sur deux lignes.
    - Profil : pseudo toujours entier, la police rétrécit toute seule pour les pseudos longs. */
