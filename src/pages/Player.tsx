@@ -110,7 +110,7 @@ export default function Player() {
             </div>
             <div className="hp-who">
               <h1>
-                {player.pseudo}
+                <span className="hp-name" style={{ ['--len' as string]: Math.max(player.pseudo.length, 6) }}>{player.pseudo}</span>
                 {rank && <span className="hp-rank" title={rank.label}>#{rank.n}</span>}
                 <Champi spot="profil" />
               </h1>

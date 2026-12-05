@@ -117,7 +117,7 @@ export function LevelChip({ xp }: { xp: number }) {
 export function PlayerLink({ id, pseudo, country, xp }: { id: string; pseudo: string; country: string; xp?: number }) {
   return (
     <Link to={`/joueur/${id}`} className="player-link">
-      <span className="pseudo">{pseudo}</span>
+      <span className="pseudo" title={pseudo}>{pseudo}</span>
       {xp !== undefined && <LevelChip xp={xp} />}
     </Link>
   )
