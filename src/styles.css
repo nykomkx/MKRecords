@@ -1191,7 +1191,7 @@ input:disabled { opacity: 0.7; }
 .tshop .tdone::before { content: '✓ '; }
 @media (max-width: 640px) { .shop-grid .shop-owned { font-size: 0; } .shop-grid .shop-owned::before { content: '✓ À toi'; font-size: 12px; } }
 /* Porte-monnaie centré sur la hauteur des lettres de « Boutique » (et pas sur la boîte du titre) */
-.page-head.shop-top .wallet-big { position: relative; top: 0; }
+.page-head.shop-top .wallet-big { position: relative; top: -1px; }
 @media (max-width: 640px) { .page-head.shop-top .wallet-big { top: -1px; } }
 /* Titres en boutique : tous communs → cadre gris des communes (la couleur du cadre = la rareté, comme les bannières).
    Les couleurs de la coupe restent dans la plaque. */
