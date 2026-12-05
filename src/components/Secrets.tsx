@@ -16,7 +16,12 @@ interface SecretsCtx {
 const Ctx = createContext<SecretsCtx>({ unlock: () => {}, champiSpots: [], findChampi: () => {}, toast: () => {} })
 export const useSecrets = () => useContext(Ctx)
 
-export const CHAMPI_SPOTS = ['accueil', 'classement', 'circuits', 'circuit', 'regles', 'collection', 'profil', 'poster', 'pied'] as const
+/** Réglages de rareté des surprises (voir la carte du 2026-12-05). */
+export const CHAMPI_PER_DAY = 1
+export const CHAMPI_DAY_CHANCE = 1
+export const BOO_CHANCE = 1 / 200
+
+export const CHAMPI_SPOTS = ['accueil', 'classement', 'circuits', 'circuit', 'regles', 'boutique', 'collection', 'profil', 'poster', 'pied'] as const
 
 const parisToday = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
 function seeded(str: string) {
@@ -65,13 +70,15 @@ export function SecretsProvider({ children }: { children: ReactNode }) {
     setMsg(`Exploit secret débloqué : ${SUCCESS_BY_ID[id]?.name ?? id} !`)
   }, [me, loaded, found])
 
-  // 3 cachettes par joueur, différentes chaque jour, tant que les 3 champignons ne sont pas trouvés.
+  // Rareté (Nicolas, 2026-12-05 : « beaucoup plus rare ») : 1 seul champignon caché par jour, à une place différente chaque jour,
+  // et seulement certains jours (CHAMPI_DAY_CHANCE), tant que les 3 champignons ne sont pas trouvés.
   const champiSpots = useMemo(() => {
-    if (!me || champis >= 3) return []
+    if (!me || champis >= 3 || todayFound.length >= CHAMPI_PER_DAY) return []
     const r = seeded(me + day)
+    if (r() >= CHAMPI_DAY_CHANCE) return []
     const pool = [...CHAMPI_SPOTS]
     const picked: string[] = []
-    while (picked.length < 3 - champis + todayFound.length && pool.length) picked.push(pool.splice(Math.floor(r() * pool.length), 1)[0])
+    while (picked.length < CHAMPI_PER_DAY && pool.length) picked.push(pool.splice(Math.floor(r() * pool.length), 1)[0])
     return picked.filter((s) => !todayFound.includes(s))
   }, [me, day, champis, todayFound])
 
@@ -115,7 +122,7 @@ export function Champi({ spot }: { spot: (typeof CHAMPI_SPOTS)[number] }) {
   )
 }
 
-/** Boo : apparaît rarement (environ une page sur 50) pour les joueurs connectés. */
+/** Boo : apparaît rarement (BOO_CHANCE par page) pour les joueurs connectés. */
 function Boo() {
   const { unlock } = useSecrets()
   const { session } = useSession()
@@ -123,7 +130,7 @@ function Boo() {
   const [show, setShow] = useState<{ x: number; y: number } | null>(null)
   useEffect(() => {
     if (!session?.profile) return setShow(null)
-    setShow(Math.random() < 0.02 ? { x: 8 + Math.random() * 80, y: 30 + Math.random() * 50 } : null)
+    setShow(Math.random() < BOO_CHANCE ? { x: 8 + Math.random() * 80, y: 30 + Math.random() * 50 } : null)
   }, [loc.pathname, session?.profile])
   if (!show) return null
   return (
