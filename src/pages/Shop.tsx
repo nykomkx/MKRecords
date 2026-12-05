@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import { Banner } from '../components/Banner'
 import { Coin, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
-import { formatLeft, MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
+import { formatShort, MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
 import { Champi } from '../components/Secrets'
-import { TitleShop } from '../components/TitleShop'
+import { Timer, TitleShop } from '../components/TitleShop'
 import { play } from '../lib/sound'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
@@ -35,7 +35,7 @@ export default function Shop() {
         </div>
         {wallet ? (
           <span className="wallet-big" title="Tes pièces">
-            <Coin size={22} /> <span className="wnum">{nf(wallet.coins)} <small>pièces</small></span>
+            <Coin size={18} /> <span className="wnum">{nf(wallet.coins)}</span>
           </span>
         ) : (
           !session?.profile && <Link to="/connexion" className="btn btn-primary">Connecte-toi pour acheter</Link>
@@ -54,11 +54,11 @@ export default function Shop() {
       {tab === 'titles' ? <TitleShop now={now} /> : <>
       <div className="timers">
         {/* Une seule pastille quand tout change en même temps (Nicolas, 2026-12-04) */}
-        {formatLeft(clock.leftDay) === formatLeft(clock.leftHalf) ? (
-          <span>Nouvelle boutique dans <b>{formatLeft(clock.leftDay)}</b></span>
+        {formatShort(clock.leftDay) === formatShort(clock.leftHalf) ? (
+          <Timer label="Nouvelle boutique" ms={clock.leftDay} />
         ) : (<>
-          <span>Nouvelles bannières dans <b>{formatLeft(clock.leftHalf)}</b></span>
-          <span>Nouvelles vedettes dans <b>{formatLeft(clock.leftDay)}</b></span>
+          <Timer label="Bannières" ms={clock.leftHalf} />
+          <Timer label="Vedettes" ms={clock.leftDay} />
         </>)}
         {mythic && (
           <a className="myth-pill" href="#mythique" onClick={(e) => { e.preventDefault(); document.getElementById('mythique')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
@@ -169,3 +169,4 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
     </article>
   )
 }
+
