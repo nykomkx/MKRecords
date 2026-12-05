@@ -1088,3 +1088,7 @@ input:disabled { opacity: 0.7; }
   .nav-me .me.me-pill { padding-top: 0; padding-bottom: 0; }
   .chest-btn, .sound-btn { width: 28px; }
 }
+/* Coffre ouvert : le couvercle ne doit jamais être coupé ; le gain passe dans le titre (Nicolas, 2026-12-05) */
+.chest-svg { overflow: visible; }
+.loy-chest.burst { margin-top: 10px; }
+.loy-won { display: inline-flex; align-items: center; gap: 8px; color: #e08a00; animation: winUp .45s both; }

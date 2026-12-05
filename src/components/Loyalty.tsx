@@ -97,11 +97,10 @@ function LoyaltyWindow({ onClose }: { onClose: () => void }) {
           {gain !== null && (
             <>
               {Array.from({ length: 8 }, (_, i) => <span key={i} className="loy-coin" style={{ ['--a' as string]: `${i * 45}deg` }}><Coin size={18} /></span>)}
-              <span className="loy-gain">+{gain}</span>
             </>
           )}
         </div>
-        <h2 id="loy-title">{ready ? 'Coffre du jour' : gain ? 'Pièces récupérées !' : 'À demain !'}</h2>
+        <h2 id="loy-title">{ready ? 'Coffre du jour' : gain ? <span className="loy-won"><Coin size={26} /> +{gain} pièces</span> : 'À demain !'}</h2>
         <p className="loy-sub"><b>{loyalty.streak} jour{loyalty.streak > 1 ? 's' : ''}</b> de suite</p>
 
         <ol className="loy-week" aria-label="Ta semaine">
