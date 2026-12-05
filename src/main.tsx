@@ -2,7 +2,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { useEffect } from 'react'
 import { HashRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { NotFound } from './components/Secrets'
+import { NotFound, UrlBug } from './components/Secrets'
 import Layout from './components/Layout'
 import { SessionProvider, WalletProvider } from './components/common'
 import Home from './pages/Home'
@@ -24,6 +24,9 @@ import { api } from './lib/api'
 // Retour de Discord ou du lien e-mail : la connexion arrive dans l'adresse (#access_token=…),
 // là où le site range aussi ses pages. On affiche l'accueil pendant que Supabase lit la connexion,
 // puis on remet l'adresse propre (sinon « Page introuvable », vu sur téléphone).
+// Exploit secret « URLbug » (Nicolas, 2026-12-05) : taper mkrecords.fr/urlbug mène à la page cachée.
+if (/^\/urlbug\/?$/i.test(window.location.pathname)) window.history.replaceState(null, '', '/#/urlbug')
+
 const AUTH_IN_URL = /(^|[#&/])(access_token|refresh_token|error_description|error_code)=/
 function CatchAll() {
   const loc = useLocation()
@@ -58,6 +61,7 @@ const render = () => ReactDOM.createRoot(document.getElementById('root')!).rende
             <Route path="regles" element={<Rules />} />
             <Route path="boutique" element={<Shop />} />
             <Route path="collection" element={<Collection />} />
+            <Route path="urlbug" element={<UrlBug />} />
             <Route path="*" element={<CatchAll />} />
           </Route>
         </Routes>

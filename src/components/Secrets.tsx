@@ -160,12 +160,23 @@ export function useLogoClicks() {
 }
 
 export function NotFound() {
-  const { unlock } = useSecrets()
-  useEffect(() => unlock('egare'), [unlock])
   return (
     <section className="card">
       <h1>Page introuvable</h1>
       <p>Tu as pris un mauvais raccourci : cette page n’existe pas.</p>
+      <Link to="/" className="btn btn-primary">Retour à l’accueil</Link>
+    </section>
+  )
+}
+
+/** Page cachée /urlbug : débloque l'exploit secret « URLbug » (id gardé : egare). */
+export function UrlBug() {
+  const { unlock } = useSecrets()
+  useEffect(() => unlock('egare'), [unlock])
+  return (
+    <section className="card">
+      <h1>URLbug</h1>
+      <p>Bien joué, tu as trouvé l’adresse secrète&nbsp;!</p>
       <Link to="/" className="btn btn-primary">Retour à l’accueil</Link>
     </section>
   )
