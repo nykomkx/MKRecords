@@ -39,13 +39,6 @@ export function TitleShop({ now }: { now: number }) {
           )
         })}
       </div>
-
-      <div className="odds card">
-        <b>Comment marchent les titres</b>
-        <span>4 titres en vente, les mêmes pour tout le monde. Ils changent à 8 h et à 15 h.</span>
-        <span>Les 48 titres passent tous une fois tous les 6 jours, dans un ordre tiré au hasard.</span>
-        <span>Pour en acheter un, il faut avoir posté un temps sur son circuit. Sinon, il est verrouillé : touche-le pour aller au circuit.</span>
-      </div>
     </div>
   )
 }
@@ -101,7 +94,7 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
           <span className="price-pill"><Coin size={14} /> {TITLE_PRICE}</span>
         ) : confirm ? (
           <span className="confirm">
-            <button className="buy" disabled={busy} onClick={buy}>{busy ? '…' : `Acheter`}</button>
+            <button className="buy" disabled={busy} onClick={buy}>{busy ? '…' : <>Acheter <Coin size={14} /> {TITLE_PRICE}</>}</button>
             <button className="btn btn-ghost" onClick={() => setConfirm(false)}>Annuler</button>
           </span>
         ) : (

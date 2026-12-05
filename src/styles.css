@@ -1117,3 +1117,19 @@ input:disabled { opacity: 0.7; }
 .shop-title .timer svg { color: #ff2d55; flex: none; }
 .shop-title .timer b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
 .shop-title small { display: block; margin: 4px 0 0; }
+
+/* Prix et bouton d'achat au style du porte-monnaie : blanc, fin contour doré (Nicolas, 2026-12-05) */
+.price-pill, .shop-confirm .buy, .tfoot .buy { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1.5px #ffc81e; font-family: var(--font-body); font-weight: 800; font-style: normal; }
+.buy-pill:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px #ffb000, 0 3px 8px rgba(255, 184, 31, .3); }
+.buy-pill.on { box-shadow: inset 0 0 0 2px #ffb000, 0 0 0 3px rgba(255, 200, 30, .25); }
+.buy-pill.poor, .buy-pill:disabled { filter: none; opacity: .5; box-shadow: inset 0 0 0 1.5px var(--line); }
+.shop-confirm .buy, .tfoot .buy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; font-size: 14px; }
+.shop-confirm .buy:active, .tfoot .buy:active { transform: translateY(1px); box-shadow: inset 0 0 0 2px #ffb000; }
+.shop-confirm .buy:not(:disabled):hover, .tfoot .buy:not(:disabled):hover { box-shadow: inset 0 0 0 2px #ffb000, 0 3px 8px rgba(255, 184, 31, .3); }
+/* Étiquettes Possédée / Nouveau plus petites, pour ne pas cacher la bannière */
+.own-tag { top: 16px; right: 16px; font-size: 8px; padding: 1px 5px; border-radius: 4px; letter-spacing: .04em; }
+.own-tag.no { box-shadow: 0 0 6px rgba(255, 46, 126, .45); }
+.tplate-tag { top: 5px; right: 5px; font-size: 8px; padding: 1px 5px; border-radius: 4px; }
+.tplate-tag.new { box-shadow: 0 0 6px rgba(255, 46, 126, .45); }
+.tplate-tag.lockd { font-size: 9.5px; }
+.shop-confirm .btn-ghost, .tfoot .confirm .btn { height: 32px; padding: 0 14px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1.5px var(--line); border: 0; color: var(--muted); background: #fff; }

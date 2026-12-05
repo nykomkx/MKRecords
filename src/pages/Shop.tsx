@@ -84,16 +84,6 @@ export default function Shop() {
         </>
       )}
 
-      <div className="odds card">
-        <b>Comment marche la boutique</b>
-        <span>Les trésors du jour changent chaque matin à 8 h : 2 épiques chaque jour, une légendaire un jour sur deux. L’arrivage change à 8 h et à 15 h. C'est tiré au hasard, mais aucune bannière ne reste absente trop longtemps :</span>
-        <span><i className="rar-dot commun" />Commune : <b>17 %</b> de chances à chaque changement, revient au plus tard en 10 jours</span>
-        <span><i className="rar-dot rare" />Rare : <b>11 %</b> à chaque changement, au plus tard en 10 jours</span>
-        <span><i className="rar-dot epique" />Épique : <b>17 %</b> par jour, au plus tard en 12 jours</span>
-        <span><i className="rar-dot legendaire" />Légendaire : <b>12 %</b> par jour, au plus tard en 2 semaines</span>
-        <span><i className="rar-dot mythique" />Mythique : une seule à la fois, environ <b>1 jour par semaine</b> (jamais plus de 12 jours sans). Chacune revient au plus tard en 1 mois</span>
-        <span>Pas de vrai argent : les pièces se gagnent seulement en jouant. <Link to="/regles">Comment gagner des pièces</Link></span>
-      </div>
       </>}
     </div>
   )
@@ -155,7 +145,7 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
       {error && <p className="miss">{error}</p>}
       {confirm && !owned && (
         <div className="confirm shop-confirm">
-          <button className="buy" disabled={busy} onClick={buy}>{busy ? '…' : `Acheter pour ${nf(price)}`}</button>
+          <button className="buy" disabled={busy} onClick={buy}>{busy ? '…' : <>Acheter <Coin size={14} /> {nf(price)}</>}</button>
           <button className="btn btn-ghost" onClick={() => setConfirm(false)}>Annuler</button>
         </div>
       )}
