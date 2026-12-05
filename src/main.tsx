@@ -18,8 +18,9 @@ import Shop from './pages/Shop'
 import Collection from './pages/Collection'
 import './banners.css'
 import './styles.css'
+import { api } from './lib/api'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const render = () => ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <SessionProvider>
       <WalletProvider>
@@ -47,3 +48,18 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </SessionProvider>
   </React.StrictMode>,
 )
+
+// Retour de Discord ou du lien e-mail : la connexion arrive dans l'adresse (#access_token=…).
+// Le site range ses pages après le # aussi : on laisse d'abord Supabase lire la connexion,
+// puis on remet l'adresse sur l'accueil, sinon on tombe sur « Page introuvable » (souci vu sur téléphone).
+const AUTH_IN_URL = /(^|[#&/])(access_token|refresh_token|error_description|error_code)=/
+if (AUTH_IN_URL.test(window.location.hash)) {
+  api.getSession()
+    .catch(() => null)
+    .finally(() => {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + '#/')
+      render()
+    })
+} else {
+  render()
+}
