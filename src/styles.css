@@ -1308,3 +1308,54 @@ input:disabled { opacity: 0.7; }
 .rank.top10 { color: #ff2d55; background: color-mix(in srgb, #ff2d55 9%, transparent); }
 .table tr.is-me { background: color-mix(in srgb, #ff4fa0 14%, transparent); }
 .nav a.active { color: #ff2d55; background: color-mix(in srgb, #ff2d55 9%, transparent); }
+
+/* ==========================================================================
+   Style « Rouge et noir » (choix A de Nicolas, 2026-12-05) : une seule couleur
+   principale (le rouge du logo), du noir pour le reste, boutons plats.
+   Les couleurs vives restent réservées aux médailles, raretés et coupes.
+   ========================================================================== */
+:root { --blue: #ff2d55; --accent: #ff2d55; --ink-btn: #0b0b12; }
+/* Haut de page : fin trait rouge au lieu de la bande arc-en-ciel */
+.topbar::before { height: 0; }
+.topbar { border-bottom: 2px solid #ff2d55; }
+/* Boutons plats, sans épaisseur « jouet » */
+.btn-primary, .btn-hot { background: #ff2d55; color: #fff; box-shadow: 0 6px 16px rgba(255, 45, 85, .22); }
+.btn-primary:active, .btn-hot:active { box-shadow: 0 2px 8px rgba(255, 45, 85, .25); transform: translateY(1px); }
+.btn-primary:hover, .btn-hot:hover { filter: none; background: #f01d47; }
+.btn-ghost { border: 1.5px solid #0b0b12; color: #0b0b12; }
+.btn-ghost:hover { background: #0b0b12; color: #fff; }
+.btn-small { background: #0b0b12; }
+/* Étapes « Comment ça marche » : grand chiffre rouge penché, sans carré de couleur */
+.steps li::before { width: auto; height: auto; margin-bottom: 6px; background: none; color: #ff2d55; font-size: 2rem; font-style: italic; font-weight: 900; line-height: 1; display: block; place-items: initial; border-radius: 0; }
+/* Petits losanges devant les titres de cartes : tous rouges */
+.card-head h2::before { background: #ff2d55; }
+/* Chiffres clés : même couleur pour tous */
+.stat-row .stat, .stat-row .stat:nth-child(n) { --c: #ff2d55; border-top-width: 3px; }
+.hero:not(.hero-gp)::before, .hero:not(.hero-gp)::after { display: none; }
+/* Avatar à initiale : rouge, sans ombre jaune */
+.avatar { background: #ff2d55; box-shadow: none; }
+.hp-avatar { background: conic-gradient(from var(--ang), #ff2d55, #ff4fa0, #0b0b12, #ff2d55); }
+.badge.on { border-color: #ff2d55; }
+/* Bas de page : blanc avec un fin trait gris, boutons réseaux en gris */
+.footer { background: #fff; border-top: 1px solid var(--line); }
+.pill.yt, .pill.tw, .pill.dc { border-color: transparent; background: #f2f2f5; color: #0b0b12; font-weight: 700; }
+.pill.yt::before, .pill.tw::before, .pill.dc::before { content: ''; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; }
+.pill.yt::before { background: #ff0033; } .pill.tw::before { background: #9146ff; } .pill.dc::before { background: #5865f2; }
+.pill.yt:hover, .pill.tw:hover, .pill.dc:hover { background: #0b0b12; color: #fff; }
+/* Petits restes de bleu (retours testeurs, glisser des exploits) */
+.tp-kinds button.on { border-color: #ff2d55; background: #ffeef2; color: #d61f45; }
+.tp-card textarea:focus { border-color: #ff2d55; }
+.fb-kind.idee { background: #ffeef2; color: #d61f45; }
+/* Bandeau d'accueil au même style : plus de route arrondie ni de jaune, boutons plats */
+.hero-gp { padding-bottom: 34px; border-bottom: 3px solid #ff2d55; }
+.hero-gp::before { display: none; }
+.hero-gp .eyebrow { color: rgba(255, 255, 255, .75); letter-spacing: .14em; }
+.hero-gp .btn-hot, .hero-gp .btn-primary { box-shadow: 0 8px 24px rgba(255, 45, 85, .45); }
+.hero-gp .btn-ghost { border-width: 1.5px; }
+.hero-gp .btn-ghost:hover { background: #fff; color: #0b0b12; }
+/* Bandeaux des classements au style « Rouge et noir » : noir avec un trait rouge, comme le bandeau d'accueil ; plus de rose */
+.card-band .card-head, .card-band.band-warm .card-head { background: #0b0b12; border-bottom: 3px solid #ff2d55; }
+.tab-temps[aria-selected='true'], .tab-records[aria-selected='true'], .tab-medailles[aria-selected='true'] { background: #ff2d55; }
+.tab[aria-selected='true'] { box-shadow: 0 6px 16px rgba(255, 45, 85, .22); }
+.tab:hover { border-color: #0b0b12; color: #0b0b12; }
+.table tr.is-me { background: #fff0f3; }
