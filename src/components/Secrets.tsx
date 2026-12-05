@@ -16,10 +16,10 @@ interface SecretsCtx {
 const Ctx = createContext<SecretsCtx>({ unlock: () => {}, champiSpots: [], findChampi: () => {}, toast: () => {} })
 export const useSecrets = () => useContext(Ctx)
 
-/** Réglages de rareté des surprises (voir la carte du 2026-12-05). */
+/** Réglages de rareté des surprises (Nicolas, 2026-12-05 : « très très rare », on peut même ne jamais les voir). */
 export const CHAMPI_PER_DAY = 1
-export const CHAMPI_DAY_CHANCE = 1
-export const BOO_CHANCE = 1 / 200
+export const CHAMPI_DAY_CHANCE = 1 / 3
+export const BOO_CHANCE = 1 / 500
 
 export const CHAMPI_SPOTS = ['accueil', 'classement', 'circuits', 'circuit', 'regles', 'boutique', 'collection', 'profil', 'poster', 'pied'] as const
 
