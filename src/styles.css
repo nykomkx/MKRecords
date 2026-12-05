@@ -1419,3 +1419,9 @@ html.pro { --radius: 12px; }
 /* 12. Étapes « Comment ça marche » : cartes à plat sur fond gris très clair */
 .pro .steps li { background: #f7f7f9; border-color: transparent; }
 @media (max-width: 520px) { .pro .tabs[role='tablist'] .tab { padding: 9px 4px; font-size: .88rem; white-space: nowrap; overflow: visible; text-overflow: clip; } }
+
+/* Logo « Bloc rouge » (Nicolas, 2026-12-05) : plus de 3 traits, « MK » blanc dans une pastille rouge penchée. */
+.logo-word { padding-left: 0 !important; display: inline-flex; align-items: center; white-space: nowrap; }
+.logo-word::before { content: none !important; }
+.logo-mkb { display: inline-block; background: #ff2d55; color: #fff; padding: 0.08em 0.22em 0.1em 0.18em; margin-right: 0.12em; border-radius: 0.12em; transform: skewX(-12deg); }
+.logo-mkb > span { display: inline-block; transform: skewX(12deg); }

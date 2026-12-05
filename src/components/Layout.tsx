@@ -73,7 +73,7 @@ function LayoutInner() {
       <header className="topbar">
         <div className="wrap topbar-inner">
           <Link to="/" className="logo" onClick={() => { close(); logoClick() }}>
-            <span className="logo-word">MK<i>RECORDS</i></span>
+            <span className="logo-word"><span className="logo-mkb"><span>MK</span></span><i>RECORDS</i></span>
           </Link>
           <nav className="nav">
             <NavLink to="/classement" onClick={close}><NavIcon d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />Classements</NavLink>
@@ -125,7 +125,7 @@ function LayoutInner() {
       <footer className="footer">
         <div className="wrap footer-inner">
           <div className="support">
-            <span className="support-title">Envie de soutenir MK Records ? <Champi spot="pied" /></span>
+            <span className="support-title">Envie de soutenir MKRecords ? <Champi spot="pied" /></span>
             <span className="support-text">Le site est gratuit et le restera. Si tu veux me soutenir, viens me faire un petit coucou sur YouTube, Twitch ou Discord&nbsp;! <b className="sign">Nyko</b></span>
             <span className="support-links">
               <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>
