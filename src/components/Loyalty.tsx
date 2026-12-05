@@ -65,12 +65,11 @@ function LoyaltyWindow({ onClose }: { onClose: () => void }) {
   const coins = chestCoins(loyalty.streak, loyalty.totalDays)
   const tomorrow = chestCoins(loyalty.streak + 1, loyalty.totalDays + 1)
   // Frise des 7 jours : jours de visite de la semaine en cours (le 7e jour rapporte le bonus).
-  const hit = MILESTONES.find((m) => m.days === loyalty.totalDays)
   const todayIdx = weekPos(loyalty.streak)
   const done = ready ? todayIdx - 1 : todayIdx
-  const goal = MILESTONES.find((m) => m.days > loyalty.totalDays) ?? MILESTONES[MILESTONES.length - 1]
-  const prev = [...MILESTONES].reverse().find((m) => m.days <= loyalty.totalDays)?.days ?? 0
-  const pct = Math.min(100, ((loyalty.totalDays - prev) / (goal.days - prev)) * 100)
+  // Palier en cours : celui d'aujourd'hui tant que les pièces ne sont pas prises, sinon le suivant.
+  const goal = MILESTONES.find((m) => (ready ? m.days >= loyalty.totalDays : m.days > loyalty.totalDays)) ?? MILESTONES[MILESTONES.length - 1]
+  const pct = Math.min(100, (loyalty.totalDays / goal.days) * 100)
 
   async function claim() {
     setBusy(true)
@@ -102,10 +101,8 @@ function LoyaltyWindow({ onClose }: { onClose: () => void }) {
             </>
           )}
         </div>
-        <h2 id="loy-title">{ready ? 'Ton coffre du jour' : gain ? 'Pièces récupérées !' : 'À demain !'}</h2>
-        <p className="loy-sub">
-          <b>{loyalty.streak} jour{loyalty.streak > 1 ? 's' : ''} de suite</b> · {loyalty.totalDays} jour{loyalty.totalDays > 1 ? 's' : ''} de visite en tout
-        </p>
+        <h2 id="loy-title">{ready ? 'Coffre du jour' : gain ? 'Pièces récupérées !' : 'À demain !'}</h2>
+        <p className="loy-sub"><b>{loyalty.streak} jour{loyalty.streak > 1 ? 's' : ''}</b> de suite</p>
 
         <ol className="loy-week" aria-label="Ta semaine">
           {Array.from({ length: 7 }, (_, i) => {
@@ -113,39 +110,29 @@ function LoyaltyWindow({ onClose }: { onClose: () => void }) {
             const st = n <= done ? 'done' : n === todayIdx && ready ? 'today' : 'next'
             return (
               <li key={n} className={`${st}${n === 7 ? ' big' : ''}`}>
-                <span className="loy-day">{n === 7 ? <ChestIcon size={22} open={st === 'done'} /> : st === 'done' ? '✓' : n}</span>
-                <small>+{n === 7 ? 60 : 10}</small>
+                <span className="loy-day">{st === 'done' ? '✓' : n}</span>
+                {n === 7 && <small>+60</small>}
               </li>
             )
           })}
         </ol>
 
-        {ready && (hit || loyalty.streak % 7 === 0) && (
-          <p className="loy-bonus">
-            {loyalty.streak % 7 === 0 && <span>7<sup>e</sup> jour de suite : +50</span>}
-            {hit && <span>Palier des {hit.days} jours : +{hit.coins}</span>}
-          </p>
-        )}
         {ready ? (
           <button className="btn loy-claim" onClick={claim} disabled={busy}>
             <Coin size={20} /> Récupérer {coins} pièces
           </button>
         ) : (
-          <p className="loy-next">Reviens demain pour <b>+{tomorrow} pièces</b>.</p>
+          <p className="loy-next">Reviens demain pour <b>+{tomorrow} pièces</b></p>
         )}
         {error && <p className="notice error">{error}</p>}
 
         <div className="loy-goal">
           <div className="loy-goal-top">
-            <span>Prochain palier : <b>{goal.days} jours</b>{goal.coins > 0 && <> · +{goal.coins} <Coin size={13} /></>}</span>
+            <span>Bonus des {goal.days} jours : <b>+{goal.coins}</b></span>
             <span className="loy-num">{Math.min(loyalty.totalDays, goal.days)}/{goal.days}</span>
           </div>
           <div className="loy-bar"><i style={{ width: `${pct}%` }} /></div>
-          <div className="loy-steps">
-            {MILESTONES.map((m) => <span key={m.days} className={loyalty.totalDays >= m.days ? 'on' : ''}>{m.days} j</span>)}
-          </div>
         </div>
-        <p className="loy-note">Chaque visite compte, même sans ouvrir le coffre. Mais les pièces du jour sont à récupérer le jour même : elles ne se cumulent pas. Le 7<sup>e</sup> jour de suite rapporte 50 pièces en plus. Si tu rates un jour, la série repart à 1, ton total, lui, ne baisse jamais.</p>
       </div>
     </div>
   )

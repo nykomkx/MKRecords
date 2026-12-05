@@ -1043,3 +1043,36 @@ input:disabled { opacity: 0.7; }
 .nav a, .me-sub, .me-name { white-space: nowrap; }
 @media (min-width: 861px) and (max-width: 1360px) { .nav a { padding: 8px 9px; } .topbar-inner { gap: 10px; } }
 .chest-svg.open .chest-lid { transform: translate(-1px, -5px) rotate(-9deg); }
+
+/* Coffre plus sobre et barre du haut alignée (Nicolas, 2026-12-05 8 h) */
+.loy { padding: 24px 22px 20px; }
+.loy-sub { margin: 0 0 16px; }
+.loy-sub b { color: var(--text); }
+.loy-week { margin-bottom: 18px; align-items: start; }
+.loy-week small { color: #ff2d55; }
+.loy-goal { margin-top: 16px; }
+.loy-goal-top { font-size: 13px; color: var(--muted); }
+.loy-goal-top b { color: var(--text); }
+.loy-bar { height: 6px; }
+/* Barre du haut : tous les boutons de droite à la même hauteur et au même écart */
+.nav-me { gap: 8px; }
+.nav-me .wallet-pill { height: 30px; padding-top: 0; padding-bottom: 0; }
+.chest-btn, .sound-btn { width: 30px; height: 30px; }
+.chest-btn .chest-svg { width: 20px; height: 20px; }
+.chest-btn.ready { background: #fff3c2; box-shadow: inset 0 0 0 1.5px #ffd84a; }
+@media (max-width: 860px) {
+  .topbar-inner { flex-wrap: wrap; align-items: center; }
+  .logo-word { font-size: 1.12rem; padding-left: 15px; }
+  .logo-word::before { width: 10px; }
+  .nav-me { gap: 5px; margin-left: auto; flex: none; }
+  .me-sub { display: none; }
+  .me-name { max-width: 64px; font-size: .9rem; }
+  .nav-me .me.me-pill { padding: 2px 8px 2px 2px; gap: 5px; }
+  .nav-me .me.me-pill .me-initial, .nav-me .me.me-pill .me-avatar { width: 22px; height: 22px; font-size: 11px; }
+  .nav-me .wallet-pill { height: 26px; font-size: 12.5px; padding: 0 8px 0 4px; }
+  .chest-btn, .sound-btn { width: 26px; height: 26px; }
+  .chest-btn .chest-svg { width: 18px; height: 18px; }
+  .sound-btn svg { width: 16px; height: 16px; }
+}
+/* Petits téléphones : la pastille du profil garde seulement la photo pour que tout tienne sur une ligne */
+@media (max-width: 380px) { .nav-me .me.me-pill .me-text { display: none; } .nav-me .me.me-pill { padding: 2px; } }
