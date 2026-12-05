@@ -68,7 +68,7 @@ export default function Shop() {
         ))}
       </div>
 
-      <h2 className="shop-title">★ Vedettes du jour <Timer ms={clock.leftDay} /> <small>épiques, et une légendaire un jour sur deux</small></h2>
+      <h2 className="shop-title">★ Trésors du jour <Timer ms={clock.leftDay} /> <small>épiques, et une légendaire un jour sur deux</small></h2>
       <div className="shop-feat">
         {[...featured].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
           <ShopCard key={b.id} b={b} big />
@@ -86,7 +86,7 @@ export default function Shop() {
 
       <div className="odds card">
         <b>Comment marche la boutique</b>
-        <span>Les vedettes changent chaque matin à 8 h : 2 épiques chaque jour, une légendaire un jour sur deux. Les 4 autres cases changent à 8 h et à 15 h. C'est tiré au hasard, mais aucune bannière ne reste absente trop longtemps :</span>
+        <span>Les trésors du jour changent chaque matin à 8 h : 2 épiques chaque jour, une légendaire un jour sur deux. L’arrivage change à 8 h et à 15 h. C'est tiré au hasard, mais aucune bannière ne reste absente trop longtemps :</span>
         <span><i className="rar-dot commun" />Commune : <b>17 %</b> de chances à chaque changement, revient au plus tard en 10 jours</span>
         <span><i className="rar-dot rare" />Rare : <b>11 %</b> à chaque changement, au plus tard en 10 jours</span>
         <span><i className="rar-dot epique" />Épique : <b>17 %</b> par jour, au plus tard en 12 jours</span>
