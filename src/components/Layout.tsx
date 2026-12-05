@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { Coin, useSession, useWallet } from './common'
+import { LoyaltyChest, SoundToggle } from './Loyalty'
 import { Champi, SecretsProvider, useLogoClicks } from './Secrets'
 import { FeedbackButton, TesterWelcome } from './TestPhase'
 import { TEST_PHASE } from '../lib/config'
@@ -21,7 +22,7 @@ export default function Layout() {
 function LayoutInner() {
   const logoClick = useLogoClicks()
   const { session } = useSession()
-  const { wallet, daily, clearDaily, refreshWallet } = useWallet()
+  const { wallet, refreshWallet } = useWallet()
   const loc = useLocation()
   const close = () => {}
   // Le solde peut changer ailleurs (temps validé, vidéo vérifiée) : on le relit à chaque page.
@@ -69,24 +70,17 @@ function LayoutInner() {
           ) : (
             <Link to="/connexion" className="me" onClick={close}>Connexion</Link>
           )}
+          {session?.profile && <LoyaltyChest />}
           {wallet && (
             <Link to="/boutique" className="wallet-pill" onClick={close} title="Tes pièces : dépense-les en boutique">
               <Coin /> <span className="wnum">{wallet.coins.toLocaleString('fr-FR')}</span>
             </Link>
           )}
+          <SoundToggle />
           </div>
         </div>
       </header>
 
-      {daily && (
-        <div className="daily-toast" role="status">
-          <Coin size={20} />
-          <span>
-            <b>+{daily.coins} pièces</b> {daily.coins > 10 ? `: bonus ${daily.streak} jours de suite !` : daily.streak > 1 ? `· ${daily.streak} jours de suite` : '· visite du jour'}
-          </span>
-          <button aria-label="Fermer" onClick={clearDaily}>×</button>
-        </div>
-      )}
       <main className="wrap main">
         {session?.profile?.pseudoMustChange && (
           <p className="notice error pseudo-notice">

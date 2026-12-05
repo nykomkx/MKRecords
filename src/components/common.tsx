@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, GROUP_COLORS } from '../lib/courses'
 import { levelInfo } from '../lib/rules'
-import type { DailyResult, Session, Wallet } from '../lib/types'
+import type { DailyResult, Loyalty, Session, Wallet } from '../lib/types'
 
 /* ---------- Session ---------- */
 
@@ -35,41 +35,41 @@ export const useSession = () => useContext(Ctx)
 interface WalletCtx {
   wallet: Wallet | null
   refreshWallet: () => Promise<void>
-  /** Pièces du jour reçues à l'ouverture du site (pour le petit message). */
-  daily: DailyResult | null
-  clearDaily: () => void
+  /** Coffre de fidélité : où en est le joueur (null si pas connecté). */
+  loyalty: Loyalty | null
+  /** Récupérer les pièces du jour (clic sur le coffre). */
+  claimDaily: () => Promise<DailyResult | null>
 }
-const WCtx = createContext<WalletCtx>({ wallet: null, refreshWallet: async () => {}, daily: null, clearDaily: () => {} })
+const WCtx = createContext<WalletCtx>({ wallet: null, refreshWallet: async () => {}, loyalty: null, claimDaily: async () => null })
 
 export function WalletProvider({ children }: { children: ReactNode }) {
   const { session } = useSession()
   const [wallet, setWallet] = useState<Wallet | null>(null)
-  const [daily, setDaily] = useState<DailyResult | null>(null)
+  const [loyalty, setLoyalty] = useState<Loyalty | null>(null)
   const hasProfile = !!session?.profile
   const refreshWallet = useCallback(async () => {
     setWallet(hasProfile ? await api.getWallet().catch(() => null) : null)
   }, [hasProfile])
+  const refreshLoyalty = useCallback(async () => {
+    setLoyalty(hasProfile ? await api.getLoyalty().catch(() => null) : null)
+  }, [hasProfile])
+  // Les pièces du jour ne sont plus données toutes seules à l'ouverture : il faut toucher le coffre (Nicolas, 2026-12-05).
   useEffect(() => {
-    if (!hasProfile) {
-      setWallet(null)
-      return
-    }
-    let alive = true
-    api
-      .claimDaily()
-      .then((d) => alive && d.coins > 0 && setDaily(d))
-      .catch(() => {})
-      .finally(() => alive && void refreshWallet())
-    return () => {
-      alive = false
-    }
-  }, [hasProfile, refreshWallet])
+    void refreshWallet()
+    void refreshLoyalty()
+  }, [refreshWallet, refreshLoyalty])
+  // Le site resté ouvert après minuit : le coffre se rallume quand on revient sur l'onglet.
   useEffect(() => {
-    if (!daily) return
-    const t = setTimeout(() => setDaily(null), 6000)
-    return () => clearTimeout(t)
-  }, [daily])
-  return <WCtx.Provider value={{ wallet, refreshWallet, daily, clearDaily: () => setDaily(null) }}>{children}</WCtx.Provider>
+    const onShow = () => document.visibilityState === 'visible' && void refreshLoyalty()
+    document.addEventListener('visibilitychange', onShow)
+    return () => document.removeEventListener('visibilitychange', onShow)
+  }, [refreshLoyalty])
+  const claimDaily = useCallback(async () => {
+    const d = await api.claimDaily()
+    await Promise.all([refreshWallet(), refreshLoyalty()])
+    return d
+  }, [refreshWallet, refreshLoyalty])
+  return <WCtx.Provider value={{ wallet, refreshWallet, loyalty, claimDaily }}>{children}</WCtx.Provider>
 }
 
 export const useWallet = () => useContext(WCtx)
