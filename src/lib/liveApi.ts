@@ -39,7 +39,13 @@ function fail(error: { message: string } | null): never {
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function createLiveApi(url: string, anonKey: string): Api {
-  const sb: SupabaseClient = createClient(url, anonKey)
+  // Pas de verrou entre onglets : sur téléphone, un ancien onglet endormi pouvait le garder
+  // et bloquer la connexion (retour de Discord sans être connecté, ou page blanche).
+  const sb: SupabaseClient = createClient(url, anonKey, {
+    // « pkce » : au retour de Discord ou du lien e-mail, l'adresse porte un simple code (?code=…)
+    // que le site échange lui-même, au lieu de la connexion complète après le #.
+    auth: { flowType: 'pkce', lock: async (_name, _timeout, fn) => fn() },
+  })
   const proofUrl = (path: string | null) => (path ? sb.storage.from('proofs').getPublicUrl(path).data.publicUrl : null)
 
   const toEntry = (r: any): CourseEntry => ({
