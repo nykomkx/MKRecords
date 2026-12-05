@@ -125,7 +125,7 @@ function LayoutInner() {
       <footer className="footer">
         <div className="wrap footer-inner">
           <div className="support">
-            <span className="support-title">Envie de soutenir MK Records ? <Champi spot="pied" /></span>
+            <span className="support-title">Envie de soutenir MKRecords ? <Champi spot="pied" /></span>
             <span className="support-text">Le site est gratuit et le restera. Si tu veux me soutenir, viens me faire un petit coucou sur YouTube, Twitch ou Discord&nbsp;! <b className="sign">Nyko</b></span>
             <span className="support-links">
               <a href={YOUTUBE_URL} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>
