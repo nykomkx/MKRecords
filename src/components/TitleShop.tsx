@@ -21,12 +21,13 @@ export function TitleShop({ now }: { now: number }) {
 
   return (
     <div className="tshop">
-      <div className="timers">
-        <Timer label="Nouveaux titres" ms={left} />
-        {session?.profile && <span className="tshop-count"><b>{owned.size}</b>/48 titres</span>}
-      </div>
+      {session?.profile && (
+        <div className="timers">
+          <span className="tshop-count"><b>{owned.size}</b>/48 titres</span>
+        </div>
+      )}
 
-      <h2 className="shop-title">En ce moment</h2>
+      <h2 className="shop-title">Arrivage <Timer ms={left} /></h2>
       <div className="tgrid tgrid-4">
         {slots.map((c) => {
           const g = groupOf(c)

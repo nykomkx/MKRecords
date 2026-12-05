@@ -61,7 +61,7 @@ export default function Shop() {
       )}
 
       {/* Ordre de la page (Nicolas, 2026-12-04) : on monte en rareté en descendant, la mythique tout en bas. */}
-      <h2 className="shop-title">En ce moment <Timer ms={clock.leftHalf} /> <small>communes et rares</small></h2>
+      <h2 className="shop-title">Arrivage <Timer ms={clock.leftHalf} /> <small>communes et rares</small></h2>
       <div className="shop-grid">
         {[...slots].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
           <ShopCard key={b.id} b={b} />
