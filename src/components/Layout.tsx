@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { Coin, useSession, useWallet } from './common'
@@ -26,6 +26,18 @@ function LayoutInner() {
   const { wallet, refreshWallet } = useWallet()
   const loc = useLocation()
   const close = () => {}
+  // Vague lumineuse sur la pastille de profil après un achat (Nicolas, 2026-12-05).
+  const [wave, setWave] = useState(0)
+  useEffect(() => {
+    let t: number | undefined
+    const on = () => {
+      setWave((n) => n + 1)
+      window.clearTimeout(t)
+      t = window.setTimeout(() => setWave(0), 4200)
+    }
+    window.addEventListener('mk-profile-wave', on)
+    return () => { window.removeEventListener('mk-profile-wave', on); window.clearTimeout(t) }
+  }, [])
   // Le solde peut changer ailleurs (temps validé, vidéo vérifiée) : on le relit à chaque page.
   useEffect(() => {
     void refreshWallet()
@@ -66,7 +78,7 @@ function LayoutInner() {
           <div className="nav-me">
           {session?.profile ? (
             /* Pseudo en pastille « Mon profil » : on voit que c'est là qu'on personnalise son profil (Nicolas, 2026-12-04). */
-            <Link to={`/joueur/${session.profile.id}`} className="me me-pill" onClick={close} title="Mon profil : bannière, titre, exploits">
+            <Link to={`/joueur/${session.profile.id}`} className={`me me-pill${wave ? ' wave' : ''}`} key={wave ? 'w' + wave : 'me'} onClick={close} title="Mon profil : bannière, titre, exploits">
               {session.profile.avatarUrl
                 ? <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
                 : <span className="me-initial" aria-hidden>{session.profile.pseudo.slice(0, 1).toUpperCase()}</span>}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Banner } from '../components/Banner'
-import { Coin, useSession, useWallet } from '../components/common'
+import { Coin, showProfileWave, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
 import { Champi } from '../components/Secrets'
@@ -91,10 +91,13 @@ export default function Shop() {
 
 function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
   const { session } = useSession()
+  const navigate = useNavigate()
   const { wallet, refreshWallet } = useWallet()
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [justBought, setJustBought] = useState(false)
+  const [equipped, setEquipped] = useState(false)
   const price = PRICE[b.rar]
   const owned = !!wallet?.owned.includes(b.id)
   const need = MIN_COURSES[b.rar]
@@ -109,11 +112,27 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
       play('buy')
       await refreshWallet()
       setConfirm(false)
+      setJustBought(true)
+      showProfileWave()
     } catch (e) {
       play('nope')
       setError((e as Error).message)
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function equipNow() {
+    setError(null)
+    try {
+      await api.equipBanner(b.id)
+      play('banner')
+      await refreshWallet()
+      setEquipped(true)
+      if (session?.profile) navigate(`/joueur/${session.profile.id}`)
+    } catch (e) {
+      play('nope')
+      setError((e as Error).message)
     }
   }
 
@@ -145,6 +164,11 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
       )}
       {!owned && session?.profile && miss > 0 && <p className="miss">Il te manque {nf(miss)} jetons</p>}
       {error && <p className="miss">{error}</p>}
+      {justBought && owned && (
+        <div className="equip-now">
+          {equipped ? <span className="equip-done">✓ Équipée</span> : <button className="equip-btn" onClick={equipNow}>Équiper<span className="eq-long"> maintenant</span></button>}
+        </div>
+      )}
       {confirm && !owned && (
         <div className="confirm shop-confirm">
           <button className="buy" disabled={busy} onClick={buy}>{busy ? '…' : <>Acheter <Coin size={14} /> {nf(price)}</>}</button>
