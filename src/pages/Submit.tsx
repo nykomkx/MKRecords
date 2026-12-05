@@ -3,7 +3,9 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { Loading, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES, pickerGroups } from '../lib/courses'
-import { compressImage } from '../lib/image'
+import { compressSource, loadImage } from '../lib/image'
+import { warpScreen, type Quad, type Source } from '../lib/screenCrop'
+import { CropEditor } from '../components/CropEditor'
 import { coinLines, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal } from '../lib/medals'
 import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
@@ -43,6 +45,7 @@ export default function Submit() {
   const [photo, setPhoto] = useState<Blob | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [photoBusy, setPhotoBusy] = useState(false)
+  const [cropping, setCropping] = useState<{ img: Source; url: string } | null>(null)
   const [videoUrl, setVideoUrl] = useState('')
   const [rank, setRank] = useState<number | null>(null)
   const [myBest, setMyBest] = useState<number | null>(null)
@@ -89,16 +92,40 @@ export default function Submit() {
   async function onPhoto(file: File | undefined) {
     setError(null)
     if (!file) return
+    if (!file.type.startsWith('image/')) return setError("Ce fichier n'est pas une image.")
     setPhotoBusy(true)
     try {
-      const blob = await compressImage(file)
+      const img = await loadImage(file)
+      setCropping({ img, url: URL.createObjectURL(file) })
+    } catch {
+      setError('Impossible d’ouvrir cette photo.')
+    } finally {
+      setPhotoBusy(false)
+    }
+  }
+
+  async function onCropped(q: Quad | null) {
+    if (!cropping) return
+    const { img, url } = cropping
+    setCropping(null)
+    setPhotoBusy(true)
+    try {
+      // Laisse l'écran se mettre à jour avant le calcul.
+      await new Promise((r) => setTimeout(r, 30))
+      const blob = await compressSource(q ? warpScreen(img, q) : img)
       setPhoto(blob)
       setPhotoUrl(URL.createObjectURL(blob))
     } catch (e) {
       setError((e as Error).message)
     } finally {
+      URL.revokeObjectURL(url)
       setPhotoBusy(false)
     }
+  }
+
+  function cancelCrop() {
+    if (cropping) URL.revokeObjectURL(cropping.url)
+    setCropping(null)
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -221,9 +248,10 @@ export default function Submit() {
             <b>3</b> Preuves {needsProof ? <em className="req">photo obligatoire</em> : <em className="opt">photo facultative</em>} <span className="bonus"><span className="coin" />+{PHOTO_COINS} pièces</span>
           </div>
           <label className="upload">
-            <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
-            {photoUrl ? <img src={photoUrl} alt="Aperçu de ta photo" /> : <span>{photoBusy ? 'Réduction de la photo…' : '📷 Prendre ou choisir une photo de l’écran de fin'}</span>}
+            <input type="file" accept="image/*" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
+            {photoUrl ? <img src={photoUrl} alt="Aperçu de ta photo" /> : <span>{photoBusy ? 'Préparation de la photo…' : '📷 Prendre ou choisir une photo de l’écran de fin'}</span>}
           </label>
+          {cropping && <CropEditor img={cropping.img} url={cropping.url} onDone={onCropped} onCancel={cancelCrop} />}
           <p className="hint">
             Une photo au téléphone suffit, tant que le temps et le circuit se lisent bien.
             {photo && ` Photo réduite à ${Math.round(photo.size / 1024)} Ko.`}
