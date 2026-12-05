@@ -115,11 +115,11 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
 }
 
 /** Minuteur sobre : petite horloge, ce qui change, et dans combien de temps (Nicolas, 2026-12-05). */
-export function Timer({ label, ms }: { label: string; ms: number }) {
+export function Timer({ label = '', ms }: { label?: string; ms: number }) {
   return (
-    <span className="timer" title={`${label} : renouvelées dans ${formatShort(ms)}`}>
+    <span className="timer" title={`${label ? label + ' : renouvelées' : 'Change'} dans ${formatShort(ms)}`}>
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 9v4l2.5 2M9.5 2.5h5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-      {label} <b>{formatShort(ms)}</b>
+      {label && <>{label} </>}<b>{formatShort(ms)}</b>
     </span>
   )
 }
