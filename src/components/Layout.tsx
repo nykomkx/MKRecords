@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { Coin, useSession, useWallet } from './common'
 import { LoyaltyChest, SoundToggle } from './Loyalty'
+import { play } from '../lib/sound'
 import { Champi, SecretsProvider, useLogoClicks } from './Secrets'
 import { FeedbackButton, TesterWelcome } from './TestPhase'
 import { TEST_PHASE } from '../lib/config'
@@ -29,6 +30,15 @@ function LayoutInner() {
   useEffect(() => {
     void refreshWallet()
   }, [loc.pathname, refreshWallet])
+  // Petit son doux en touchant un lien du menu ou un onglet (Nicolas, 2026-12-05).
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement).closest('.nav a, [role="tab"]')
+      if (el && el.getAttribute('aria-selected') !== 'true' && !el.classList.contains('active')) play('tab')
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
 
   return (
     <div className="app">

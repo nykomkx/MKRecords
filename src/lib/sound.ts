@@ -5,7 +5,7 @@
 export type SoundId = 'tab' | 'open' | 'coins' | 'buy' | 'banner' | 'title' | 'remove' | 'nope'
 
 /** Version choisie pour chaque son (0 = A, 1 = B, 2 = C sur la page de test). */
-const CHOICE: Record<SoundId, number> = { tab: 0, open: 0, coins: 0, buy: 0, banner: 0, title: 0, remove: 0, nope: 0 }
+const CHOICE: Record<SoundId, number> = { tab: 0, open: 1, coins: 2, buy: 0, banner: 0, title: 2, remove: 0, nope: 0 }
 
 const KEY = 'mk-son'
 const VOLUME = 0.3

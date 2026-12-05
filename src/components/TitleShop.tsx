@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import { formatLeft, shopClock, TITLE_PRICE, titleSlots } from '../lib/banners'
 import { COURSE_BY_ID, courseGroups, GROUP_COLORS, RECORD_TITLES, type Course } from '../lib/courses'
 import { RARITY_NAME, TITLES } from '../lib/achievements'
+import { play } from '../lib/sound'
 
 /* Coin « Titres » de la boutique (Nicolas, 2026-12-04) :
    poster un temps sur un circuit débloque son titre, qu'on achète ensuite avec des pièces.
@@ -68,9 +69,11 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
     setError(null)
     try {
       await api.buyTitle(c.id)
+      play('buy')
       await refreshWallet()
       setConfirm(false)
     } catch (e) {
+      play('nope')
       setError((e as Error).message)
     } finally {
       setBusy(false)
