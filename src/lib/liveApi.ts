@@ -220,6 +220,14 @@ export function createLiveApi(url: string, anonKey: string): Api {
       const r = data as any
       return { coins: r?.coins ?? 0, streak: r?.streak ?? 0 }
     },
+    async getLoyalty() {
+      // Compte la visite du jour (une fois par jour) et renvoie où en est le joueur.
+      const { data, error } = await sb.rpc('record_visit')
+      if (error) fail(error)
+      const r = data as { claimed_today: boolean; streak: number; total_days: number } | null
+      if (!r) return null
+      return { claimedToday: r.claimed_today, streak: r.streak, totalDays: r.total_days }
+    },
     async buyBanner(id) {
       // La boutique du moment est calculée sur le site ; la base vérifie le prix, les pièces et les conditions.
       const { error } = await sb.rpc('buy_banner', { p_banner: id })

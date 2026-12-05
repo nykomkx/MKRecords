@@ -158,6 +158,8 @@ export interface Api {
   getWallet(): Promise<Wallet | null>
   /** Pièces du jour (10, + 50 tous les 7 jours de suite). Sans effet si déjà prises aujourd'hui. */
   claimDaily(): Promise<DailyResult>
+  /** Où en est le joueur dans sa fidélité (coffre du jour). */
+  getLoyalty(): Promise<Loyalty | null>
   /** Encaisser les pièces des succès débloqués (une seule fois chacun). Renvoie les pièces gagnées maintenant. */
   claimSuccesses(ids: string[]): Promise<number>
   buyBanner(id: string): Promise<void>
@@ -222,6 +224,9 @@ export interface Wallet {
   /** Titres de circuit achetés (id du circuit). */
   titles?: string[]
 }
+
+export type { Loyalty } from './loyalty'
+import type { Loyalty } from './loyalty'
 
 export interface DailyResult {
   /** 0 si les pièces du jour étaient déjà prises. */

@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { Coin, useSession, useWallet } from './common'
+import { LoyaltyChest, SoundToggle } from './Loyalty'
+import { play } from '../lib/sound'
 import { Champi, SecretsProvider, useLogoClicks } from './Secrets'
 import { FeedbackButton, TesterWelcome } from './TestPhase'
 import { TEST_PHASE } from '../lib/config'
@@ -21,13 +23,22 @@ export default function Layout() {
 function LayoutInner() {
   const logoClick = useLogoClicks()
   const { session } = useSession()
-  const { wallet, daily, clearDaily, refreshWallet } = useWallet()
+  const { wallet, refreshWallet } = useWallet()
   const loc = useLocation()
   const close = () => {}
   // Le solde peut changer ailleurs (temps validé, vidéo vérifiée) : on le relit à chaque page.
   useEffect(() => {
     void refreshWallet()
   }, [loc.pathname, refreshWallet])
+  // Petit son doux en touchant un lien du menu ou un onglet (Nicolas, 2026-12-05).
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement).closest('.nav a, [role="tab"]')
+      if (el && el.getAttribute('aria-selected') !== 'true' && !el.classList.contains('active')) play('tab')
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
 
   return (
     <div className="app">
@@ -70,23 +81,16 @@ function LayoutInner() {
             <Link to="/connexion" className="me" onClick={close}>Connexion</Link>
           )}
           {wallet && (
-            <Link to="/boutique" className="wallet-pill" onClick={close} title="Tes pièces : dépense-les en boutique">
-              <Coin /> <span className="wnum">{wallet.coins.toLocaleString('fr-FR')}</span>
+            <Link to="/boutique" className="wallet-pill" onClick={close} title={`${wallet.coins.toLocaleString('fr-FR')} pièces : dépense-les en boutique`}>
+              <Coin /> <span className="wnum">{shortCoins(wallet.coins)}</span>
             </Link>
           )}
+          {session?.profile && <LoyaltyChest />}
+          <SoundToggle />
           </div>
         </div>
       </header>
 
-      {daily && (
-        <div className="daily-toast" role="status">
-          <Coin size={20} />
-          <span>
-            <b>+{daily.coins} pièces</b> {daily.coins > 10 ? `: bonus ${daily.streak} jours de suite !` : daily.streak > 1 ? `· ${daily.streak} jours de suite` : '· visite du jour'}
-          </span>
-          <button aria-label="Fermer" onClick={clearDaily}>×</button>
-        </div>
-      )}
       <main className="wrap main">
         {session?.profile?.pseudoMustChange && (
           <p className="notice error pseudo-notice">
@@ -122,4 +126,16 @@ function LayoutInner() {
 /** Petite icône des liens du haut (visible seulement sur téléphone). */
 function NavIcon({ d }: { d: string }) {
   return <svg className="nav-ico" viewBox="0 0 24 24" aria-hidden><path d={d} /></svg>
+}
+
+/** Pièces en court dans la barre du haut, 3 chiffres au plus (Nicolas, 2026-12-05) : 900, 9,8K, 49K, 1,2M.
+ *  Toujours arrondi vers le bas (on n'affiche jamais plus que ce qu'on a). Le nombre exact est dans la bulle et en boutique. */
+export function shortCoins(n: number): string {
+  const fmt = (v: number, unit: string) => {
+    const d = v < 10 ? Math.floor(v * 10) / 10 : Math.floor(v)
+    return `${d.toLocaleString('fr-FR')}${unit}`
+  }
+  if (n < 1000) return String(n)
+  if (n < 1_000_000) return fmt(n / 1000, 'K')
+  return fmt(n / 1_000_000, 'M')
 }

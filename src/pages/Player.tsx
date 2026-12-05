@@ -13,6 +13,7 @@ import { formatDate, formatTime } from '../lib/rules'
 import { medalFor } from '../lib/medals'
 import { BANNERS } from '../lib/banners'
 import { BannerCollection } from './Collection'
+import { play } from '../lib/sound'
 
 const STATUS: Record<string, string> = { approved: 'Validé', pending: 'En vérification', rejected: 'Refusé' }
 type Tab = 'temps' | 'succes' | 'titres' | 'bannieres'
@@ -86,10 +87,13 @@ export default function Player() {
 
   const wear = async (tid: string | null) => {
     await api.setTitle(tid)
+    play(tid ? 'title' : 'remove')
     prog.reload()
   }
   const setCase = async (ids: string[]) => {
+    const before = progress?.showcase.length ?? 0
     await api.setShowcase(ids)
+    play(ids.length > before ? 'title' : ids.length < before ? 'remove' : 'tab')
     prog.reload()
   }
 
