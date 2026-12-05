@@ -2,10 +2,10 @@
    Doux et courts, façon menu de console (Nicolas, 2026-12-05). Page de test des versions :
    https://claude.ai/artifact/Avv6wcizw8SqWw9e9uJcXd — les choix de Nicolas sont dans CHOICE. */
 
-export type SoundId = 'tab' | 'open' | 'coins' | 'buy' | 'banner' | 'title' | 'remove' | 'nope'
+export type SoundId = 'tab' | 'open' | 'coins' | 'buy' | 'banner' | 'title' | 'remove' | 'nope' | 'post' | 'medal' | 'exploit'
 
 /** Version choisie pour chaque son (0 = A, 1 = B, 2 = C sur la page de test). */
-const CHOICE: Record<SoundId, number> = { tab: 0, open: 1, coins: 2, buy: 0, banner: 0, title: 2, remove: 0, nope: 0 }
+const CHOICE: Record<SoundId, number> = { tab: 1, open: 1, coins: 2, buy: 1, banner: 1, title: 0, remove: 0, nope: 0, post: 0, medal: 2, exploit: 1 }
 
 const KEY = 'mk-son'
 const VOLUME = 0.3
@@ -136,6 +136,21 @@ const SOUNDS: Record<SoundId, (() => void)[]> = {
     () => { tone({ f: NOTE(64), d: 0.1, type: 'triangle', g: 0.13, lp: 1400 }); tone({ f: NOTE(60), t: 0.09, d: 0.16, type: 'triangle', g: 0.13, lp: 1400 }) },
     () => { tone({ f: 300, d: 0.06, g: 0.15 }); tone({ f: 300, t: 0.1, d: 0.08, g: 0.15 }) },
     () => tone({ f: 190, f2: 150, d: 0.09, type: 'triangle', g: 0.22, lp: 800 }),
+  ],
+  post: [
+    () => { noise({ d: 0.18, g: 0.05, from: 500, to: 3000 }); tone({ f: 420, f2: 980, d: 0.18, g: 0.1 }); bell(NOTE(84), 0.15, 0.4, 0.12) },
+    () => { tone({ f: NOTE(76), d: 0.12, type: 'triangle', g: 0.13, lp: 2600 }); tone({ f: NOTE(83), t: 0.08, d: 0.25, type: 'triangle', g: 0.13, lp: 2600 }) },
+    () => { noise({ d: 0.22, g: 0.08, from: 400, to: 6000, q: 0.9 }); tone({ f: 1600, t: 0.18, d: 0.04, type: 'triangle', g: 0.1, lp: 3500 }) },
+  ],
+  medal: [
+    () => { tone({ f: NOTE(67), d: 0.6, a: 0.01, g: 0.08 }); bell(NOTE(86), 0, 0.5, 0.15); bell(NOTE(91), 0.1, 1, 0.17) },
+    () => [91, 88, 93].forEach((n, i) => bell(NOTE(n), i * 0.09, i === 2 ? 1 : 0.35, 0.15)),
+    () => { bell(NOTE(96), 0, 1.3, 0.12); bell(NOTE(103), 0.05, 1.1, 0.06); tone({ f: NOTE(84), d: 0.9, a: 0.02, g: 0.05 }) },
+  ],
+  exploit: [
+    () => { [79, 84, 88, 91, 96].forEach((n, i) => bell(NOTE(n), i * 0.07, i === 4 ? 1.2 : 0.35, 0.14)); tone({ f: NOTE(72), t: 0.28, d: 1, a: 0.05, g: 0.06 }) },
+    () => { [72, 76, 79, 84].forEach((n) => tone({ f: NOTE(n), d: 1.1, a: 0.03, g: 0.06 })); [96, 100, 103].forEach((n, i) => bell(NOTE(n), 0.12 + i * 0.06, 0.6, 0.07)) },
+    () => { tone({ f: 700, f2: 2400, d: 0.3, g: 0.06 }); noise({ d: 0.3, g: 0.04, from: 2000, to: 8000, q: 0.7 }); bell(NOTE(91), 0.26, 0.5, 0.15); bell(NOTE(98), 0.36, 1.1, 0.14) },
   ],
 }
 

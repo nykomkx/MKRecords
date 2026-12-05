@@ -8,6 +8,7 @@ import { coinLines, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal
 import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
 import { Champi } from '../components/Secrets'
+import { play } from '../lib/sound'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
 const BY_NAME = [...COURSES].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
@@ -28,6 +29,7 @@ interface Win {
   medal: Medal
   lines: [string, number][]
   video: boolean
+  newMedal: boolean
 }
 
 export default function Submit() {
@@ -111,7 +113,7 @@ export default function Submit() {
     setBusy(true)
     try {
       const result = await api.submitTime({ courseId, timeMs, photo, videoUrl: video || null })
-      setWin({ result, timeMs, courseId, medal: medal!, lines, video: !!video && (lines[0]?.[1] ?? 0) > 0 })
+      setWin({ result, timeMs, courseId, medal: medal!, lines, video: !!video && (lines[0]?.[1] ?? 0) > 0, newMedal: medal!.id !== 'fer' && (!before || medal!.pct < before.pct) })
       await refresh()
       await refreshWallet()
     } catch (err) {
@@ -262,6 +264,7 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
       if (k < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
+    play(win.newMedal ? 'medal' : 'post')
     if (!reduce && canvas.current) confetti(canvas.current, record ? 260 : win.medal.id === 'fer' ? 40 : 150, MEDAL_SHADES[win.medal.id])
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onAgain()
     document.addEventListener('keydown', onKey)
