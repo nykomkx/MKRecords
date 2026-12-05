@@ -52,10 +52,20 @@ function LayoutInner() {
     return () => document.removeEventListener('click', onClick)
   }, [])
 
+  // Finitions « pro » (2026-12-05) : dans l'aperçu, un interrupteur Avant / Après pour comparer.
+  const [pro, setPro] = useState(true)
+  useEffect(() => { document.documentElement.classList.toggle('pro', pro) }, [pro])
+
   return (
     <div className="app">
       {api.mode === 'demo' && (
-        <div className="demo-banner">Aperçu avec de faux joueurs : rien n'est enregistré.</div>
+        <div className="demo-banner">
+          Aperçu avec de faux joueurs : rien n'est enregistré.
+          <span className="ba-switch" role="group" aria-label="Comparer le design">
+            <button type="button" aria-pressed={!pro} onClick={() => setPro(false)}>Avant</button>
+            <button type="button" aria-pressed={pro} onClick={() => setPro(true)}>Après</button>
+          </span>
+        </div>
       )}
       {api.mode !== 'demo' && TEST_PHASE && (
         <div className="demo-banner test-banner">Phase de test : tout sera remis à zéro à l’ouverture officielle.</div>

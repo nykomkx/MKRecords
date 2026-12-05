@@ -127,6 +127,13 @@ export function formatNumber(n: number): string {
   return Math.round(n).toLocaleString('fr-FR')
 }
 
+/** Date courte sur une ligne : « 25 nov. », et l'année seulement si ce n'est pas l'année en cours. */
+export function formatShortDate(iso: string): string {
+  const d = new Date(iso)
+  const sameYear = d.getFullYear() === new Date().getFullYear()
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: '2-digit' }), timeZone: 'Europe/Paris' })
+}
+
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 }
