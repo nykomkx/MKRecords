@@ -61,14 +61,14 @@ export default function Shop() {
       )}
 
       {/* Ordre de la page (Nicolas, 2026-12-04) : on monte en rareté en descendant, la mythique tout en bas. */}
-      <h2 className="shop-title">Arrivage <Timer ms={clock.leftHalf} /> <small>communes et rares</small></h2>
+      <h2 className="shop-title">Arrivage <Timer ms={clock.leftHalf} /></h2>
       <div className="shop-grid">
         {[...slots].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
           <ShopCard key={b.id} b={b} />
         ))}
       </div>
 
-      <h2 className="shop-title">★ Trésors du jour <Timer ms={clock.leftDay} /> <small>épiques, et une légendaire un jour sur deux</small></h2>
+      <h2 className="shop-title">★ Trésors du jour <Timer ms={clock.leftDay} /></h2>
       <div className="shop-feat">
         {[...featured].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
           <ShopCard key={b.id} b={b} big />
@@ -77,7 +77,7 @@ export default function Shop() {
 
       {mythic && (
         <>
-          <h2 className="shop-title mythic-title" id="mythique">✦ Mythique du jour <Timer ms={clock.leftDay} /> <small>rare : profites-en !</small></h2>
+          <h2 className="shop-title mythic-title" id="mythique">✦ Mythique du jour <Timer ms={clock.leftDay} /></h2>
           <div className="shop-feat">
             <ShopCard b={mythic} big />
           </div>
@@ -120,9 +120,11 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
   return (
     <article className={`shop-card r-${b.rar} ${big ? 'featured' : ''} ${owned ? 'owned' : ''}`}>
       {session?.profile && <span className={`own-tag ${owned ? 'yes' : 'no'}`}>{owned ? '✓ Possédée' : 'Nouveau'}</span>}
-      <Banner id={b.id} />
-      {/* Prix en petite pastille à droite du nom (Nicolas, 2026-12-04) : plus discret que le gros bouton d'avant. */}
-      <h3 className="shop-h">{b.name}</h3>
+      {/* Style « carte à collectionner » (Nicolas, 2026-12-05) : nom écrit sur la bannière, cadre à la couleur de la rareté. */}
+      <div className="sc-art">
+        <Banner id={b.id} />
+        <h3 className="shop-h">{b.name}</h3>
+      </div>
       <div className="shop-info">
         <span className={`rar-chip r-${b.rar}`}>{RARITY_LABEL[b.rar]}</span>
         {owned ? (
@@ -136,7 +138,7 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
           </button>
         )}
       </div>
-      {need > 0 && !owned && (
+      {need > 0 && !owned && locked && (
         <p className={`cond ${locked ? 'locked' : 'ok'}`}>
           {locked ? '🔒' : '✓'} Un temps sur {need === 48 ? 'les 48' : need} circuits{wallet ? ` (toi : ${wallet.coursesPlayed})` : ''}
         </p>
