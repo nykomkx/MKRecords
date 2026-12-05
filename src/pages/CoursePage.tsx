@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { Loading, PlayerLink, RankCell, useData, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, RECORD_TITLES } from '../lib/courses'
-import { formatDate, formatTime } from '../lib/rules'
+import { formatShortDate, formatTime } from '../lib/rules'
 import { MEDALS, medalFor, medalLimit } from '../lib/medals'
 import { Fragment, useEffect, useState } from 'react'
 import { Champi } from '../components/Secrets'
@@ -25,7 +25,7 @@ export default function CoursePage() {
           <p className="eyebrow">{course.cup}</p>
           <h1>{course.name} <Champi spot="circuit" /></h1>
           <p className="record-title" title="Titre gagné pour toujours dès que tu postes un temps sur ce circuit">
-            🏷️ Titre du circuit : <b>{RECORD_TITLES[id]}</b>{' '}
+            <span className="cup-emoji" aria-hidden>🏷️ </span>Titre du circuit : <b>{RECORD_TITLES[id]}</b>{' '}
             {titleOwned ? '(dans tes titres)' : titlePlayed ? '(débloqué : achète-le quand il passe en boutique)' : '(poste un temps ici pour pouvoir l’acheter en boutique)'}
           </p>
           {leader && (
@@ -69,7 +69,7 @@ export default function CoursePage() {
                   <td className="proofs">
                     <ProofPills photo={e.proofUrl} video={e.videoUrl} time={formatTime(e.timeMs)} pseudo={e.pseudo} onVideo={() => void api.trackEvent('video_watch', String(e.timeId))} />
                   </td>
-                  <td className="hide-sm muted">{formatDate(e.createdAt)}</td>
+                  <td className="hide-sm muted date-cell">{formatShortDate(e.createdAt)}</td>
                 </tr>
                 </Fragment>
               ))}

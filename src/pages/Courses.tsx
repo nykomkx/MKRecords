@@ -20,7 +20,7 @@ export default function Courses() {
       {courseGroups().map((g) => (
         <section key={g.name} className="cup">
           <h2 className="cup-title">
-            <span aria-hidden>{g.emoji}</span> {g.name}
+            <span aria-hidden className="cup-emoji">{g.emoji}</span> {g.name}
           </h2>
           <div className="course-grid">
             {g.courses.map((c) => (

@@ -1359,3 +1359,63 @@ input:disabled { opacity: 0.7; }
 .tab[aria-selected='true'] { box-shadow: 0 6px 16px rgba(255, 45, 85, .22); }
 .tab:hover { border-color: #0b0b12; color: #0b0b12; }
 .table tr.is-me { background: #fff0f3; }
+
+/* ==========================================================================
+   Finitions « pro » (2026-12-05) : mêmes couleurs, mais coins plus droits,
+   ombres sobres, chiffres plus élégants, places simples, plus d'emoji,
+   lignes de tableau régulières. Tout est sous html.pro (interrupteur Avant/Après
+   dans l'aperçu ; toujours actif sur le vrai site).
+   ========================================================================== */
+.ba-switch { display: inline-flex; margin-left: 10px; vertical-align: middle; background: rgba(0, 0, 0, .18); border-radius: 8px; padding: 2px; }
+.ba-switch button { border: 0; background: none; color: #fff; font: inherit; font-size: .8rem; font-weight: 800; padding: 2px 10px; border-radius: 6px; cursor: pointer; }
+.ba-switch button[aria-pressed='true'] { background: #fff; color: #ff2d55; }
+
+/* 1. Coins moins ronds, partout pareils */
+html.pro { --radius: 12px; }
+.pro .btn, .pro .nav .nav-cta, .pro .buy { border-radius: 10px; }
+.pro .hero, .pro .hero-gp { border-radius: 20px; }
+.pro .card { border-radius: 12px; }
+.pro .course-card { border-radius: 10px; }
+/* 2. Ombres sobres : plus de halo rouge sous les boutons, cartes à plat avec un fin contour */
+.pro .card, .pro .steps li { box-shadow: none; }
+.pro .btn-primary, .pro .btn-hot, .pro .hero-gp .btn-primary, .pro .hero-gp .btn-hot, .pro .tab[aria-selected='true'] { box-shadow: none; }
+.pro .course-card:hover { transform: none; box-shadow: none; border-color: #0b0b12; }
+/* 3. Boutons : une seule écriture (droite, grasse), même dans le menu */
+.pro .btn, .pro .nav .nav-cta { font-family: var(--font-body); font-style: normal; font-weight: 700; letter-spacing: 0; }
+.pro .btn { padding: 11px 20px; }
+/* 4. Chiffres : la police du site en chiffres alignés, au lieu de la police « code » */
+.pro .mono { font-family: var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.pro .table .mono.strong { font-weight: 700; }
+/* 5. Places : chiffre simple ; seul le podium a un petit rond plat or / argent / bronze */
+.pro .rank { min-width: 26px; height: 26px; border-radius: 50%; padding: 0; font-weight: 700; font-size: .95rem; color: var(--muted); background: none; box-shadow: none; }
+.pro .rank.top10 { color: #0b0b12; background: none; }
+.pro .rank.gold { background: var(--gold); color: #3a2a00; box-shadow: none; }
+.pro .rank.silver { background: var(--silver); color: #1b2440; box-shadow: none; }
+.pro .rank.bronze { background: var(--bronze); color: #3b1a00; box-shadow: none; }
+/* 6. Onglets des classements : une barre grise, l'onglet choisi en rouge (même forme partout) */
+.pro .tabs[role='tablist'] { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; background: #f2f3f7; border-radius: 12px; }
+.pro .tabs[role='tablist'] .tab { border: 0; border-radius: 9px; background: none; padding: 9px 10px; font-size: .95rem; color: var(--muted); }
+.pro .tabs[role='tablist'] .tab:hover { color: #0b0b12; }
+.pro .tabs[role='tablist'] .tab[aria-selected='true'] { color: #fff; background: #ff2d55; }
+/* 7. Tableaux : lignes régulières, en-têtes discrets, date sur une seule ligne */
+.pro .table td { padding-top: 11px; padding-bottom: 11px; }
+.pro .table th { font-size: .7rem; font-weight: 600; letter-spacing: .06em; padding-top: 10px; padding-bottom: 10px; }
+.pro .table tbody tr:hover { background: #fafafb; }
+.pro .table tr.is-me, .pro .table tr.is-me:hover { background: #fff0f3; box-shadow: inset 3px 0 0 #ff2d55; }
+.pro .date-cell { white-space: nowrap; text-align: right; }
+/* 8. Plus d'emoji devant les coupes et le titre du circuit : un trait rouge à la place */
+.pro .cup-emoji { display: none; }
+.pro .cup-title { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; margin-top: 8px; }
+.pro .cup-title::before { content: ''; width: 4px; height: 1.1em; border-radius: 2px; background: #ff2d55; }
+/* 9. Médailles des circuits : pastille un peu plus lisible */
+.pro .course-medal { font-size: .78rem; }
+/* 10. Titres : même espace sous chaque titre de page */
+.pro .page-head { margin-bottom: 28px; }
+.pro .page-head h1, .pro .course-head h1 { margin-bottom: 8px; }
+.pro .eyebrow { font-style: normal; font-family: var(--font-body); font-weight: 800; letter-spacing: .12em; }
+/* 11. Bouton « ? » plus discret, surtout sur téléphone où il cachait les temps */
+.pro .tp-fab { width: 36px; height: 36px; font-size: 16px; box-shadow: 0 2px 8px rgba(13, 18, 48, .12); }
+@media (max-width: 640px) { .pro .tp-fab { opacity: .85; right: 10px; bottom: 10px; } }
+/* 12. Étapes « Comment ça marche » : cartes à plat sur fond gris très clair */
+.pro .steps li { background: #f7f7f9; border-color: transparent; }
+@media (max-width: 520px) { .pro .tabs[role='tablist'] .tab { padding: 9px 4px; font-size: .88rem; white-space: nowrap; overflow: visible; text-overflow: clip; } }
