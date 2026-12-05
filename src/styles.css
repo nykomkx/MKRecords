@@ -1282,7 +1282,7 @@ input:disabled { opacity: 0.7; }
   .nav-me > .me.me-pill { flex: 0 1 auto; }
   .me-name { max-width: 110px; }
 }
-.hp-name { font-size: min(1em, max(1rem, calc((100vw - 180px) / (var(--len) * .62)))); overflow-wrap: anywhere; word-break: break-word; min-width: 0; max-width: 100%; display: block; }
+.hp-name { font-size: min(1em, max(.95rem, calc((100vw - 245px) / (var(--len) * .62)))); overflow-wrap: anywhere; word-break: break-word; min-width: 0; max-width: 100%; }
 .record-who { min-width: 0; }
 .record-who > .player-link { display: flex; max-width: 100%; }
 @media (min-width: 521px) { .record-who { max-width: 150px; } }
@@ -1291,7 +1291,7 @@ input:disabled { opacity: 0.7; }
 }
 .hp-who h1 { max-width: 100%; min-width: 0; }
 .hp-who { grid-template-columns: minmax(0, 1fr); }
-.hp-who .hp-title { overflow: hidden; text-overflow: ellipsis; }
+.hp-who .hp-title { font-size: min(1.1rem, max(.72rem, calc((100vw - 215px) / (var(--n, 12) * .6)))); white-space: normal; }
 .nav-me .me .me-initial, .nav-me .me .me-avatar { flex: none; }
 .me-name { text-overflow: clip; }
 .me-text { overflow: hidden; }
