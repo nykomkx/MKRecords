@@ -107,7 +107,7 @@ function mythSvg(id: string, icon: string, anim: boolean) {
 }
 
 /* Exploits secrets (Nicolas, 2026-12-04) : leur propre couleur, rose fluo, en losange néon.
-   La rareté reste cachée : elle ne sert qu'à compter les pièces. */
+   La rareté reste cachée : elle ne sert qu'à compter les jetons. */
 const RHOMB = 'M32 2.5Q34 2.5 35.5 4L60 28.5Q61.5 30 61.5 32 61.5 34 60 35.5L35.5 60Q34 61.5 32 61.5 30 61.5 28.5 60L4 35.5Q2.5 34 2.5 32 2.5 30 4 28.5L28.5 4Q30 2.5 32 2.5z'
 const RHOMB_IN = 'M32 9.5 54.5 32 32 54.5 9.5 32z'
 function secretSvg(id: string, icon: string, anim: boolean) {
@@ -295,7 +295,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                       <div className="trophy-detail">
                         <span className={`rar-chip r-${s.secret ? 'secret' : s.rar}`}>{s.secret ? 'Secret' : RARITY_NAME[s.rar]}</span>
                         <p>{hidden ? 'Exploit secret : à toi de trouver comment le débloquer !' : s.how}</p>
-                        <p className={got(s) ? 'ok small' : 'muted small'}>{got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué'} · <span className="coin" /> {SUCCESS_COINS[s.rar]} pièces</p>
+                        <p className={got(s) ? 'ok small' : 'muted small'}>{got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué'} · <span className="coin" /> {SUCCESS_COINS[s.rar]} jetons</p>
                         {isMe && got(s) && onShowcase && (
                           <button className="btn btn-small" onClick={() => toggle(s.id)}>
                             {showcase.includes(s.id) ? 'Retirer de ma bannière' : 'Équiper sur ma bannière'}

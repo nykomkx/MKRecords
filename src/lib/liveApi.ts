@@ -19,7 +19,7 @@ const ERRORS: Record<string, string> = {
   pseudo_too_soon: 'Tu as déjà changé de pseudo il y a moins de 3 mois.',
   friend_code_taken: 'Ce code ami est déjà utilisé par un autre compte.',
   forbidden: "Tu n'as pas accès à cette page.",
-  not_enough_coins: 'Pas assez de pièces.',
+  not_enough_coins: 'Pas assez de jetons.',
   not_in_shop: 'Cette bannière n’est plus en vente.',
   already_owned: 'Tu l’as déjà.',
   needs_time: 'Poste d’abord un temps sur ce circuit pour acheter son titre.',
@@ -229,7 +229,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
       return { claimedToday: r.claimed_today, streak: r.streak, totalDays: r.total_days }
     },
     async buyBanner(id) {
-      // La boutique du moment est calculée sur le site ; la base vérifie le prix, les pièces et les conditions.
+      // La boutique du moment est calculée sur le site ; la base vérifie le prix, les jetons et les conditions.
       const { error } = await sb.rpc('buy_banner', { p_banner: id })
       if (error) fail(error)
     },

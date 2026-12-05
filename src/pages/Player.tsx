@@ -40,7 +40,7 @@ export default function Player() {
     [progress, d, id, allEntries, rankings],
   )
 
-  // Pièces des succès : encaissées quand le joueur regarde son propre profil (une seule fois par succès).
+  // Jetons des succès : encaissées quand le joueur regarde son propre profil (une seule fois par succès).
   const { wallet, refreshWallet } = useWallet()
   const [gain, setGain] = useState(0)
   useEffect(() => {
@@ -99,7 +99,7 @@ export default function Player() {
 
   return (
     <>
-      {gain > 0 && <div className="daily-toast" role="status"><span className="coin" /> <span><b>+{gain} pièces</b> · exploits débloqués</span></div>}
+      {gain > 0 && <div className="daily-toast" role="status"><span className="coin" /> <span><b>+{gain} jetons</b> · exploits débloqués</span></div>}
       <section className="pcard">
         <div className={`hero-profile${showcase.length ? ' has-case' : ''}`}>
           <Banner id={isMe && wallet?.equipped ? wallet.equipped : player.bannerId} className="hp-banner" />

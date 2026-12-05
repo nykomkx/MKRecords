@@ -37,7 +37,7 @@ interface WalletCtx {
   refreshWallet: () => Promise<void>
   /** Coffre de fidélité : où en est le joueur (null si pas connecté). */
   loyalty: Loyalty | null
-  /** Récupérer les pièces du jour (clic sur le coffre). */
+  /** Récupérer les jetons du jour (clic sur le coffre). */
   claimDaily: () => Promise<DailyResult | null>
 }
 const WCtx = createContext<WalletCtx>({ wallet: null, refreshWallet: async () => {}, loyalty: null, claimDaily: async () => null })
@@ -53,7 +53,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const refreshLoyalty = useCallback(async () => {
     setLoyalty(hasProfile ? await api.getLoyalty().catch(() => null) : null)
   }, [hasProfile])
-  // Les pièces du jour ne sont plus données toutes seules à l'ouverture : il faut toucher le coffre (Nicolas, 2026-12-05).
+  // Les jetons du jour ne sont plus donnés tout seuls à l'ouverture : il faut toucher le coffre (Nicolas, 2026-12-05).
   useEffect(() => {
     void refreshWallet()
     void refreshLoyalty()

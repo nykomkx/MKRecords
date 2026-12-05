@@ -8,7 +8,7 @@ import { RARITY_NAME, TITLES } from '../lib/achievements'
 import { play } from '../lib/sound'
 
 /* Coin « Titres » de la boutique (Nicolas, 2026-12-04) :
-   poster un temps sur un circuit débloque son titre, qu'on achète ensuite avec des pièces.
+   poster un temps sur un circuit débloque son titre, qu'on achète ensuite avec des jetons.
    4 titres à la fois, les mêmes pour tous, renouvelés à 8 h et 15 h (titleSlots). */
 
 export function TitleShop({ now }: { now: number }) {
@@ -98,7 +98,7 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
             <button className="btn btn-ghost" onClick={() => setConfirm(false)}>Annuler</button>
           </span>
         ) : (
-          <button className={`price-pill buy-pill ${miss > 0 ? 'poor' : ''}`} disabled={miss > 0} onClick={() => setConfirm(true)} title={miss > 0 ? `Il te manque ${miss} pièces` : undefined}>
+          <button className={`price-pill buy-pill ${miss > 0 ? 'poor' : ''}`} disabled={miss > 0} onClick={() => setConfirm(true)} title={miss > 0 ? `Il te manque ${miss} jetons` : undefined}>
             <Coin size={14} /> {TITLE_PRICE}
           </button>
         )}

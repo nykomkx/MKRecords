@@ -1249,3 +1249,6 @@ input:disabled { opacity: 0.7; }
 .nav-me .wallet-pill .coin { width: 17px; height: 17px; }
 .page-head.shop-top .wallet-big .coin { width: 20px !important; height: 20px !important; }
 .price-pill .coin { width: 17px !important; height: 17px !important; }
+/* Porte-monnaie resserré autour du jeton (Nicolas, 2026-12-05 : trop d'espace blanc). */
+.nav-me .wallet-pill { gap: 4px; padding: 0 9px 0 5px; }
+.page-head.shop-top .wallet-big { gap: 6px; padding: 0 12px 0 7px; }

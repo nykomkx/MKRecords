@@ -1,10 +1,10 @@
 /* Coffre de fidélité (Nicolas, 2026-12-05). La visite compte toute seule dès qu'on ouvre le site connecté ;
-   les pièces du jour se récupèrent en touchant le coffre, le jour même (rien ne se cumule).
-   10 pièces par jour, 50 de plus le 7e jour de suite (14e, 21e…), bonus aux paliers de jours de visite. */
+   les jetons du jour se récupèrent en touchant le coffre, le jour même (rien ne se cumule).
+   10 jetons par jour, 50 de plus le 7e jour de suite (14e, 21e…), bonus aux paliers de jours de visite. */
 import { dailyCoins } from './medals'
 
 export interface Loyalty {
-  /** Pièces du jour déjà récupérées ? */
+  /** Jetons du jour déjà récupérées ? */
   claimedToday: boolean
   /** Jours de visite de suite, aujourd'hui compris (la visite compte toute seule, coffre ouvert ou pas). */
   streak: number
@@ -34,7 +34,7 @@ export function loyaltyFromDays(visits: string[], claimedToday: boolean, today: 
   return { claimedToday, streak, totalDays: set.size }
 }
 
-/** Pièces du coffre d'un jour : 10, + 50 le 7e jour de suite, + bonus de palier. Même calcul que claim_daily dans la base. */
+/** Jetons du coffre d'un jour : 10, + 50 le 7e jour de suite, + bonus de palier. Même calcul que claim_daily dans la base. */
 export function chestCoins(streak: number, totalDays: number): number {
   return dailyCoins(streak) + (MILESTONES.find((m) => m.days === totalDays)?.coins ?? 0)
 }
