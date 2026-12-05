@@ -1111,3 +1111,90 @@ input:disabled { opacity: 0.7; }
 .nav-me .wallet-pill .wnum, .page-head.shop-top .wallet-big .wnum { display: block; top: 0; line-height: 1; padding-top: 1px; }
 .nav-me .wallet-pill { padding: 0 7px 0 6px; gap: 8px; }
 .page-head.shop-top .wallet-big { padding: 0 10px 0 8px; gap: 10px; }
+
+/* Minuteur à côté du titre de chaque rayon (Nicolas, 2026-12-05) */
+.shop-title .timer { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; margin-left: 8px; background: var(--bg-2); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: 600 13px/1.2 var(--font-body); font-style: normal; letter-spacing: 0; }
+.shop-title .timer svg { color: #ff2d55; flex: none; }
+.shop-title .timer b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.shop-title small { display: block; margin: 4px 0 0; }
+
+/* Prix et bouton d'achat au style du porte-monnaie : blanc, fin contour doré (Nicolas, 2026-12-05) */
+.price-pill, .shop-confirm .buy, .tfoot .buy { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1.5px #ffc81e; font-family: var(--font-body); font-weight: 800; font-style: normal; }
+.buy-pill:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px #ffb000, 0 3px 8px rgba(255, 184, 31, .3); }
+.buy-pill.on { box-shadow: inset 0 0 0 2px #ffb000, 0 0 0 3px rgba(255, 200, 30, .25); }
+.buy-pill.poor, .buy-pill:disabled { filter: none; opacity: .5; box-shadow: inset 0 0 0 1.5px var(--line); }
+.shop-confirm .buy, .tfoot .buy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; font-size: 14px; }
+.shop-confirm .buy:active, .tfoot .buy:active { transform: translateY(1px); box-shadow: inset 0 0 0 2px #ffb000; }
+.shop-confirm .buy:not(:disabled):hover, .tfoot .buy:not(:disabled):hover { box-shadow: inset 0 0 0 2px #ffb000, 0 3px 8px rgba(255, 184, 31, .3); }
+/* Étiquettes Possédée / Nouveau plus petites, pour ne pas cacher la bannière */
+.own-tag { top: 16px; right: 16px; font-size: 8px; padding: 1px 5px; border-radius: 4px; letter-spacing: .04em; }
+.own-tag.no { box-shadow: 0 0 6px rgba(255, 46, 126, .45); }
+.tplate-tag { top: 5px; right: 5px; font-size: 8px; padding: 1px 5px; border-radius: 4px; }
+.tplate-tag.new { box-shadow: 0 0 6px rgba(255, 46, 126, .45); }
+.tplate-tag.lockd { font-size: 9.5px; }
+.shop-confirm .btn-ghost, .tfoot .confirm .btn { height: 32px; padding: 0 14px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1.5px var(--line); border: 0; color: var(--muted); background: #fff; }
+
+/* ===== Boutique « cartes à collectionner » (choix B de Nicolas, 2026-12-05) =====
+   Cadre épais à la couleur de la rareté, bannière en haut avec le nom écrit dessus, bas blanc qui remplit la carte.
+   Épique et légendaire : reflet brillant qui passe. */
+.shop-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 30px 0 14px; }
+.shop-title .timer { margin-left: 0; }
+.shop-tabs { max-width: 360px; }
+.shop-tabs button { padding: 9px 10px; font-size: .95rem; }
+.shop-card { display: flex; flex-direction: column; gap: 0; padding: 4px; border: 0; border-radius: 18px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--rc) 80%, #fff), var(--rc) 45%, color-mix(in srgb, var(--rc) 65%, #000));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--rc) 28%, transparent); }
+.shop-card.owned { border: 0; }
+.shop-card.r-legendaire { background: linear-gradient(160deg, #fff1a8, #ffb300 40%, #ff7a00 70%, #ffd84a); box-shadow: 0 10px 26px rgba(255, 150, 0, .35); }
+.shop-card.r-mythique { background: linear-gradient(160deg, #ff2bd6, #7c5cff, #00d4ff, #39ff14, #ffd84a); box-shadow: 0 10px 28px rgba(124, 92, 255, .4); }
+.shop-card.r-epique::before, .shop-card.r-legendaire::before, .shop-card.r-mythique::before { content: ''; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; z-index: 4; mix-blend-mode: overlay;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .55) 45%, transparent 60%); background-size: 250% 100%; animation: scFoil 3.5s linear infinite; }
+@keyframes scFoil { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .shop-card::before { animation: none !important; display: none; } }
+.sc-art { position: relative; border-radius: 14px 14px 0 0; overflow: hidden; }
+.shop-card .sc-art .bn { display: block; height: 130px; border-radius: 0; margin: 0; }
+.shop-card.featured .sc-art .bn { height: 210px; }
+.shop-card.owned .bn { filter: none; }
+.sc-art .shop-h { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0; padding: 22px 12px 9px; color: #fff; font-size: 1rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .65)); text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.shop-card.featured .sc-art .shop-h { font-size: 1.25rem; padding-bottom: 12px; }
+.shop-card .shop-info, .shop-card .cond, .shop-card .miss, .shop-card .shop-confirm { background: #fff; margin: 0; padding: 10px 12px; }
+.shop-card .shop-info { min-height: 52px; box-sizing: border-box; }
+.shop-card .cond, .shop-card .miss { padding-top: 0; }
+.shop-card .shop-confirm { padding-top: 0; }
+.shop-card > :last-child { flex: 1; border-radius: 0 0 14px 14px; }
+.shop-card .rar-chip { background: none !important; color: var(--rc) !important; padding: 0; font-size: 11px; letter-spacing: .1em; box-shadow: none; }
+.shop-card.r-commun .rar-chip { color: #6b7488 !important; }
+.shop-card.r-legendaire .rar-chip { color: #e98500 !important; }
+.shop-card.r-mythique .rar-chip { background: linear-gradient(90deg, #ff2bd6, #7c5cff, #00b8ff) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; }
+.shop-card .own-tag { top: 12px; right: 12px; }
+.shop-owned { font-size: 12px; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.shop-owned::before { content: '✓ '; }
+@media (max-width: 640px) {
+  .shop-card .sc-art .bn { height: 110px; }
+  .shop-card.featured .sc-art .bn { height: 170px; }
+  .shop-card .shop-info { padding: 8px 10px; min-height: 46px; }
+}
+
+/* Titres de la boutique, même famille : cadre aux couleurs de la coupe */
+.tshop .tcard { padding: 4px; gap: 0; border-radius: 18px; display: flex; flex-direction: column;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 80%, #fff), var(--c1) 45%, color-mix(in srgb, var(--c2, var(--c1)) 70%, #000));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--c1) 25%, transparent); }
+.tshop .tcard.ready { box-shadow: 0 10px 26px color-mix(in srgb, var(--c1) 45%, transparent); }
+.tshop .tcard.lock { background: linear-gradient(160deg, #c9ced9, #9aa2b4); box-shadow: none; }
+.tshop .tplate { border-radius: 14px 14px 0 0; }
+.tshop .tplate-rar { display: none; }
+.tshop .tfoot { background: #fff; margin: 0; padding: 8px 12px; border-radius: 0 0 14px 14px; flex: 1; min-height: 52px; box-sizing: border-box; }
+.tshop .tcard:has(.miss) .tfoot { border-radius: 0; }
+.tshop .tcard .miss { background: #fff; margin: 0; padding: 0 12px 10px; border-radius: 0 0 14px 14px; }
+.tshop .tdone { font-size: 12px; }
+.tshop .tdone::before { content: '✓ '; }
+@media (max-width: 640px) { .shop-grid .shop-owned { font-size: 0; } .shop-grid .shop-owned::before { content: '✓ À toi'; font-size: 12px; } }
+/* Porte-monnaie centré sur la hauteur des lettres de « Boutique » (et pas sur la boîte du titre) */
+.page-head.shop-top .wallet-big { position: relative; top: 0; }
+@media (max-width: 640px) { .page-head.shop-top .wallet-big { top: -1px; } }
+/* Titres en boutique : tous communs → cadre gris des communes (la couleur du cadre = la rareté, comme les bannières).
+   Les couleurs de la coupe restent dans la plaque. */
+.tshop .tcard { --c1f: #8a93a8; background: linear-gradient(160deg, color-mix(in srgb, var(--c1f) 80%, #fff), var(--c1f) 45%, color-mix(in srgb, var(--c1f) 65%, #000)); box-shadow: 0 10px 24px color-mix(in srgb, var(--c1f) 28%, transparent); }
+.tshop .tcard.ready { box-shadow: 0 10px 24px color-mix(in srgb, var(--c1f) 28%, transparent); }
+.tshop .tcard.r-rare { --c1f: #2f7bff; } .tshop .tcard.r-epique { --c1f: #a24bff; } .tshop .tcard.r-legendaire { --c1f: #f5a400; }

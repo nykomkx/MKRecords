@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { SUCCESS_BY_ID } from '../lib/achievements'
 import { useSession } from './common'
+import { play } from '../lib/sound'
 
 interface SecretsCtx {
   /** Débloque un secret « à cliquer » (une seule fois) et affiche un petit message. */
@@ -68,6 +69,7 @@ export function SecretsProvider({ children }: { children: ReactNode }) {
     setFound((s) => new Set(s).add(id))
     void api.trackEvent('secret', id)
     setMsg(`Exploit secret débloqué : ${SUCCESS_BY_ID[id]?.name ?? id} !`)
+    play('exploit')
   }, [me, loaded, found])
 
   // Rareté (Nicolas, 2026-12-05 : « beaucoup plus rare ») : 1 seul champignon caché par jour, à une place différente chaque jour,
@@ -91,6 +93,7 @@ export function SecretsProvider({ children }: { children: ReactNode }) {
     const n = champis + 1
     setChampis(n)
     setMsg(n >= 3 ? 'Exploit secret débloqué : Chasse aux champis !' : `Champignon caché trouvé : ${n}/3`)
+    play(n >= 3 ? 'exploit' : 'coins')
   }, [me, day, todayFound, champis])
 
   return (

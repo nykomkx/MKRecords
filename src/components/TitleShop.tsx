@@ -21,12 +21,13 @@ export function TitleShop({ now }: { now: number }) {
 
   return (
     <div className="tshop">
-      <div className="timers">
-        <Timer label="Nouveaux titres" ms={left} />
-        {session?.profile && <span className="tshop-count"><b>{owned.size}</b>/48 titres</span>}
-      </div>
+      {session?.profile && (
+        <div className="timers">
+          <span className="tshop-count"><b>{owned.size}</b>/48 titres</span>
+        </div>
+      )}
 
-      <h2 className="shop-title">En ce moment</h2>
+      <h2 className="shop-title">Arrivage <Timer ms={left} /></h2>
       <div className="tgrid tgrid-4">
         {slots.map((c) => {
           const g = groupOf(c)
@@ -37,13 +38,6 @@ export function TitleShop({ now }: { now: number }) {
             </div>
           )
         })}
-      </div>
-
-      <div className="odds card">
-        <b>Comment marchent les titres</b>
-        <span>4 titres en vente, les mêmes pour tout le monde. Ils changent à 8 h et à 15 h.</span>
-        <span>Les 48 titres passent tous une fois tous les 6 jours, dans un ordre tiré au hasard.</span>
-        <span>Pour en acheter un, il faut avoir posté un temps sur son circuit. Sinon, il est verrouillé : touche-le pour aller au circuit.</span>
       </div>
     </div>
   )
@@ -81,7 +75,7 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
   }
 
   return (
-    <article className={`tcard ${owned ? 'own' : ''} ${locked ? 'lock' : ''} ${logged && played && !owned ? 'ready' : ''}`}>
+    <article className={`tcard r-${rar} ${owned ? 'own' : ''} ${locked ? 'lock' : ''} ${logged && played && !owned ? 'ready' : ''}`}>
       <div className="tplate">
         <span className="tplate-name">{RECORD_TITLES[c.id]}</span>
         {/* Rareté du titre, comme sur les bannières (Nicolas, 2026-12-04). */}
@@ -100,7 +94,7 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
           <span className="price-pill"><Coin size={14} /> {TITLE_PRICE}</span>
         ) : confirm ? (
           <span className="confirm">
-            <button className="buy" disabled={busy} onClick={buy}>{busy ? '…' : `Acheter`}</button>
+            <button className="buy" disabled={busy} onClick={buy}>{busy ? '…' : <>Acheter <Coin size={14} /> {TITLE_PRICE}</>}</button>
             <button className="btn btn-ghost" onClick={() => setConfirm(false)}>Annuler</button>
           </span>
         ) : (
@@ -115,11 +109,11 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
 }
 
 /** Minuteur sobre : petite horloge, ce qui change, et dans combien de temps (Nicolas, 2026-12-05). */
-export function Timer({ label, ms }: { label: string; ms: number }) {
+export function Timer({ label = '', ms }: { label?: string; ms: number }) {
   return (
-    <span className="timer" title={`${label} : renouvelées dans ${formatShort(ms)}`}>
+    <span className="timer" title={`${label ? label + ' : renouvelées' : 'Change'} dans ${formatShort(ms)}`}>
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 9v4l2.5 2M9.5 2.5h5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-      {label} <b>{formatShort(ms)}</b>
+      {label && <>{label} </>}<b>{formatShort(ms)}</b>
     </span>
   )
 }
