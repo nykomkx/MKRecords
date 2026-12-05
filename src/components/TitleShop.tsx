@@ -9,7 +9,7 @@ import { play } from '../lib/sound'
 
 /* Coin « Titres » de la boutique (Nicolas, 2026-12-04) :
    poster un temps sur un circuit débloque son titre, qu'on achète ensuite avec des jetons.
-   4 titres à la fois, les mêmes pour tous, renouvelés à 8 h et 15 h (titleSlots). */
+   4 titres à la fois, les mêmes pour tous, renouvelés à chaque heure pile (titleSlots). */
 
 export function TitleShop({ now }: { now: number }) {
   const { session } = useSession()
@@ -17,7 +17,7 @@ export function TitleShop({ now }: { now: number }) {
   const played = new Set(wallet?.played ?? [])
   const owned = new Set(wallet?.titles ?? [])
   const slots = titleSlots(now).map((id) => COURSE_BY_ID[id])
-  const left = shopClock(now).leftHalf
+  const left = shopClock(now).left
 
   return (
     <div className="tshop">

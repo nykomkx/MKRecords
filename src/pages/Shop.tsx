@@ -55,20 +55,20 @@ export default function Shop() {
       {mythic && (
         <div className="timers">
           <a className="myth-pill" href="#mythique" onClick={(e) => { e.preventDefault(); document.getElementById('mythique')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
-            ✦ Une mythique est en vente aujourd’hui ↓
+            ✦ Une mythique est en vente en ce moment ↓
           </a>
         </div>
       )}
 
       {/* Ordre de la page (Nicolas, 2026-12-04) : on monte en rareté en descendant, la mythique tout en bas. */}
-      <h2 className="shop-title">Arrivage <Timer ms={clock.leftHalf} /></h2>
+      <h2 className="shop-title">Arrivage <Timer ms={clock.left} /></h2>
       <div className="shop-grid">
         {[...slots].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
           <ShopCard key={b.id} b={b} />
         ))}
       </div>
 
-      <h2 className="shop-title">★ Trésors du jour <Timer ms={clock.leftDay} /></h2>
+      <h2 className="shop-title">★ Trésors <Timer ms={clock.left} /></h2>
       <div className="shop-feat">
         {[...featured].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
           <ShopCard key={b.id} b={b} big />
@@ -77,7 +77,7 @@ export default function Shop() {
 
       {mythic && (
         <>
-          <h2 className="shop-title mythic-title" id="mythique">✦ Mythique du jour <Timer ms={clock.leftDay} /></h2>
+          <h2 className="shop-title mythic-title" id="mythique">✦ Mythique <Timer ms={clock.left} /></h2>
           <div className="shop-feat">
             <ShopCard b={mythic} big />
           </div>
