@@ -1104,3 +1104,10 @@ input:disabled { opacity: 0.7; }
 .nav-me .wallet-pill { padding: 0 9px 0 3px; gap: 5px; justify-content: center; }
 .nav-me .wallet-pill .wnum { top: 0; line-height: 1; }
 .timers .tshop-count { gap: 0; }
+/* Porte-monnaies : même espace à gauche et à droite du nombre, nombre centré en hauteur (Nicolas, 2026-12-05) */
+.nav-me .wallet-pill, .page-head.shop-top .wallet-big { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.nav-me .wallet-pill { padding: 0 8px 0 4px; gap: 6px; }
+.page-head.shop-top .wallet-big { padding: 0 11px 0 6px; gap: 7px; }
+.nav-me .wallet-pill .wnum, .page-head.shop-top .wallet-big .wnum { display: block; top: 0; line-height: 1; padding-top: 1px; }
+.nav-me .wallet-pill { padding: 0 7px 0 6px; gap: 8px; }
+.page-head.shop-top .wallet-big { padding: 0 10px 0 8px; gap: 10px; }
