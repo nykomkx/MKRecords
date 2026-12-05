@@ -1425,3 +1425,14 @@ html.pro { --radius: 12px; }
 .logo-word::before { content: none !important; }
 .logo-mkb { display: inline-block; background: #ff2d55; color: #fff; padding: 0.08em 0.22em 0.1em 0.18em; margin-right: 0.12em; border-radius: 0.12em; transform: skewX(-12deg); }
 .logo-mkb > span { display: inline-block; transform: skewX(12deg); }
+
+/* Pastilles de notification (Nicolas, 2026-12-05) : point rouge sobre, comme celui du coffre. */
+.nav a, .nav-me .me.me-pill { position: relative; }
+.notif-dot { position: absolute; top: -2px; right: -2px; width: 11px; height: 11px; border-radius: 50%; background: #ff2d55; box-shadow: 0 0 0 2px #fff; pointer-events: none; z-index: 2; animation: notifPop .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+.notif-dot.notif-count { width: auto; height: 17px; min-width: 17px; padding: 0 4px; top: -4px; right: -4px; color: #fff; font: 700 10.5px/17px Rubik, system-ui, sans-serif; text-align: center; font-style: normal; }
+@keyframes notifPop { from { transform: scale(0); } }
+@media (max-width: 860px) { .nav a .notif-count { top: 0; right: 50%; transform: translateX(18px); animation: none; } }
+@media (prefers-reduced-motion: reduce) { .notif-dot { animation: none; } }
+/* La pastille de profil coupe ce qui dépasse (vague) : le point se pose sur le coin de la photo. */
+.nav-me .me.me-pill .notif-dot { top: 1px; right: auto; left: 25px; }
+@media (max-width: 860px) { .nav-me .me.me-pill .notif-dot { left: 20px; width: 9px; height: 9px; } }
