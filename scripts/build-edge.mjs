@@ -3,7 +3,7 @@
 // À relancer après chaque changement des exploits : node scripts/build-edge.mjs
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
-const FILES = ['achievements', 'courses', 'medals', 'banners', 'types', 'rankings', 'rules']
+const FILES = ['achievements', 'courses', 'medals', 'banners', 'types', 'rankings', 'rules', 'loyalty']
 const out = 'supabase/functions/claim-exploits/lib'
 mkdirSync(out, { recursive: true })
 for (const f of FILES) {
