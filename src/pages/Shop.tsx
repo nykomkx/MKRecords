@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import { formatLeft, MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
 import { Champi } from '../components/Secrets'
 import { TitleShop } from '../components/TitleShop'
+import { play } from '../lib/sound'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
 const RANK = { commun: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4 } as const
@@ -122,9 +123,11 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
     setError(null)
     try {
       await api.buyBanner(b.id)
+      play('buy')
       await refreshWallet()
       setConfirm(false)
     } catch (e) {
+      play('nope')
       setError((e as Error).message)
     } finally {
       setBusy(false)

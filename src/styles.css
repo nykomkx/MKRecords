@@ -991,3 +991,116 @@ input:disabled { opacity: 0.7; }
 .proof-zoom span { color: #fff; font-size: .85rem; }
 .rules-sub { margin: 16px 0 6px; }
 @media (max-width: 640px) { .proof-example, .proof-example.compact { grid-template-columns: 1fr; } }
+/* ---------- Coffre de fidélité et bouton son (Nicolas, 2026-12-05) ---------- */
+.chest-btn, .sound-btn { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; flex: none; background: transparent; }
+.chest-btn { background: #fff4f6; box-shadow: inset 0 0 0 1.5px #ffd0da; }
+.chest-btn.ready { background: radial-gradient(circle, #fff6c4 0%, #ffe066 70%); box-shadow: 0 0 0 0 rgba(255, 200, 30, .7); animation: chestGlow 1.8s ease-in-out infinite; }
+.chest-btn.ready .chest-svg { animation: chestHop 1.8s ease-in-out infinite; }
+.chest-dot { position: absolute; top: 1px; right: 1px; width: 9px; height: 9px; border-radius: 50%; background: #ff2d55; box-shadow: 0 0 0 2px #fff; }
+@keyframes chestGlow { 50% { box-shadow: 0 0 0 5px rgba(255, 200, 30, 0), 0 0 14px rgba(255, 190, 0, .75); } }
+@keyframes chestHop { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-2px) rotate(-6deg); } 80% { transform: translateY(-1px) rotate(5deg); } }
+.sound-btn { color: var(--muted); }
+.sound-btn:hover { color: var(--text); background: var(--bg-2); }
+.sound-btn.off { color: #b7bccb; }
+.chest-btn:focus-visible, .sound-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.chest-svg .chest-lid { transform-origin: 6px 22px; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.chest-svg.open .chest-lid { transform: rotate(-24deg) translate(-2px, -3px); }
+.chest-light { filter: blur(3px); opacity: .9; }
+@media (max-width: 860px) { .chest-btn, .sound-btn { width: 30px; height: 30px; } .chest-btn .chest-svg { width: 20px; height: 20px; } }
+
+.loy-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(12, 14, 24, .55); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; overflow-y: auto; animation: loyFade .2s both; }
+.loy { position: relative; width: min(440px, 100%); background: #fff; border-radius: 26px; padding: 22px 20px 18px; text-align: center; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .3); animation: loyPop .32s cubic-bezier(.2, 1.4, .4, 1) both; }
+.loy::before { content: ''; position: absolute; inset: 0 0 auto; height: 150px; background: radial-gradient(70% 100% at 50% 0%, rgba(255, 45, 85, .22), transparent 70%), radial-gradient(40% 70% at 50% 40%, rgba(255, 210, 50, .35), transparent 70%); pointer-events: none; }
+.loy > * { position: relative; }
+.loy-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--bg-2); font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); z-index: 2; }
+.loy-chest { position: relative; width: 104px; height: 104px; margin: 0 auto 2px; }
+.loy-chest .chest-svg { filter: drop-shadow(0 8px 14px rgba(216, 22, 66, .3)); }
+.loy-coin { position: absolute; left: 43px; top: 30px; animation: loyCoin .9s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes loyCoin { 0% { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-62px) scale(1); opacity: 0; } }
+.loy-gain { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); font: italic 900 26px var(--font-display); color: #ff9f00; text-shadow: 0 2px 0 #fff, 0 0 12px rgba(255, 190, 0, .6); animation: loyUp 1.2s both; white-space: nowrap; }
+@keyframes loyUp { 0% { opacity: 0; transform: translate(-50%, 10px); } 25% { opacity: 1; } 100% { opacity: 1; transform: translate(-50%, -14px); } }
+.loy h2 { margin: 4px 0 2px; font: italic 900 1.7rem/1.1 var(--font-display); }
+.loy-sub { margin: 0 0 14px; color: var(--muted); }
+.loy-sub b { color: #ff2d55; }
+.loy-week { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.loy-week li { display: grid; justify-items: center; gap: 4px; }
+.loy-day { display: grid; place-items: center; width: 100%; max-width: 44px; aspect-ratio: 1; border-radius: 50%; font-weight: 800; color: #9aa0b2; background: var(--bg-2); box-shadow: inset 0 0 0 2px var(--line); }
+.loy-week small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.loy-week .done .loy-day { color: #fff; background: linear-gradient(135deg, #ff2d55, #ff7a1a); box-shadow: none; }
+.loy-week .today .loy-day { color: #4a2c00; background: linear-gradient(135deg, #fff1a8, #ffc81e); box-shadow: 0 0 0 3px #fff, 0 0 0 5px #ffc81e; animation: chestGlow 1.8s ease-in-out infinite; }
+.loy-week .today small { color: #d98a00; }
+.loy-week .big small { color: #ff2d55; }
+.loy-claim { width: 100%; font-size: 1.1rem; padding: 14px 18px; color: #4a2c00; background: linear-gradient(135deg, #fff1a8 0%, #ffd23a 45%, #ffae00 100%); box-shadow: 0 4px 0 #d98a00, 0 8px 20px rgba(255, 170, 0, .35); }
+.loy-next { margin: 0; padding: 12px; border-radius: 14px; background: var(--bg-2); font-weight: 600; }
+.loy-next b { color: #d98a00; }
+.loy-goal { margin-top: 16px; text-align: left; }
+.loy-goal-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-bottom: 6px; }
+.loy-goal-top .coin { vertical-align: -2px; }
+.loy-num { font-weight: 800; font-variant-numeric: tabular-nums; }
+.loy-bar { height: 10px; border-radius: 99px; background: var(--bg-2); overflow: hidden; }
+.loy-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff2d55, #ff7a1a, #ffc81e); }
+.loy-steps { display: flex; justify-content: space-between; margin-top: 8px; }
+.loy-steps span { font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 8px; border-radius: 99px; background: var(--bg-2); }
+.loy-steps span.on { color: #fff; background: #ff2d55; }
+.loy-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+@keyframes loyFade { from { opacity: 0; } }
+@keyframes loyPop { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .chest-btn.ready, .chest-btn.ready .chest-svg, .loy-week .today .loy-day, .loy, .loy-coin, .loy-gain { animation: none !important; } }
+.loy-bonus { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -4px 0 12px; }
+.loy-bonus span { font-size: 13px; font-weight: 800; color: #fff; padding: 4px 10px; border-radius: 99px; background: linear-gradient(90deg, #ff2d55, #ff7a1a); }
+.chest-svg.open .chest-lid { transform: translate(-1px, -8px) rotate(-12deg); }
+.loy-chest.burst { margin-top: 22px; }
+.loy-gain { top: -34px; }
+.nav a, .me-sub, .me-name { white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 1360px) { .nav a { padding: 8px 9px; } .topbar-inner { gap: 10px; } }
+.chest-svg.open .chest-lid { transform: translate(-1px, -5px) rotate(-9deg); }
+
+/* Coffre plus sobre et barre du haut alignée (Nicolas, 2026-12-05 8 h) */
+.loy { padding: 24px 22px 20px; }
+.loy-sub { margin: 0 0 16px; }
+.loy-sub b { color: var(--text); }
+.loy-week { margin-bottom: 18px; align-items: start; }
+.loy-week small { color: #ff2d55; }
+.loy-goal { margin-top: 16px; }
+.loy-goal-top { font-size: 13px; color: var(--muted); }
+.loy-goal-top b { color: var(--text); }
+.loy-bar { height: 6px; }
+/* Barre du haut : tous les boutons de droite à la même hauteur et au même écart */
+.nav-me { gap: 8px; }
+.nav-me .wallet-pill { height: 30px; padding-top: 0; padding-bottom: 0; }
+.chest-btn, .sound-btn { width: 30px; height: 30px; }
+.chest-btn .chest-svg { width: 20px; height: 20px; }
+.chest-btn.ready { background: #fff3c2; box-shadow: inset 0 0 0 1.5px #ffd84a; }
+@media (max-width: 860px) {
+  .topbar-inner { flex-wrap: wrap; align-items: center; }
+  .logo-word { font-size: 1.12rem; padding-left: 15px; }
+  .logo-word::before { width: 10px; }
+  .nav-me { gap: 5px; margin-left: auto; flex: none; }
+  .me-sub { display: none; }
+  .me-name { max-width: 64px; font-size: .9rem; }
+  .nav-me .me.me-pill { padding: 2px 8px 2px 2px; gap: 5px; }
+  .nav-me .me.me-pill .me-initial, .nav-me .me.me-pill .me-avatar { width: 22px; height: 22px; font-size: 11px; }
+  .nav-me .wallet-pill { height: 26px; font-size: 12.5px; padding: 0 8px 0 4px; }
+  .chest-btn, .sound-btn { width: 26px; height: 26px; }
+  .chest-btn .chest-svg { width: 18px; height: 18px; }
+  .sound-btn svg { width: 16px; height: 16px; }
+}
+/* Petits téléphones : la pastille du profil garde seulement la photo pour que tout tienne sur une ligne */
+@media (max-width: 380px) { .nav-me .me.me-pill .me-text { display: none; } .nav-me .me.me-pill { padding: 2px; } }
+
+/* Porte-monnaie du haut, version compacte (Nicolas, 2026-12-05) : propositions A / B / C */
+.nav-me .wallet-pill { gap: 4px; font-size: 13px; letter-spacing: -.01em; }
+/* Choix B de Nicolas : pastille blanche, fin contour doré */
+.nav-me .wallet-pill { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1.5px #ffc81e; padding: 0 10px 0 4px; }
+.nav-me .wallet-pill::after { display: none; }
+/* Téléphone : pseudo, coffre, pièces et son exactement à la même hauteur */
+@media (max-width: 860px) {
+  .nav-me .me.me-pill, .nav-me .wallet-pill, .chest-btn, .sound-btn { height: 28px; box-sizing: border-box; }
+  .nav-me .me.me-pill { padding-top: 0; padding-bottom: 0; }
+  .chest-btn, .sound-btn { width: 28px; }
+}
+/* Coffre ouvert : le couvercle ne doit jamais être coupé ; le gain passe dans le titre (Nicolas, 2026-12-05) */
+.chest-svg { overflow: visible; }
+.loy-chest.burst { margin-top: 10px; }
+.loy-won { display: inline-flex; align-items: center; gap: 8px; color: #e08a00; animation: winUp .45s both; }
