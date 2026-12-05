@@ -205,7 +205,7 @@ export const SUCCESSES: SuccessDef[] = [
     ['supporter', 'Supporter', 'camera', 'rare', 'Regarder 10 vidéos d’autres joueurs'],
     ['pile-poil', 'Pile-poil', 'dice', 'epique', 'Un temps qui finit par .000'],
     ['jumeaux', 'Jumeaux', 'eye', 'epique', 'Faire exactement le même temps qu’un autre joueur'],
-    ['millieme', 'Au millième', 'clock', 'epique', 'Améliorer ton propre temps d’un seul millième'],
+    ['millieme', 'Au dixième', 'clock', 'epique', 'Battre ton propre temps de moins d’un dixième'],
     ['champis', 'Chasse aux champis', 'mushroom', 'epique', 'Trouver les 3 champignons cachés sur le site (les cachettes changent chaque jour)'],
     ['photo-finish', 'Photo finish', 'clock', 'epique', 'Passer devant un joueur d’un seul millième'],
     ['agent', 'Agent 007', 'dice', 'epique', 'Un temps qui finit par .007'],
@@ -299,7 +299,7 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
     if (prev !== undefined && t.timeMs < prev) {
       improvements.set(t.courseId, (improvements.get(t.courseId) ?? 0) + 1)
       if (prev - t.timeMs < 50) tinyImprovements++
-      if (prev - t.timeMs === 1) ok.add('millieme')
+      if (prev - t.timeMs < 100) ok.add('millieme') // « Au dixième » (Nicolas, 2026-12-05)
     }
     if (prev === undefined || t.timeMs < prev) {
       const before = prev === undefined ? -1 : TIER[medalFor(t.courseId, prev).id]
