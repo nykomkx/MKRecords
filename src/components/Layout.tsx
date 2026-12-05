@@ -6,6 +6,7 @@ import { LoyaltyChest, SoundToggle } from './Loyalty'
 import { play } from '../lib/sound'
 import { Champi, SecretsProvider, useLogoClicks } from './Secrets'
 import { FeedbackButton, TesterWelcome } from './TestPhase'
+import { useModerationCount, useProfileDot } from './Notifs'
 import { TEST_PHASE } from '../lib/config'
 
 export const YOUTUBE_URL = 'https://www.youtube.com/@NYKOMKX'
@@ -25,6 +26,8 @@ function LayoutInner() {
   const { session } = useSession()
   const { wallet, refreshWallet } = useWallet()
   const loc = useLocation()
+  const profileDot = useProfileDot(session, loc.pathname)
+  const modCount = useModerationCount(session, loc.pathname)
   const close = () => {}
   // Vague lumineuse sur la pastille de profil après un achat (Nicolas, 2026-12-05).
   const [wave, setWave] = useState(0)
@@ -83,12 +86,13 @@ function LayoutInner() {
             </Link>
             <NavLink to="/boutique" onClick={close}><NavIcon d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" />Boutique</NavLink>
             <NavLink to="/regles" onClick={close}><NavIcon d="M6 4h9l3 3v13H6zM9 10h6M9 14h6" />Règles</NavLink>
-            {(session?.profile?.isAdmin || session?.profile?.isModerator) && <NavLink to="/moderation" onClick={close}><NavIcon d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" />Modération</NavLink>}
+            {(session?.profile?.isAdmin || session?.profile?.isModerator) && <NavLink to="/moderation" onClick={close}><NavIcon d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" />Modération{modCount > 0 && <span className="notif-dot notif-count" aria-label={`${modCount} à vérifier`}>{modCount > 99 ? '99+' : modCount}</span>}</NavLink>}
           </nav>
           <div className="nav-me">
           {session?.profile ? (
             /* Pseudo en pastille « Mon profil » : on voit que c'est là qu'on personnalise son profil (Nicolas, 2026-12-04). */
-            <Link to={`/joueur/${session.profile.id}`} className={`me me-pill${wave ? ' wave' : ''}`} key={wave ? 'w' + wave : 'me'} onClick={close} title="Mon profil : bannière, titre, exploits">
+            <Link to={`/joueur/${session.profile.id}`} className={`me me-pill${wave ? ' wave' : ''}`} key={wave ? 'w' + wave : 'me'} onClick={close} title={profileDot ? 'Nouveau sur ton profil !' : 'Mon profil : bannière, titre, exploits'}>
+              {profileDot && <span className="notif-dot" aria-label="Nouveau" />}
               {session.profile.avatarUrl
                 ? <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
                 : <span className="me-initial" aria-hidden>{session.profile.pseudo.slice(0, 1).toUpperCase()}</span>}

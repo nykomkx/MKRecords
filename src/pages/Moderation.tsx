@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { Loading, PlayerLink, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID } from '../lib/courses'
+import { refreshNotifs } from '../components/Notifs'
 import { formatDate, formatTime } from '../lib/rules'
 
 export default function Moderation() {
@@ -34,6 +35,7 @@ export default function Moderation() {
     try {
       await api.reviewTime(id, ok, notes[id]?.trim() || null)
       reload()
+      refreshNotifs()
     } catch (e) {
       setMsg((e as Error).message)
     } finally {
@@ -48,6 +50,7 @@ export default function Moderation() {
       setConfirmBan(null)
       setConfirmId(null)
       setReason('')
+      refreshNotifs()
       players.reload()
       bans.reload()
       mods.reload()
@@ -62,6 +65,7 @@ export default function Moderation() {
     try {
       await api.reviewVideo(id, ok)
       videos.reload()
+      refreshNotifs()
     } catch (e) {
       setMsg((e as Error).message)
     } finally {
@@ -123,7 +127,7 @@ export default function Moderation() {
                 <p><span className={`fb-kind ${f.kind}`}>{f.kind === 'bug' ? 'Bug' : f.kind === 'idee' ? 'Idée' : 'Autre'}</span>{f.message}</p>
                 <p className="fb-meta">{f.pseudo ?? 'Visiteur'} · page {f.page} · {formatDate(f.createdAt)}</p>
               </div>
-              <button className="btn btn-ghost" onClick={() => { setFbDone((d) => [...d, f.id]); void api.closeFeedback(f.id) }}>C’est lu</button>
+              <button className="btn btn-ghost" onClick={() => { setFbDone((d) => [...d, f.id]); void api.closeFeedback(f.id).then(refreshNotifs) }}>C’est lu</button>
             </article>
           ))}
         </div>
