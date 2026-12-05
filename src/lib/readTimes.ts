@@ -41,6 +41,24 @@ async function grayBig(photo: Blob): Promise<HTMLCanvasElement> {
   return c
 }
 
+// Même photo, en noir et blanc tranché et inversé : le temps du joueur, écrit en blanc sur sa ligne
+// surlignée en couleur, devient lisible (les deux autres lectures le ratent souvent).
+function contrasted(src: HTMLCanvasElement): HTMLCanvasElement {
+  const c = document.createElement('canvas')
+  c.width = src.width
+  c.height = src.height
+  const ctx = c.getContext('2d')!
+  ctx.drawImage(src, 0, 0)
+  const d = ctx.getImageData(0, 0, c.width, c.height)
+  const px = d.data
+  for (let i = 0; i < px.length; i += 4) {
+    const v = px[i] > 170 ? 0 : 255
+    px[i] = px[i + 1] = px[i + 2] = v
+  }
+  ctx.putImageData(d, 0, 0)
+  return c
+}
+
 export type PhotoTimes = { totals: number[]; lapSum: number | null }
 
 /** Temps lus sur la photo (en millisecondes). totals = temps d'une minute ou plus ;
@@ -49,15 +67,18 @@ export async function readTimes(photo: Blob): Promise<PhotoTimes> {
   try {
     const w = await getWorker()
     const texts: string[] = []
-    // Deux lectures réglées différemment : chacune rattrape ce que l'autre rate.
+    // Trois lectures réglées différemment : chacune rattrape ce que l'autre rate.
+    const big = await grayBig(photo)
     await w.setParameters({ tessedit_char_whitelist: '0123456789:.', tessedit_pageseg_mode: '11' })
-    texts.push((await w.recognize(await grayBig(photo))).data.text)
+    texts.push((await w.recognize(big)).data.text)
     await w.setParameters({ tessedit_char_whitelist: '0123456789:.', tessedit_pageseg_mode: '3' })
     texts.push((await w.recognize(photo)).data.text)
+    await w.setParameters({ tessedit_char_whitelist: '0123456789:.', tessedit_pageseg_mode: '6' })
+    texts.push((await w.recognize(contrasted(big))).data.text)
     const all = new Set<number>()
     const laps = new Set<number>()
     for (const t of texts)
-      for (const m of t.match(/\d{1,2}:\d{2}\.\d{3}/g) ?? []) {
+      for (const m of t.match(/\d:\d{2}\.\d{3}/g) ?? []) {
         const ms = parseTime(m)
         if (ms === null) continue
         if (ms >= 60000) all.add(ms)
