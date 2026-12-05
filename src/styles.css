@@ -1221,3 +1221,9 @@ input:disabled { opacity: 0.7; }
 .crop-handle:active { cursor: grabbing; transform: scale(1.15); }
 .crop-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
 .crop-cancel { background: none; border: 0; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; padding: 10px; }
+/* Lecture du temps sur la photo de preuve */
+.photo-check { margin: 6px 0 10px; padding: 8px 12px; border-radius: 10px; font-size: .92rem; font-weight: 700; }
+.photo-check.wait { background: #f3f4f8; color: var(--muted); font-weight: 600; }
+.photo-check.ok { background: #e6faef; color: #11834a; }
+.photo-check.warn { background: #fff4e0; color: #a35a00; border: 1px solid #ffc46b; }
+.photo-check.warn .crop-cancel { color: #a35a00; font-weight: 800; padding: 0 0 0 8px; }

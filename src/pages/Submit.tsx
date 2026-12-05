@@ -6,6 +6,7 @@ import { COURSE_BY_ID, COURSES, pickerGroups } from '../lib/courses'
 import { compressSource, loadImage } from '../lib/image'
 import { warpScreen, type Quad, type Source } from '../lib/screenCrop'
 import { CropEditor } from '../components/CropEditor'
+import { matchesPhoto, readTimes, type PhotoTimes } from '../lib/readTimes'
 import { coinLines, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal } from '../lib/medals'
 import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
@@ -46,6 +47,10 @@ export default function Submit() {
   const [photo, setPhoto] = useState<Blob | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [photoBusy, setPhotoBusy] = useState(false)
+  const [photoTimes, setPhotoTimes] = useState<PhotoTimes | null>(null) // temps lus sur la photo
+  const [reading, setReading] = useState(false)
+  const [mismatchOk, setMismatchOk] = useState(false)
+  const readId = useRef(0)
   const [cropping, setCropping] = useState<{ img: Source; url: string } | null>(null)
   const [videoUrl, setVideoUrl] = useState('')
   const [rank, setRank] = useState<number | null>(null)
@@ -56,6 +61,7 @@ export default function Submit() {
   const cupsRef = useRef<HTMLDivElement>(null)
 
   const timeMs = parseTime(timeText)
+  useEffect(() => setMismatchOk(false), [timeMs])
   const me = session?.profile?.id
 
   // Mon meilleur temps actuel sur ce circuit (pour ne donner les pièces d'une médaille qu'une fois).
@@ -116,6 +122,16 @@ export default function Submit() {
       const blob = await compressSource(q ? warpScreen(img, q) : img)
       setPhoto(blob)
       setPhotoUrl(URL.createObjectURL(blob))
+      // Lecture des temps sur la photo, en arrière-plan.
+      const id = ++readId.current
+      setPhotoTimes(null)
+      setMismatchOk(false)
+      setReading(true)
+      void readTimes(blob).then((t) => {
+        if (readId.current !== id) return
+        setPhotoTimes(t)
+        setReading(false)
+      })
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -129,15 +145,19 @@ export default function Submit() {
     setCropping(null)
   }
 
+  const photoMatch = photo ? matchesPhoto(photoTimes, timeMs) : null
+  const askMismatch = photoMatch === false && !mismatchOk
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
     if (!courseId) return setError('Choisis un circuit.')
     if (!timeMs) return setError('Écris ton temps comme sur l’écran du jeu, par exemple 1:52.384.')
     if (notBetter) return setError(`Ton meilleur temps ici est déjà ${formatTime(myBest!)}. Seul un temps plus rapide compte.`)
-    if (needsProof && !photo) return setError('Ce temps entre dans le top 10 : ajoute une photo de l’écran de fin.')
+    if (needsProof && !photo) return setError('Ce temps entre dans le top 10 : ajoute une photo de l’écran du circuit (menu du contre-la-montre).')
     const video = videoUrl.trim()
     if (video && !/^https:\/\//.test(video)) return setError('Le lien vidéo doit commencer par https://')
+    if (askMismatch) return setError('Attention : le temps ne correspond pas à la photo. Vérifie-le, ou touche « Envoyer quand même ».')
     setBusy(true)
     try {
       const result = await api.submitTime({ courseId, timeMs, photo, videoUrl: video || null })
@@ -155,6 +175,9 @@ export default function Submit() {
     setWin(null)
     setTimeText('')
     setPhoto(null)
+    readId.current++
+    setPhotoTimes(null)
+    setReading(false)
     setPhotoUrl(null)
     setVideoUrl('')
     setMyBest(win?.timeMs ?? null)
@@ -250,13 +273,22 @@ export default function Submit() {
           </div>
           <label className="upload">
             <input type="file" accept="image/*" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
-            {photoUrl ? <img src={photoUrl} alt="Aperçu de ta photo" /> : <span>{photoBusy ? 'Préparation de la photo…' : '📷 Prendre ou choisir une photo de l’écran de fin'}</span>}
+            {photoUrl ? <img src={photoUrl} alt="Aperçu de ta photo" /> : <span>{photoBusy ? 'Préparation de la photo…' : '📷 Prendre ou choisir une photo de l’écran du circuit'}</span>}
           </label>
           {cropping && <CropEditor img={cropping.img} url={cropping.url} onDone={onCropped} onCancel={cancelCrop} />}
           <p className="hint">
             Une photo au téléphone suffit, tant que tout se lit bien.
             {photo && ` Photo réduite à ${Math.round(photo.size / 1024)} Ko.`}
           </p>
+          {photo && reading && <p className="photo-check wait">Lecture du temps sur la photo…</p>}
+          {photoMatch === true && <p className="photo-check ok">✓ Le temps correspond à la photo.</p>}
+          {photoMatch === false && (
+            <p className="photo-check warn">
+              ⚠️ Attention : le temps tapé ({formatTime(timeMs!)}) ne correspond pas à la photo.
+              {mismatchOk ? ' Il sera envoyé quand même.' : ' Vérifie ton temps.'}
+              {!mismatchOk && <button type="button" className="crop-cancel" onClick={() => { setMismatchOk(true); setError(null) }}>Envoyer quand même</button>}
+            </p>
+          )}
           <ProofExample compact />
           <label className="video-label" htmlFor="video">
             Lien vidéo <em className="opt">facultatif</em> <span className="bonus"><span className="coin" />+{VIDEO_COINS} pièces</span>
