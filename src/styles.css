@@ -1252,3 +1252,16 @@ input:disabled { opacity: 0.7; }
 /* Porte-monnaie resserré autour du jeton (Nicolas, 2026-12-05 : trop d'espace blanc). */
 .nav-me .wallet-pill { gap: 4px; padding: 0 9px 0 5px; }
 .page-head.shop-top .wallet-big { gap: 6px; padding: 0 12px 0 7px; }
+/* Après un achat : vague de lumière qui passe 3 fois sur la pastille de profil (Nicolas, 2026-12-05). */
+.me-pill { position: relative; overflow: hidden; }
+.nav-me .me.me-pill.wave, .me-pill.wave { box-shadow: 0 0 0 2px #ff2d55, 0 0 18px rgba(255, 45, 85, .55) !important; }
+.me-pill.wave::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 55%; pointer-events: none; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), rgba(255, 45, 85, .35), transparent); animation: meWave 1.2s ease-in-out 3; }
+@keyframes meWave { from { left: -60%; } to { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .me-pill.wave::after { animation: none; display: none; } }
+/* Bouton « Équiper maintenant » juste après l'achat */
+.equip-now { padding: 8px 10px 10px; display: flex; justify-content: center; }
+.shop-card .equip-now { background: #fff; border-radius: 0 0 14px 14px; margin-top: -2px; }
+.equip-btn { white-space: nowrap; border: 0; border-radius: 999px; padding: 8px 14px; font: italic 900 13.5px var(--font-display); color: #fff; background: #ff2d55; box-shadow: 0 4px 12px rgba(255, 45, 85, .35); cursor: pointer; }
+.equip-done { font-weight: 800; font-size: 14px; color: #0b7a55; }
+@media (max-width: 640px) { .shop-grid .eq-long { display: none; } }

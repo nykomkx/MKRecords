@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { Coin, useSession, useWallet } from './common'
+import { Coin, showProfileWave, useSession, useWallet } from './common'
 import { api } from '../lib/api'
 import { formatShort, shopClock, TITLE_PRICE, titleSlots } from '../lib/banners'
 import { COURSE_BY_ID, courseGroups, GROUP_COLORS, RECORD_TITLES, type Course } from '../lib/courses'
@@ -53,6 +53,8 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [justBought, setJustBought] = useState(false)
+  const [equipped, setEquipped] = useState(false)
   const logged = !!session?.profile
   const locked = logged && !played && !owned
   const miss = wallet ? TITLE_PRICE - wallet.coins : 0
@@ -66,11 +68,25 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
       play('buy')
       await refreshWallet()
       setConfirm(false)
+      setJustBought(true)
+      showProfileWave()
     } catch (e) {
       play('nope')
       setError((e as Error).message)
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function equipNow() {
+    setError(null)
+    try {
+      await api.setTitle('c:' + c.id)
+      play('title')
+      setEquipped(true)
+    } catch (e) {
+      play('nope')
+      setError((e as Error).message)
     }
   }
 
@@ -104,6 +120,11 @@ function TitleCard({ c, cup, played, owned }: { c: Course; cup: string; played: 
         )}
       </div>
       {error && <p className="miss">{error}</p>}
+      {justBought && owned && (
+        <div className="equip-now">
+          {equipped ? <span className="equip-done">✓ Équipé</span> : <button className="equip-btn" onClick={equipNow}>Équiper<span className="eq-long"> maintenant</span></button>}
+        </div>
+      )}
     </article>
   )
 }

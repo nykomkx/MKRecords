@@ -152,3 +152,8 @@ export function LevelBar({ xp }: { xp: number }) {
     </div>
   )
 }
+
+/** Après un achat : une vague lumineuse passe sur la pastille de profil du haut, pour montrer où équiper ses achats (Nicolas, 2026-12-05). */
+export function showProfileWave() {
+  window.dispatchEvent(new Event('mk-profile-wave'))
+}
