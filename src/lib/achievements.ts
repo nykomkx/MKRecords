@@ -320,6 +320,9 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
 
   // Historique : améliorations et rangs gagnés
   const best = new Map<string, number>()
+  // Meilleur rang jamais atteint par circuit, chaque temps jugé au record du monde de son jour :
+  // les exploits restent acquis même si un record du monde tombe (Nicolas, 2026-12-06).
+  const bestTier = new Map<string, number>()
   const improvements = new Map<string, number>()
   let bigJump = false
   const medalGains: { courseId: string; tier: number; at: string }[] = []
@@ -330,14 +333,15 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
       if (prev - t.timeMs < 100) ok.add('millieme') // « Au dixième » (Nicolas, 2026-12-05)
     }
     if (prev === undefined || t.timeMs < prev) {
-      const before = prev === undefined ? -1 : TIER[medalFor(t.courseId, prev).id]
-      const after = TIER[medalFor(t.courseId, t.timeMs).id]
+      const before = bestTier.get(t.courseId) ?? -1
+      const after = Math.max(before, TIER[medalFor(t.courseId, t.timeMs, t.createdAt).id])
       if (before >= 0 && after - before >= 2) bigJump = true
       if (after > before && after >= BRONZE) medalGains.push({ courseId: t.courseId, tier: after, at: t.createdAt })
       best.set(t.courseId, t.timeMs)
+      bestTier.set(t.courseId, after)
     }
   }
-  const tierOf = (id: string) => (best.has(id) ? TIER[medalFor(id, best.get(id)!).id] : -1)
+  const tierOf = (id: string) => bestTier.get(id) ?? -1
   const countAt = (tier: number) => COURSES.filter((c) => tierOf(c.id) >= tier).length
   const all = (ids: string[], tier: number) => ids.every((id) => tierOf(id) >= tier)
   const played = best.size
