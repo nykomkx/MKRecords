@@ -535,7 +535,7 @@ input:disabled { opacity: 0.7; }
 .ttl { font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; }
 .ttl.r-commun { color: #4b5368; }
 .ttl.r-rare { color: #2f6dff; text-shadow: 0 0 10px rgba(47, 109, 255, .35); }
-.ttl.r-epique, .ttl.r-legendaire, .ttl.r-mythique { -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 250% 100%; animation: ttlFlow 4s linear infinite; }
+.ttl.r-epique, .ttl.r-legendaire, .ttl.r-mythique, .ttl.r-celeste { -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 250% 100%; animation: ttlFlow 4s linear infinite; }
 .ttl.r-epique { background-image: linear-gradient(90deg, #8b3dff, #ff3d9a, #8b3dff); }
 .ttl.r-legendaire { background-image: linear-gradient(90deg, #ff8a00, #ffb300, #e04a00, #ff8a00); filter: drop-shadow(0 0 6px rgba(255, 150, 0, .35)); }
 .ttl.r-mythique { background-image: linear-gradient(90deg, #ff2bd6, #ffb800, #00c27a, #00a2ff, #8b5cf6, #ff2bd6); }
@@ -630,6 +630,11 @@ input:disabled { opacity: 0.7; }
 .hp-title.r-epique { --tc: #b57bff; }
 .hp-title.r-legendaire { --tc: #ffb300; }
 .hp-title.r-mythique { --tc: #ff2bd6; }
+/* Titre Céleste (G.O.A.T, Nicolas 2026-12-06) : or et blanc éclatant, halo doré qui pulse */
+.ttl.r-celeste { background-image: linear-gradient(90deg, #c98a00, #ffc400, #e8a800, #ffdd55, #c98a00); filter: drop-shadow(0 0 4px rgba(255, 196, 0, .45)); }
+.hp-title .ttl.r-celeste { background-image: linear-gradient(90deg, #ffd84a, #ffffff, #fff3b0, #ffffff, #ffd84a); filter: drop-shadow(0 0 8px rgba(255, 215, 80, .85)); }
+.hp-title.r-celeste { --tc: #ffd84a; animation: hpCeleste 2.4s ease-in-out infinite; }
+@keyframes hpCeleste { 0%, 100% { box-shadow: 0 0 8px rgba(255, 216, 74, .45); } 50% { box-shadow: 0 0 22px rgba(255, 216, 74, 1), 0 0 4px #fff; } }
 .hp-title-empty { font: 700 14px inherit; color: rgba(255, 255, 255, .85); cursor: pointer; border-style: dashed; }
 .hero-profile .showcase { background: rgba(5, 8, 25, .4); border: 1px solid rgba(255, 255, 255, .18); border-radius: 16px; padding: 5px 7px; gap: 6px; }
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
@@ -689,6 +694,24 @@ input:disabled { opacity: 0.7; }
 .case-name { font-size: 12.5px; font-weight: 700; text-align: center; line-height: 1.2; }
 /* Complétion : à 100 % et plus, le chiffre passe en or brillant */
 .pstats .pct-done b { background: linear-gradient(90deg, #ffb800, #ffe066, #ff9d00); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 8px rgba(255, 190, 0, .5)); }
+
+/* Sous la bannière : Rangs, Records, Temps total de gauche à droite, la complétion en dessous sur toute la largeur (Nicolas, 2026-12-06). */
+.pstats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pstats > .pstats-pct { grid-column: 1 / -1; grid-template-columns: auto auto 1fr; align-items: center; gap: 4px 14px; border-top: 1px solid rgba(255, 255, 255, .12); padding: 12px 18px; }
+.pstats > .pstats-pct::before { display: none; }
+.pstats > .pstats-pct b { font-size: 1.3rem; grid-column: 2; grid-row: 1; }
+.pstats > .pstats-pct > span:last-child { grid-column: 1; grid-row: 1; }
+.pstats > .pstats-pct .pbar { grid-column: 3; grid-row: 1; margin: 0; height: 9px; }
+.pstats > .pstats-pct small { grid-column: 1 / -1; }
+@media (max-width: 640px) {
+  .pstats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pstats > div:nth-child(3)::before { display: block; }
+  .pstats > div:nth-child(n+3) { border-top: 0; }
+  .pstats > .pstats-pct { border-top: 1px solid rgba(255, 255, 255, .12); padding: 10px 12px; }
+  .pstats > div { padding: 12px 10px; }
+  .pstats b { font-size: 1.25rem; }
+}
+.case-remove { justify-self: start; margin-top: 4px; }
 
 /* ---------- Boutique : onglets et coin « Titres de circuit » (2026-12-04) ---------- */
 .shop-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin: 4px 0 16px; background: #10142b; border-radius: 18px; }
@@ -1450,3 +1473,14 @@ html.pro { --radius: 12px; }
 .sort-by { display: flex; align-items: center; gap: 6px; margin: 4px 0 12px; }
 .sort-by button { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 14px; font: inherit; font-size: 14px; font-weight: 800; color: var(--muted); cursor: pointer; }
 .sort-by button[aria-checked='true'] { border-color: #ff2d55; color: #ff2d55; }
+
+/* Téléphone (Nicolas, 2026-12-06) : la barre d'icônes descend en bas de l'écran, comme une appli. */
+@media (max-width: 860px) {
+  .topbar { backdrop-filter: none; background: #fff; }
+  .topbar-inner { padding-bottom: 8px; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(13, 18, 48, .08); }
+  .app { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .tp-fab, .pro .tp-fab { opacity: 1; bottom: calc(78px + env(safe-area-inset-bottom)); right: 12px; width: 38px; height: 38px; font-size: 18px; }
+  .daily-toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .app:has(.tp-fab) .footer { padding-bottom: 24px; }
+}

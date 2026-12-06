@@ -177,14 +177,14 @@ export function SuccessMedal({ s, locked, hidden, size = 56 }) {
         w.observe(el);
         return () => w.unobserve(el);
     }, [anim, svg]);
-    return (_jsx("span", { ref: ref, className: `smd r-${rar}${locked ? ' locked' : ''}`, style: { width: size, height: size }, title: hidden ? 'Exploit secret' : s.name, dangerouslySetInnerHTML: { __html: svg } }));
+    return (_jsx("span", { ref: ref, className: `smd r-${rar}${locked ? ' locked' : ''}`, style: { width: size, height: size }, title: s.name, dangerouslySetInnerHTML: { __html: svg } }));
 }
 export function TitleText({ t, className = '' }) {
     return _jsx("span", { className: `ttl r-${t.rar} ${className}`, children: t.name });
 }
 /* ---------- Onglet Succès ---------- */
 /* ---------- Vitrine sur la bannière : bulle d'explication au survol (ou au toucher) ---------- */
-export function ShowcaseBar({ items }) {
+export function ShowcaseBar({ items, onRemove }) {
     const [tip, setTip] = useState(null);
     const ref = useRef(null);
     const hover = useRef(false);
@@ -202,7 +202,7 @@ export function ShowcaseBar({ items }) {
                 // Au toucher, le téléphone envoie aussi « survol » et « focus » juste avant le clic : on ne garde que le clic,
                 // sinon la bulle s'ouvrait puis se refermait aussitôt (signalé par Nicolas, 2026-12-04).
                 onPointerEnter: (e) => { if (e.pointerType === 'mouse')
-                    setTip(s.id); }, onClick: () => setTip((t) => (t === s.id && !hover.current ? null : s.id)), onPointerDown: (e) => { hover.current = e.pointerType === 'mouse'; }, children: _jsx(SuccessMedal, { s: s, size: 44 }) }, s.id))), cur && (_jsxs("div", { className: "case-tip", role: "tooltip", children: [_jsx("span", { className: `rar-chip r-${cur.secret ? 'secret' : cur.rar}`, children: cur.secret ? 'Secret' : RARITY_NAME[cur.rar] }), _jsx("b", { children: cur.name }), _jsx("p", { children: cur.secret ? 'Exploit secret : à toi de trouver comment le débloquer !' : cur.how })] }))] }));
+                    setTip(s.id); }, onClick: () => setTip((t) => (t === s.id && !hover.current ? null : s.id)), onPointerDown: (e) => { hover.current = e.pointerType === 'mouse'; }, children: _jsx(SuccessMedal, { s: s, size: 44 }) }, s.id))), cur && (_jsxs("div", { className: "case-tip", role: "tooltip", children: [_jsx("span", { className: `rar-chip r-${cur.secret ? 'secret' : cur.rar}`, children: cur.secret ? 'Secret' : RARITY_NAME[cur.rar] }), _jsx("b", { children: cur.name }), _jsx("p", { children: cur.secret ? 'Exploit secret : à toi de trouver comment le débloquer !' : cur.how }), onRemove && (_jsx("button", { type: "button", className: "btn btn-small case-remove", onClick: () => { onRemove(cur.id); setTip(null); }, children: "Retirer de la banni\u00E8re" }))] }))] }));
 }
 /* ---------- Ordre de la vitrine : on fait glisser les succès pour les ranger ---------- */
 function ShowcaseOrder({ ids, onChange }) {
@@ -280,20 +280,19 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }) {
                 return (_jsxs("section", { className: `trophy-group tr-rar${isOpen ? ' open' : ''}`, children: [_jsxs("button", { type: "button", className: "tr-rar-head", "aria-expanded": isOpen, onClick: () => fold(cat), children: [head, _jsxs("span", { className: "muted small", children: [n, "/", list.length] }), _jsx("span", { className: "tr-chev", "aria-hidden": true, children: "\u25BE" })] }), isOpen && _jsx("div", { className: "success-grid", children: list.map((s) => {
                                 const hidden = !!s.secret && !got(s);
                                 const on = sel === s.id;
-                                return (_jsxs("div", { className: `success-cell${on ? ' on' : ''}`, children: [_jsxs("button", { className: `success-tile${showcase.includes(s.id) && got(s) ? ' in-banner' : ''}`, onClick: () => { setSel(on ? null : s.id); setMsg(null); }, "aria-expanded": on, children: [_jsx(SuccessMedal, { s: s, locked: !got(s), hidden: hidden }), _jsx("span", { className: "success-name", children: hidden ? '???' : s.name }), showcase.includes(s.id) && got(s) && _jsxs("span", { className: "in-case", title: "Sur ta banni\u00E8re", children: ["Banni\u00E8re ", showcase.indexOf(s.id) + 1] })] }), on && (_jsxs("div", { className: "trophy-detail", children: [_jsx("span", { className: `rar-chip r-${s.secret ? 'secret' : s.rar}`, children: s.secret ? 'Secret' : RARITY_NAME[s.rar] }), _jsx("p", { children: hidden ? 'Exploit secret : à toi de trouver comment le débloquer !' : s.how }), _jsxs("p", { className: got(s) ? 'ok small' : 'muted small', children: [got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué', " \u00B7 ", _jsx("span", { className: "coin" }), " ", SUCCESS_COINS[s.rar], " jetons"] }), isMe && got(s) && onShowcase && (_jsx("button", { className: "btn btn-small", onClick: () => toggle(s.id), children: showcase.includes(s.id) ? 'Retirer de ma bannière' : 'Équiper sur ma bannière' })), msg && _jsx("p", { className: "notice error small", children: msg })] }))] }, s.id));
+                                return (_jsxs("div", { className: `success-cell${on ? ' on' : ''}`, children: [_jsxs("button", { className: `success-tile${showcase.includes(s.id) && got(s) ? ' in-banner' : ''}`, onClick: () => { setSel(on ? null : s.id); setMsg(null); }, "aria-expanded": on, children: [_jsx(SuccessMedal, { s: s, locked: !got(s), hidden: hidden }), _jsx("span", { className: "success-name", children: s.name }), showcase.includes(s.id) && got(s) && _jsxs("span", { className: "in-case", title: "Sur ta banni\u00E8re", children: ["Banni\u00E8re ", showcase.indexOf(s.id) + 1] })] }), on && (_jsxs("div", { className: "trophy-detail", children: [_jsx("span", { className: `rar-chip r-${s.secret ? 'secret' : s.rar}`, children: s.secret ? 'Secret' : RARITY_NAME[s.rar] }), _jsx("p", { children: hidden ? 'Exploit secret : à toi de trouver comment le débloquer !' : s.how }), _jsxs("p", { className: got(s) ? 'ok small' : 'muted small', children: [got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué', " \u00B7 ", _jsx("span", { className: "coin" }), " ", SUCCESS_COINS[s.rar], " jetons"] }), isMe && got(s) && onShowcase && (_jsx("button", { className: "btn btn-small", onClick: () => toggle(s.id), children: showcase.includes(s.id) ? 'Retirer de ma bannière' : 'Équiper sur ma bannière' })), msg && _jsx("p", { className: "notice error small", children: msg })] }))] }, s.id));
                             }) })] }, cat));
             })] }));
 }
 /* ---------- Onglet Titres ---------- */
+// Titres de position : tous temporaires (Nicolas, 2026-12-06).
 const RAR_HELP = {
+    celeste: 'Temporaire : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
     mythique: 'Temporaires : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
-    legendaire: 'Temporaires : plusieurs joueurs peuvent le détenir, il se perd quand quelqu’un fait mieux.',
 };
 const GROUP_HELP = {
-    Classement: '',
-    Progression: '',
-    'Maîtres de coupe': '',
-    Coupes: '',
+    'Classement général': '',
+    'Sur un circuit': '',
     Circuits: 'Un titre par circuit, à acheter en boutique après avoir posté un temps dessus.',
 };
 /** « 3 nov. » (avec l'année si ce n'est pas l'année en cours). */
@@ -310,7 +309,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }) {
         n.delete(r);
     else
         n.add(r); return n; });
-    return (_jsxs("div", { className: "trophy-list", children: [isMe && _jsx("p", { className: "muted small", children: "Touche une raret\u00E9 pour voir ses titres, puis un titre pour savoir comment l\u2019obtenir. Le titre que tu portes s\u2019affiche sous ton pseudo." }), [...RARITY_ORDER].reverse().map((r) => {
+    return (_jsxs("div", { className: "trophy-list", children: [isMe && _jsx("p", { className: "muted small", children: "Touche une raret\u00E9 pour voir ses titres, puis un titre pour savoir comment l\u2019obtenir. Le titre que tu portes s\u2019affiche sous ton pseudo. Les titres de place se perdent si quelqu\u2019un te d\u00E9passe (les titres de circuit restent \u00E0 toi)." }), [...RARITY_ORDER].reverse().map((r) => {
                 const list = TITLES.filter((t) => t.rar === r);
                 if (!list.length)
                     return null;
@@ -319,7 +318,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }) {
                 const groups = TITLE_GROUPS.filter((g) => list.some((t) => t.group === g));
                 return (_jsxs("section", { className: `trophy-group tr-rar${isOpen ? ' open' : ''}`, children: [_jsxs("button", { type: "button", className: "tr-rar-head", "aria-expanded": isOpen, onClick: () => toggle(r), children: [_jsxs("span", { className: `rar-chip r-${r}`, children: [RARITY_NAME[r], "s"] }), _jsxs("span", { className: "muted small", children: [n, "/", list.length] }), _jsx("span", { className: "tr-chev", "aria-hidden": true, children: "\u25BE" })] }), isOpen && RAR_HELP[r] && _jsx("p", { className: "muted small", children: RAR_HELP[r] }), isOpen && groups.map((g) => {
                             const items = list.filter((t) => t.group === g);
-                            return (_jsxs(Fragment, { children: [groups.length > 1 && _jsxs("p", { className: "title-sub muted small", children: [g, GROUP_HELP[g] ? ` · ${GROUP_HELP[g]}` : ''] }), groups.length === 1 && GROUP_HELP[g] && r !== 'mythique' && r !== 'legendaire' && _jsx("p", { className: "muted small", children: GROUP_HELP[g] }), _jsx("div", { className: "title-chips", children: items.map((t) => {
+                            return (_jsxs(Fragment, { children: [groups.length > 1 && _jsxs("p", { className: "title-sub muted small", children: [g, GROUP_HELP[g] ? ` · ${GROUP_HELP[g]}` : ''] }), groups.length === 1 && GROUP_HELP[g] && r !== 'celeste' && r !== 'mythique' && r !== 'legendaire' && _jsx("p", { className: "muted small", children: GROUP_HELP[g] }), _jsx("div", { className: "title-chips", children: items.map((t) => {
                                             const got = unlocks.titles.has(t.id);
                                             const holds = got ? [] : lost.filter((h) => h.title === t.id);
                                             const ghost = holds[0];

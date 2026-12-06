@@ -42,70 +42,37 @@ export interface SuccessDef { id: string; name: string; icon: string; rar: Rarit
 const T = (group: string, list: [string, Rarity, string][], temp = false): TitleDef[] =>
   list.map(([name, rar, how]) => ({ id: 't:' + name, name, rar, how, group, temp }))
 
-export const TITLE_GROUPS = ['Classement', 'Progression', 'Maîtres de coupe', 'Coupes', 'Circuits'] as const
+export const TITLE_GROUPS = ['Classement général', 'Sur un circuit', 'Circuits'] as const
 
-const RANK_TITLES = T('Classement', [
-  // Mythiques = un seul porteur à la fois (Nicolas, 2026-12-04)
-  ['G.O.A.T', 'mythique', 'Être n°1 des trois classements en même temps (temps total, records et rangs)'],
+// Titres = une PLACE, au classement temps total ou sur n'importe quel circuit (Nicolas, 2026-12-06) :
+// tous temporaires, pour ne jamais faire doublon avec les exploits. Seuls les 48 titres de circuit sont permanents.
+const RANK_TITLES = T('Classement général', [
+  // Un seul porteur à la fois (Nicolas, 2026-12-04)
+  ['G.O.A.T', 'celeste', 'Être n°1 des trois classements en même temps (temps total, records et rangs)'],
   ['Empereur', 'mythique', 'Être n°1 du classement temps total'],
   ['Seigneur', 'mythique', 'Être n°1 du classement des records'],
   ['Monarque', 'mythique', 'Être n°1 du classement des rangs'],
-  ['Némésis', 'legendaire', 'Être 2e du classement temps total'],
-  ['Divin', 'legendaire', 'Détenir 5 records en même temps'],
-  ['Intouchable', 'legendaire', 'Détenir un record depuis plus de 100 jours'],
-  ['Champion', 'legendaire', 'Détenir au moins un record'],
+  ['Némésis', 'legendaire', 'Être 2e d’un des trois classements (temps total, records ou rangs)'],
+  ['Titan', 'legendaire', 'Être dans le top 3 d’un des trois classements (temps total, records ou rangs)'],
+  ['Élite', 'epique', 'Être dans le top 10 d’un des trois classements (temps total, records ou rangs)'],
+  ['Challenger', 'rare', 'Être dans le top 25 d’un des trois classements (temps total, records ou rangs)'],
+  ['Espoir', 'commun', 'Être dans le top 50 d’un des trois classements (temps total, records ou rangs)'],
 ], true)
 
-const PROGRESS_TITLES = T('Progression', [
-  ['Rookie', 'commun', 'Poster ton premier temps'],
-  ['Pilote du dimanche', 'commun', 'Poster un temps sur 10 circuits'],
-  ['Touche-à-tout', 'commun', 'Poster un temps sur les 48 circuits'],
-  ['Habitué', 'commun', 'Venir sur le site 30 jours (pas forcément d’affilée)'],
-  ['Gratteur de millièmes', 'commun', 'Améliorer 10 fois un temps de moins de 0,050 s'],
-  ['Couteau suisse', 'rare', 'Rang Bronze sur les 48 circuits'],
-  ['Roi du drift', 'rare', 'Rang Émeraude sur 24 circuits'],
-  ['Rétro-gamer', 'rare', 'Rang Émeraude sur les 10 circuits SNES'],
-  ['Outsider', 'rare', 'Entrer dans le top 10 d’un circuit, avec au moins un rang Bronze'],
-  ['Le Régulier', 'rare', 'Poster au moins un temps par semaine, 8 semaines de suite'],
-  ['Le Métronome', 'epique', 'Rang Saphir sur 24 circuits'],
-  ['Virtuose', 'epique', 'Rang Saphir sur les 48 circuits'],
-  ['Diamant brut', 'legendaire', 'Ton premier rang Diamant'],
-  ['Increvable', 'epique', 'Venir sur le site 100 jours'],
-])
-
-const MASTER_TITLES = T('Maîtres de coupe', [
-  ['Roi Champignon', 'epique', 'Rubis sur les 4 circuits de la coupe Champignon'],
-  ['Mirage du désert', 'epique', 'Rubis sur les 4 circuits de la coupe Fleur'],
-  ['Étoile filante', 'epique', 'Rubis sur les 4 circuits de la coupe Étoile'],
-  ['Carapace bleue', 'epique', 'Rubis sur les 4 circuits de la coupe Carapace'],
-  ['Peau de banane', 'epique', 'Rubis sur les 4 circuits de la coupe Banane'],
-  ['Esprit de la forêt', 'epique', 'Rubis sur les 4 circuits de la coupe Feuille'],
-  ['Foudre de Bowser', 'epique', 'Rubis sur les 4 circuits de la coupe Éclair'],
-  ['Arc-en-ciel vivant', 'epique', 'Rubis sur les 4 circuits de la coupe Spéciale'],
-  ['Légende 16 bits', 'epique', 'Rubis sur les 10 circuits SNES'],
-  ['Double impact', 'epique', 'Rubis sur les 8 circuits « 2 »'],
-])
-
-// Titres rares de coupe : version facile des Maîtres, rang Or sur toute la coupe (l'ancien Bronze, même temps).
-// Maîtres de coupe : Rubis (l'ancien Diamant, même temps). 8 rangs : Nicolas, 2026-12-06.
-const CUP_TITLES = T('Coupes', [
-  ['Prince Champignon', 'rare', 'Or (ou mieux) sur les 4 circuits de la coupe Champignon'],
-  ['Nomade du désert', 'rare', 'Or (ou mieux) sur les 4 circuits de la coupe Fleur'],
-  ['Poussière d’étoile', 'rare', 'Or (ou mieux) sur les 4 circuits de la coupe Étoile'],
-  ['Carapace verte', 'rare', 'Or (ou mieux) sur les 4 circuits de la coupe Carapace'],
-  ['Pelure de banane', 'rare', 'Or (ou mieux) sur les 4 circuits de la coupe Banane'],
-  ['Feuille d’automne', 'rare', 'Or (ou mieux) sur les 4 circuits de la coupe Feuille'],
-  ['Étincelle de Bowser', 'rare', 'Or (ou mieux) sur les 4 circuits de la coupe Éclair'],
-  ['Reflet arc-en-ciel', 'rare', 'Or (ou mieux) sur les 4 circuits de la coupe Spéciale'],
-  ['Cartouche dorée', 'rare', 'Or (ou mieux) sur les 10 circuits SNES'],
-  ['Double tour', 'rare', 'Or (ou mieux) sur les 8 circuits « 2 »'],
-])
+const COURSE_RANK_TITLES = T('Sur un circuit', [
+  ['Champion', 'legendaire', 'Détenir au moins un record'],
+  ['Divin', 'legendaire', 'Détenir 5 records en même temps'],
+  ['Intouchable', 'legendaire', 'Détenir un record depuis plus de 100 jours'],
+  ['Dauphin', 'epique', 'Être 2e du classement d’un circuit'],
+  ['Outsider', 'rare', 'Être dans le top 10 d’un circuit, avec au moins un rang Bronze'],
+  ['Prétendant', 'commun', 'Être dans le top 25 d’un circuit'],
+], true)
 
 const COURSE_TITLES: TitleDef[] = COURSES.map((c) => ({
   id: 'c:' + c.id, name: RECORD_TITLES[c.id], rar: 'commun', how: 'Poster un temps sur ' + c.name + ', puis l’acheter en boutique', group: 'Circuits',
 }))
 
-export const TITLES: TitleDef[] = [...RANK_TITLES, ...PROGRESS_TITLES, ...MASTER_TITLES, ...CUP_TITLES, ...COURSE_TITLES]
+export const TITLES: TitleDef[] = [...RANK_TITLES, ...COURSE_RANK_TITLES, ...COURSE_TITLES]
 export const TITLE_BY_ID: Record<string, TitleDef> = Object.fromEntries(TITLES.map((t) => [t.id, t]))
 
 // ---------------------------------------------------------------- Succès
@@ -274,11 +241,6 @@ const SNES = COURSES.filter((c) => c.cup === SNES_GROUP).map((c) => c.id)
 const TWOS = COURSES.filter((c) => c.cup === NEW_GROUP).map((c) => c.id)
 const BEACHES = ['koopa-troopa-beach', 'koopa-troopa-beach-2', 'peach-beach', 'snes-koopa-beach-1']
 const GHOSTS = ['snes-ghost-valley-1', 'snes-ghost-valley-2', 'snes-ghost-valley-3']
-const MASTER_CUPS: [string, string[]][] = [
-  ...CUPS.map((c, i): [string, string[]] => [MASTER_TITLES[i].id, c.courses]),
-  [MASTER_TITLES[8].id, SNES],
-  [MASTER_TITLES[9].id, TWOS],
-]
 const GROUP_SUCCESS: [string, number, string[]][] = [
   ['main-verte', BRONZE, ['moo-moo-meadows', 'acorn-heights', 'dandelion-depths']],
   ['archeologue', BRONZE, ['great-block-ruins', 'dino-dino-jungle']],
@@ -332,8 +294,6 @@ const GROUP_SUCCESS: [string, number, string[]][] = [
 ]
 
 const parisDay = (iso: string) => new Date(iso).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
-/** Numéro de semaine (lundi → dimanche, heure de Paris). */
-const weekNo = (iso: string) => Math.floor((Date.parse(parisDay(iso)) / 86400000 + 3) / 7)
 
 export interface Unlocks {
   titles: Set<string>
@@ -361,14 +321,12 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   // Historique : améliorations et rangs gagnés
   const best = new Map<string, number>()
   const improvements = new Map<string, number>()
-  let tinyImprovements = 0
   let bigJump = false
   const medalGains: { courseId: string; tier: number; at: string }[] = []
   for (const t of times) {
     const prev = best.get(t.courseId)
     if (prev !== undefined && t.timeMs < prev) {
       improvements.set(t.courseId, (improvements.get(t.courseId) ?? 0) + 1)
-      if (prev - t.timeMs < 50) tinyImprovements++
       if (prev - t.timeMs < 100) ok.add('millieme') // « Au dixième » (Nicolas, 2026-12-05)
     }
     if (prev === undefined || t.timeMs < prev) {
@@ -385,38 +343,27 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   const played = best.size
   const maxTier = Math.max(-1, ...COURSES.map((c) => tierOf(c.id)))
 
-  // Titres de progression
-  const add = (name: string, cond: boolean) => cond && titles.add('t:' + name)
-  add('Rookie', times.length >= 1)
-  add('Pilote du dimanche', played >= 10)
-  add('Touche-à-tout', played >= COURSES.length)
-  add('Habitué', p.visitDays >= 30)
-  add('Gratteur de millièmes', tinyImprovements >= 10)
-  add('Couteau suisse', countAt(BRONZE) >= COURSES.length)
-  add('Roi du drift', countAt(EMERAUDE) >= 24)
-  add('Rétro-gamer', all(SNES, EMERAUDE))
-  const weeks = [...new Set(times.map((t) => weekNo(t.createdAt)))].sort((a, b) => a - b)
-  let run = 0, bestRun = 0
-  weeks.forEach((w, i) => { run = i > 0 && w === weeks[i - 1] + 1 ? run + 1 : 1; bestRun = Math.max(bestRun, run) })
-  add('Le Régulier', bestRun >= 8)
-  add('Le Métronome', countAt(SAPHIR) >= 24)
-  add('Virtuose', countAt(SAPHIR) >= COURSES.length)
-  add('Diamant brut', maxTier >= DIAMANT)
-  add('Increvable', p.visitDays >= 100)
-  for (const [id, ids] of MASTER_CUPS) if (all(ids, RUBIS)) titles.add(id)
-  MASTER_CUPS.forEach(([, ids], i) => { if (all(ids, OR)) titles.add(CUP_TITLES[i].id) })
-  add('Outsider', entries.some((e) => e.rank <= 10 && TIER[medalFor(e.courseId, e.timeMs).id] >= BRONZE))
   // Titres de circuit : achetés en boutique après un temps sur le circuit (Nicolas, 2026-12-04)
   for (const id of p.titles ?? []) if (COURSE_BY_ID[id]) titles.add('c:' + id)
 
-  // Titres de classement (temporaires)
+  // Titres de position (temporaires)
+  const add = (name: string, cond: boolean) => cond && titles.add('t:' + name)
   const pos = (k: RankingKind) => ctx.rankings?.[k].find((r) => r.playerId === ctx.playerId)?.position
   const records = entries.filter(isRecord)
   add('Empereur', pos('temps') === 1)
   add('Seigneur', pos('records') === 1)
   add('Monarque', pos('medailles') === 1)
   add('G.O.A.T', pos('temps') === 1 && pos('records') === 1 && pos('medailles') === 1)
-  add('Némésis', pos('temps') === 2)
+  // Némésis, Titan, Élite, Challenger, Espoir : n'importe lequel des trois classements (Nicolas, 2026-12-06).
+  const tp = Math.min(...(['temps', 'records', 'medailles'] as RankingKind[]).map((k) => pos(k) ?? Infinity))
+  add('Némésis', tp === 2)
+  add('Titan', tp <= 3)
+  add('Élite', tp <= 10)
+  add('Challenger', tp <= 25)
+  add('Espoir', tp <= 50)
+  add('Dauphin', entries.some((e) => e.rank === 2))
+  add('Outsider', entries.some((e) => e.rank <= 10 && TIER[medalFor(e.courseId, e.timeMs).id] >= BRONZE))
+  add('Prétendant', entries.some((e) => e.rank <= 25))
   add('Champion', records.length >= 1)
   add('Divin', records.length >= 5)
   add('Intouchable', records.some((e) => now - Date.parse(e.createdAt) > 100 * 86400000))

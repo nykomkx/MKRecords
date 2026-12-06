@@ -119,15 +119,15 @@ export default function Player() {
             </div>
           </div>
           {showcase.length > 0 && (
-            <ShowcaseBar items={showcase} />
+            <ShowcaseBar items={showcase} onRemove={isMe && progress ? (id) => setCase(progress.showcase.filter((x) => x !== id)) : undefined} />
           )}
         </div>
         <div className="pstats">
-          <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total<small>{tTotal ? formatTotal(tTotal.totalMs) : `${entries.length}/48 circuits`}</small></span></div>
-          {/* Les 3 classements au même format : la place en gros, le détail en petit (Nicolas, 2026-12-04). */}
-          <div className={pos('records')?.position === 1 ? 'top1' : ''}><b>{pos('records') ? `#${pos('records')!.position}` : '–'}</b><span>Records<small>{nRecords} record{nRecords > 1 ? 's' : ''}</small></span></div>
+          {/* Les 3 classements, dans l’ordre Rangs, Records, Temps total (Nicolas, 2026-12-06) ; au même format : la place en gros, le détail en petit (Nicolas, 2026-12-04). */}
           <div className={pos('medailles')?.position === 1 ? 'top1' : ''}><b>{pos('medailles') ? `#${pos('medailles')!.position}` : '–'}</b><span>Rangs<small>{medalPts} point{medalPts > 1 ? 's' : ''}</small></span></div>
-          <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Exploits cachés : bonus</small> : null}</span></div>
+          <div className={pos('records')?.position === 1 ? 'top1' : ''}><b>{pos('records') ? `#${pos('records')!.position}` : '–'}</b><span>Records<small>{nRecords} record{nRecords > 1 ? 's' : ''}</small></span></div>
+          <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total<small>{tTotal ? formatTotal(tTotal.totalMs) : `${entries.length}/48 circuits`}</small></span></div>
+          <div className={`pstats-pct${pct !== null && pct >= 100 ? ' pct-done' : ''}`}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Exploits cachés : bonus</small> : null}</span></div>
         </div>
         <div className="pmeta">
           <span className="pmeta-id">Inscrit le {formatDate(player.createdAt)}</span>

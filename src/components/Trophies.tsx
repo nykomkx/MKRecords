@@ -195,7 +195,7 @@ export function SuccessMedal({ s, locked, hidden, size = 56 }: { s: SuccessDef; 
       ref={ref}
       className={`smd r-${rar}${locked ? ' locked' : ''}`}
       style={{ width: size, height: size }}
-      title={hidden ? 'Exploit secret' : s.name}
+      title={s.name}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   )
@@ -209,7 +209,7 @@ export function TitleText({ t, className = '' }: { t: TitleDef; className?: stri
 
 /* ---------- Vitrine sur la bannière : bulle d'explication au survol (ou au toucher) ---------- */
 
-export function ShowcaseBar({ items }: { items: SuccessDef[] }) {
+export function ShowcaseBar({ items, onRemove }: { items: SuccessDef[]; /** Sur son propre profil : retirer l'exploit en le touchant (Nicolas, 2026-12-06). */ onRemove?: (id: string) => void }) {
   const [tip, setTip] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const hover = useRef(false)
@@ -242,6 +242,9 @@ export function ShowcaseBar({ items }: { items: SuccessDef[] }) {
           <span className={`rar-chip r-${cur.secret ? 'secret' : cur.rar}`}>{cur.secret ? 'Secret' : RARITY_NAME[cur.rar]}</span>
           <b>{cur.name}</b>
           <p>{cur.secret ? 'Exploit secret : à toi de trouver comment le débloquer !' : cur.how}</p>
+          {onRemove && (
+            <button type="button" className="btn btn-small case-remove" onClick={() => { onRemove(cur.id); setTip(null) }}>Retirer de la bannière</button>
+          )}
         </div>
       )}
     </div>
@@ -369,7 +372,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                   <div key={s.id} className={`success-cell${on ? ' on' : ''}`}>
                     <button className={`success-tile${showcase.includes(s.id) && got(s) ? ' in-banner' : ''}`} onClick={() => { setSel(on ? null : s.id); setMsg(null) }} aria-expanded={on}>
                       <SuccessMedal s={s} locked={!got(s)} hidden={hidden} />
-                      <span className="success-name">{hidden ? '???' : s.name}</span>
+                      <span className="success-name">{s.name}</span>
                       {showcase.includes(s.id) && got(s) && <span className="in-case" title="Sur ta bannière">Bannière {showcase.indexOf(s.id) + 1}</span>}
                     </button>
                     {on && (
@@ -398,16 +401,15 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
 
 /* ---------- Onglet Titres ---------- */
 
+// Titres de position : tous temporaires (Nicolas, 2026-12-06).
 const RAR_HELP: Partial<Record<string, string>> = {
+  celeste: 'Temporaire : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
   mythique: 'Temporaires : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
-  legendaire: 'Temporaires : plusieurs joueurs peuvent le détenir, il se perd quand quelqu’un fait mieux.',
 }
 
 const GROUP_HELP: Record<string, string> = {
-  Classement: '',
-  Progression: '',
-  'Maîtres de coupe': '',
-  Coupes: '',
+  'Classement général': '',
+  'Sur un circuit': '',
   Circuits: 'Un titre par circuit, à acheter en boutique après avoir posté un temps dessus.',
 }
 
@@ -432,7 +434,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
   const toggle = (r: string) => setOpen((o) => { const n = new Set(o); if (n.has(r)) n.delete(r); else n.add(r); return n })
   return (
     <div className="trophy-list">
-      {isMe && <p className="muted small">Touche une rareté pour voir ses titres, puis un titre pour savoir comment l’obtenir. Le titre que tu portes s’affiche sous ton pseudo.</p>}
+      {isMe && <p className="muted small">Touche une rareté pour voir ses titres, puis un titre pour savoir comment l’obtenir. Le titre que tu portes s’affiche sous ton pseudo. Les titres de place se perdent si quelqu’un te dépasse (les titres de circuit restent à toi).</p>}
       {[...RARITY_ORDER].reverse().map((r) => {
         const list = TITLES.filter((t) => t.rar === r)
         if (!list.length) return null
@@ -452,7 +454,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
               return (
             <Fragment key={g}>
             {groups.length > 1 && <p className="title-sub muted small">{g}{GROUP_HELP[g] ? ` · ${GROUP_HELP[g]}` : ''}</p>}
-            {groups.length === 1 && GROUP_HELP[g] && r !== 'mythique' && r !== 'legendaire' && <p className="muted small">{GROUP_HELP[g]}</p>}
+            {groups.length === 1 && GROUP_HELP[g] && r !== 'celeste' && r !== 'mythique' && r !== 'legendaire' && <p className="muted small">{GROUP_HELP[g]}</p>}
             <div className="title-chips">
               {items.map((t) => {
                 const got = unlocks.titles.has(t.id)
