@@ -1,6 +1,6 @@
 -- Titres de position (Nicolas, 2026-12-06) : tous les titres (sauf les 48 de circuit) dépendent d'une place,
 -- au classement temps total ou sur n'importe quel circuit. Tous temporaires, avec souvenir « détenu du … au … ».
--- Nouveaux : Titan (top 3), Élite (top 10), Challenger (top 25), Espoir (top 50) du temps total ;
+-- Nouveaux : Titan (top 3), Élite (top 10), Challenger (top 25), Espoir (top 50) d'un des trois classements (Némésis = 2e d'un des trois) ;
 -- Dauphin (2e d'un circuit), Outsider (top 10 d'un circuit avec au moins Bronze), Prétendant (top 25 d'un circuit).
 create or replace function public.current_title_holders()
  returns table(title text, player_id uuid)
@@ -46,15 +46,18 @@ as $function$
   ), mm as (
     select player_id, rank() over (order by score desc, m7 desc, m6 desc, m5 desc, m4 desc, m3 desc, m2 desc, m1 desc) as r
     from per where score > 0
+  ), best as (
+    -- meilleure place sur les trois classements (Nicolas, 2026-12-06)
+    select player_id, min(r) as r from (select * from tt union all select * from rr union all select * from mm) x group by player_id
   )
   select 't:G.O.A.T', player_id from tt where r = 1
     and player_id in (select player_id from rr where r = 1) and player_id in (select player_id from mm where r = 1)
   union all select 't:Empereur', player_id from tt where r = 1
-  union all select 't:Némésis', player_id from tt where r = 2
-  union all select 't:Titan', player_id from tt where r <= 3
-  union all select 't:Élite', player_id from tt where r <= 10
-  union all select 't:Challenger', player_id from tt where r <= 25
-  union all select 't:Espoir', player_id from tt where r <= 50
+  union all select 't:Némésis', player_id from best where r = 2
+  union all select 't:Titan', player_id from best where r <= 3
+  union all select 't:Élite', player_id from best where r <= 10
+  union all select 't:Challenger', player_id from best where r <= 25
+  union all select 't:Espoir', player_id from best where r <= 50
   union all select 't:Seigneur', player_id from rr where r = 1
   union all select 't:Monarque', player_id from mm where r = 1
   union all select 't:Champion', player_id from per where f >= 1

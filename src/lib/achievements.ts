@@ -52,11 +52,11 @@ const RANK_TITLES = T('Classement général', [
   ['Empereur', 'mythique', 'Être n°1 du classement temps total'],
   ['Seigneur', 'mythique', 'Être n°1 du classement des records'],
   ['Monarque', 'mythique', 'Être n°1 du classement des rangs'],
-  ['Némésis', 'legendaire', 'Être 2e du classement temps total'],
-  ['Titan', 'legendaire', 'Être dans le top 3 du classement temps total'],
-  ['Élite', 'epique', 'Être dans le top 10 du classement temps total'],
-  ['Challenger', 'rare', 'Être dans le top 25 du classement temps total'],
-  ['Espoir', 'commun', 'Être dans le top 50 du classement temps total'],
+  ['Némésis', 'legendaire', 'Être 2e d’un des trois classements (temps total, records ou rangs)'],
+  ['Titan', 'legendaire', 'Être dans le top 3 d’un des trois classements (temps total, records ou rangs)'],
+  ['Élite', 'epique', 'Être dans le top 10 d’un des trois classements (temps total, records ou rangs)'],
+  ['Challenger', 'rare', 'Être dans le top 25 d’un des trois classements (temps total, records ou rangs)'],
+  ['Espoir', 'commun', 'Être dans le top 50 d’un des trois classements (temps total, records ou rangs)'],
 ], true)
 
 const COURSE_RANK_TITLES = T('Sur un circuit', [
@@ -354,8 +354,9 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   add('Seigneur', pos('records') === 1)
   add('Monarque', pos('medailles') === 1)
   add('G.O.A.T', pos('temps') === 1 && pos('records') === 1 && pos('medailles') === 1)
-  add('Némésis', pos('temps') === 2)
-  const tp = pos('temps') ?? Infinity
+  // Némésis, Titan, Élite, Challenger, Espoir : n'importe lequel des trois classements (Nicolas, 2026-12-06).
+  const tp = Math.min(...(['temps', 'records', 'medailles'] as RankingKind[]).map((k) => pos(k) ?? Infinity))
+  add('Némésis', tp === 2)
   add('Titan', tp <= 3)
   add('Élite', tp <= 10)
   add('Challenger', tp <= 25)
