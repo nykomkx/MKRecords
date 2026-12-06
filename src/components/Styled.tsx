@@ -45,7 +45,7 @@ export function Pseudo({ style, text, className = '', title }: { style?: string 
   if (!def) return <span className={className} title={title}>{text}</span>
   const inner = <span className={`${className} ns ns-${def.id.slice(3)}`} title={title}>{text}</span>
   if (def.rar !== 'celeste') return inner
-  return <span className="ns-spk">{inner}<i /><i /><i /></span>
+  return <span className="ns-spk">{inner}<i /><i /><i /><i /><i /></span>
 }
 
 /** Une photo (ou l'initiale) entourée du cadre choisi. Sans cadre, on rend la photo telle quelle. */
