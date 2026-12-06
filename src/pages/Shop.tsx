@@ -7,6 +7,7 @@ import { MIN_COURSES, PRICE, RARITY_LABEL, VIEW_COURSES, shopClock, shopItems, t
 import { Champi } from '../components/Secrets'
 import { Timer, TitleShop } from '../components/TitleShop'
 import { play } from '../lib/sound'
+import { CosmeticShop } from '../components/CosmeticShop'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
 const RANK = { commun: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4, celeste: 5 } as const
@@ -23,7 +24,8 @@ export default function Shop() {
   const { session } = useSession()
   const { wallet } = useWallet()
   const [now, setNow] = useState(Date.now())
-  const [tab, setTab] = useState<'banners' | 'titles'>(() => (location.hash.includes('titres') ? 'titles' : 'banners'))
+  const [tab, setTab] = useState<'banners' | 'titles' | 'pseudo' | 'cadre'>(() =>
+    location.hash.includes('titres') ? 'titles' : location.hash.includes('pseudos') ? 'pseudo' : location.hash.includes('cadres') ? 'cadre' : 'banners')
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30000)
     return () => clearInterval(t)
@@ -52,16 +54,22 @@ export default function Shop() {
         )}
       </div>
 
-      <div className="shop-tabs" role="tablist">
+      <div className="shop-tabs four" role="tablist">
         <button role="tab" aria-selected={tab === 'banners'} onClick={() => setTab('banners')}>
           <span className="st-ico st-banner" aria-hidden />Bannières
         </button>
         <button role="tab" aria-selected={tab === 'titles'} onClick={() => setTab('titles')}>
           <span className="st-ico st-title" aria-hidden />Titres
         </button>
+        <button role="tab" aria-selected={tab === 'pseudo'} onClick={() => setTab('pseudo')}>
+          <span className="st-ico st-pseudo" aria-hidden />Pseudos
+        </button>
+        <button role="tab" aria-selected={tab === 'cadre'} onClick={() => setTab('cadre')}>
+          <span className="st-ico st-cadre" aria-hidden />Cadres
+        </button>
       </div>
 
-      {tab === 'titles' ? <TitleShop now={now} /> : <>
+      {tab === 'titles' ? <TitleShop now={now} /> : tab === 'pseudo' || tab === 'cadre' ? <CosmeticShop kind={tab} /> : <>
       {/* Une section par rareté, de Commun en haut à Céleste en bas (Nicolas, 2026-12-06). */}
       {SECTIONS.map(({ rar, title, cls }, i) => {
         const list = all.filter((b) => b.rar === rar)

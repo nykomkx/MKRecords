@@ -166,6 +166,12 @@ export interface Api {
   /** Acheter le titre d'un circuit (il faut un temps validé dessus). */
   buyTitle(courseId: string): Promise<void>
   equipBanner(id: string): Promise<void>
+  /** Couleur de pseudo ou cadre de photo (même règles que les bannières, prix moitié). */
+  buyCosmetic(id: string): Promise<void>
+  /** Équiper une couleur / un cadre (null = retirer). */
+  equipCosmetic(kind: 'pseudo' | 'cadre', id: string | null): Promise<void>
+  /** Couleur de pseudo et cadre de tous les joueurs qui en ont équipé un. */
+  getStyles(): Promise<Record<string, PlayerStyle>>
 
   /** Historique nécessaire au calcul des titres et succès d'un joueur. */
   getProgress(playerId: string): Promise<PlayerProgress | null>
@@ -223,6 +229,16 @@ export interface Wallet {
   paidToday?: number
   /** Titres de circuit achetés (id du circuit). */
   titles?: string[]
+  /** Couleurs de pseudo et cadres achetés. */
+  cosmetics?: string[]
+  nameStyle?: string | null
+  frameStyle?: string | null
+}
+
+/** n = couleur de pseudo, f = cadre de photo. */
+export interface PlayerStyle {
+  n?: string | null
+  f?: string | null
 }
 
 export type { Loyalty } from './loyalty'

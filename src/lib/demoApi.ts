@@ -8,6 +8,7 @@ import { ApiError, type Api, type Feedback, type Session } from './types'
 import { REF_TIMES, timeCoins } from './medals'
 import { chestCoins, loyaltyFromDays, shiftDay } from './loyalty'
 import { BANNER_BY_ID, BANNERS, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
+import { COS_BY_ID, COS_PRICE, FRAMES, NAME_STYLES } from './cosmetics'
 
 function rng(seed: number) {
   return () => {
@@ -92,7 +93,8 @@ export function createDemoApi(): Api {
   // Porte-monnaie de démo : on part de 10 000 jetons pour pouvoir essayer la boutique.
   const purse = { bonus: 10000, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], claimedDay: '', daily: 0,
     bought: [] as { bannerId: string; boughtAt: string }[], titles: [] as string[], claimed: new Set<string>(), title: null as string | null, showcase: [] as string[],
-    events: {} as Record<string, Set<string>>, secrets: new Set<string>(), selfViews: 0, bannerChanges: 0 }
+    events: {} as Record<string, Set<string>>, secrets: new Set<string>(), selfViews: 0, bannerChanges: 0,
+    cos: [] as string[], nameStyle: null as string | null, frameStyle: null as string | null }
   const today = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
   function wallet() {
     const mine = data.times.filter((t) => t.playerId === ME && t.status === 'approved')
@@ -109,6 +111,9 @@ export function createDemoApi(): Api {
       pendingVideos: tc.pendingVideos,
       played: [...best.keys()],
       titles: [...purse.titles],
+      cosmetics: [...purse.cos],
+      nameStyle: purse.nameStyle,
+      frameStyle: purse.frameStyle,
     }
   }
   const state = () => compute(data.players, data.times)
@@ -304,6 +309,36 @@ export function createDemoApi(): Api {
       return delay(undefined)
     },
 
+    async buyCosmetic(id) {
+      const c = COS_BY_ID[id]
+      if (!c || !me()) throw new ApiError('Introuvable.')
+      const w = wallet()
+      if (purse.cos.includes(id)) throw new ApiError('Tu l’as déjà.')
+      if (w.coursesPlayed < MIN_COURSES[c.rar]) throw new ApiError(`Il faut un temps sur ${MIN_COURSES[c.rar]} circuits pour l’acheter.`)
+      if (w.coins < COS_PRICE[c.rar]) throw new ApiError('Pas assez de jetons.')
+      purse.spent += COS_PRICE[c.rar]
+      purse.cos.push(id)
+      notify()
+      return delay(undefined)
+    },
+    async equipCosmetic(kind, id) {
+      if (id && (!purse.cos.includes(id) || COS_BY_ID[id]?.kind !== kind)) throw new ApiError('Tu ne l’as pas encore.')
+      if (kind === 'pseudo') purse.nameStyle = id
+      else purse.frameStyle = id
+      notify()
+      return delay(undefined)
+    },
+    async getStyles() {
+      // Aperçu : quelques joueurs ont déjà une couleur et un cadre, pour voir le rendu dans les classements.
+      const out: Record<string, { n?: string | null; f?: string | null }> = {}
+      data.players.forEach((p, i) => {
+        if (p.id === ME || i % 3 !== 0) return
+        out[p.id] = { n: NAME_STYLES[(i * 5) % NAME_STYLES.length].id, f: FRAMES[(i * 3) % FRAMES.length].id }
+      })
+      if (purse.nameStyle || purse.frameStyle) out[ME] = { n: purse.nameStyle, f: purse.frameStyle }
+      return delay(out)
+    },
+
     async getProgress(id) {
       const p = data.players.find((x) => x.id === id)
       if (!p) return delay(null)
@@ -466,6 +501,10 @@ export function createDemoApi(): Api {
   })
   purse.equipped = gift.find((b) => b.rar === 'legendaire')?.id ?? gift[0]?.id ?? DEFAULT_BANNER
   COURSES.filter((_, i) => i % 3 === 0).forEach((c) => { purse.titles.push(c.id); purse.spent += TITLE_PRICE })
+  // Aperçu : quelques couleurs et cadres déjà achetés, le reste à essayer en boutique.
+  for (const c of [...NAME_STYLES, ...FRAMES].filter((c) => c.rar === 'commun' || c.rar === 'rare').filter((_, i) => i % 2 === 0)) { purse.cos.push(c.id); purse.spent += COS_PRICE[c.rar] }
+  purse.nameStyle = 'ps-sunset'
+  purse.frameStyle = 'cd-sunset'
   purse.title = 'c:peach-stadium'
   if (!purse.titles.includes('peach-stadium')) purse.titles.push('peach-stadium')
   // Aperçu : 29 jours de visite avant aujourd'hui, série de 6 jours, coffre du jour pas encore ouvert (le 7e jour et le palier des 30 jours tombent ensemble).

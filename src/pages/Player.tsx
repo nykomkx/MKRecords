@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Banner } from '../components/Banner'
+import { Framed, Pseudo, usePlayerStyle } from '../components/Styled'
 import { CourseThumb, Loading, RankCell, useData, useSession, useWallet } from '../components/common'
 import { Champi, useSecrets } from '../components/Secrets'
 import { ShowcaseBar, SuccessGrid, TitleList, TitleTip } from '../components/Trophies'
@@ -12,7 +13,8 @@ import { useRankings } from './Ranking'
 import { formatDate, formatTime } from '../lib/rules'
 import { medalFor } from '../lib/medals'
 import { BANNERS } from '../lib/banners'
-import { BannerCollection } from './Collection'
+import { MyCollection } from './Collection'
+import { COSMETICS } from '../lib/cosmetics'
 import { play } from '../lib/sound'
 
 const STATUS: Record<string, string> = { approved: 'Validé', pending: 'En vérification', rejected: 'Refusé' }
@@ -42,6 +44,7 @@ export default function Player() {
 
   // Jetons des succès : encaissées quand le joueur regarde son propre profil (une seule fois par succès).
   const { wallet, refreshWallet } = useWallet()
+  const otherStyle = usePlayerStyle(id)
   const [gain, setGain] = useState(0)
   useEffect(() => {
     if (!unlocks || !session?.profile || session.profile.id !== id) return
@@ -76,6 +79,7 @@ export default function Player() {
   const pos = (k: 'temps' | 'records' | 'medailles') => rankings?.[k].find((r) => r.playerId === player.id)
   const tTotal = pos('temps')
   const isMe = session?.userId === player.id
+  const pStyle = isMe && wallet ? { n: wallet.nameStyle, f: wallet.frameStyle } : otherStyle
   const nRecords = entries.filter((e) => e.rank === 1).length
   const medalPts = entries.reduce((a, e) => a + medalFor(e.courseId, e.timeMs).value, 0)
   const sorted = [...entries].sort((a, b) => a.rank - b.rank || a.courseId.localeCompare(b.courseId))
@@ -104,12 +108,15 @@ export default function Player() {
           <div className="hp-shade" />
           <div className="hp-content">
             {/* Le cadre de la photo suit la rareté du titre équipé (Nicolas, 2026-12-06). */}
-            <div className={`hp-avatar ring-${title ? title.rar : 'none'}`} aria-hidden>
-              <b>{player.avatarUrl ? <img src={player.avatarUrl} alt="" referrerPolicy="no-referrer" /> : player.pseudo.slice(0, 1).toUpperCase()}</b>
-            </div>
+            {/* Un cadre acheté en boutique remplace l'anneau du titre (Nicolas, 2026-12-06). */}
+            <Framed frame={pStyle.f} className="hp-fr">
+              <div className={`hp-avatar ${pStyle.f ? 'ring-off' : `ring-${title ? title.rar : 'none'}`}`} aria-hidden>
+                <b>{player.avatarUrl ? <img src={player.avatarUrl} alt="" referrerPolicy="no-referrer" /> : player.pseudo.slice(0, 1).toUpperCase()}</b>
+              </div>
+            </Framed>
             <div className="hp-who">
               <h1>
-                <span className="hp-name" style={{ ['--len' as string]: Math.max(player.pseudo.length, 6) }}>{player.pseudo}</span>
+                <span className="hp-name" style={{ ['--len' as string]: Math.max(player.pseudo.length, 6) }}><Pseudo style={pStyle.n} text={player.pseudo} /></span>
                 <Champi spot="profil" />
               </h1>
               {title ? <TitleTip t={title} style={{ ['--n' as string]: title.name.length }} />
@@ -144,7 +151,7 @@ export default function Player() {
         </button>
         {isMe && (
           <button role="tab" aria-selected={tab === 'bannieres'} onClick={() => setTab('bannieres')}>
-            Bannières {wallet && <small>{wallet.owned.length}/{BANNERS.length}</small>}
+            Collection {wallet && <small>{wallet.owned.length + (wallet.cosmetics?.length ?? 0)}/{BANNERS.length + COSMETICS.length}</small>}
           </button>
         )}
         <button role="tab" aria-selected={tab === 'titres'} onClick={() => setTab('titres')}>
@@ -197,7 +204,7 @@ export default function Player() {
 
       {tab === 'bannieres' && isMe && (
         <section className="card">
-          <BannerCollection />
+          <MyCollection />
         </section>
       )}
 

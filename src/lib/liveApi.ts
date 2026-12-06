@@ -23,8 +23,9 @@ const ERRORS: Record<string, string> = {
   not_in_shop: 'Cette bannière n’est plus en vente.',
   already_owned: 'Tu l’as déjà.',
   needs_time: 'Poste d’abord un temps sur ce circuit pour acheter son titre.',
-  not_owned: 'Tu n’as pas encore cette bannière.',
-  needs_courses: 'Il faut avoir posté un temps sur plus de circuits pour acheter cette bannière.',
+  not_owned: 'Tu ne l’as pas encore.',
+  needs_courses: 'Il faut avoir posté un temps sur plus de circuits pour l’acheter.',
+  unknown_cosmetic: 'Introuvable.',
   unknown_banner: 'Bannière introuvable.',
   review_faster_first: "Un temps plus rapide attend sur ce circuit : vérifie-le d'abord.",
 }
@@ -204,7 +205,7 @@ export function createLiveApi(url: string, anonKey: string): Api {
       if (error) fail(error)
       const w = data as any
       if (!w) return null
-      return { coins: w.coins, owned: w.owned ?? [], equipped: w.equipped, coursesPlayed: w.courses_played, streak: w.streak, pendingVideos: w.pending_videos, played: w.played ?? [], titles: w.titles ?? [], paidToday: w.paid_today ?? 0 }
+      return { coins: w.coins, owned: w.owned ?? [], equipped: w.equipped, coursesPlayed: w.courses_played, streak: w.streak, pendingVideos: w.pending_videos, played: w.played ?? [], titles: w.titles ?? [], paidToday: w.paid_today ?? 0, cosmetics: w.cosmetics ?? [], nameStyle: w.name_style ?? null, frameStyle: w.frame_style ?? null }
     },
     async claimSuccesses(ids) {
       // Le serveur recalcule lui-même les exploits du joueur avant de payer (fonction claim-exploits) :
@@ -240,6 +241,19 @@ export function createLiveApi(url: string, anonKey: string): Api {
     async equipBanner(id) {
       const { error } = await sb.rpc('equip_banner', { p_banner: id })
       if (error) fail(error)
+    },
+    async buyCosmetic(id) {
+      const { error } = await sb.rpc('buy_cosmetic', { p_id: id })
+      if (error) fail(error)
+    },
+    async equipCosmetic(kind, id) {
+      const { error } = await sb.rpc('equip_cosmetic', { p_kind: kind, p_id: id })
+      if (error) fail(error)
+    },
+    async getStyles() {
+      const { data, error } = await sb.from('profiles').select('id, name_style, frame_style').or('name_style.not.is.null,frame_style.not.is.null')
+      if (error) return {}
+      return Object.fromEntries(((data ?? []) as any[]).map((r) => [r.id, { n: r.name_style, f: r.frame_style }]))
     },
 
     async getProgress(id) {

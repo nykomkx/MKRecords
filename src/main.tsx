@@ -19,6 +19,7 @@ import Shop from './pages/Shop'
 import Collection from './pages/Collection'
 import './banners.css'
 import './styles.css'
+import './cosmetics.css'
 import { api } from './lib/api'
 import { setWorldRecords } from './lib/medals'
 

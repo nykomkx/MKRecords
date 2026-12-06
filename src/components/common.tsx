@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
+import { Pseudo, usePlayerStyle } from './Styled'
 import { COURSE_BY_ID, GROUP_COLORS } from '../lib/courses'
 import { levelInfo } from '../lib/rules'
 import type { DailyResult, Loyalty, Session, Wallet } from '../lib/types'
@@ -115,9 +116,10 @@ export function LevelChip({ xp }: { xp: number }) {
 }
 
 export function PlayerLink({ id, pseudo, country, xp }: { id: string; pseudo: string; country: string; xp?: number }) {
+  const st = usePlayerStyle(id)
   return (
     <Link to={`/joueur/${id}`} className="player-link">
-      <span className="pseudo" title={pseudo}>{pseudo}</span>
+      <Pseudo style={st.n} text={pseudo} className="pseudo" title={pseudo} />
       {xp !== undefined && <LevelChip xp={xp} />}
     </Link>
   )
