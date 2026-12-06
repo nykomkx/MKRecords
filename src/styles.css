@@ -367,6 +367,7 @@ input:disabled { opacity: 0.7; }
 .step .req { color: #e11d48; font-style: normal; font-weight: 700; font-size: 13px; }
 .step .opt { color: var(--muted); font-style: normal; font-weight: 600; font-size: 13px; }
 .pick select { width: 100%; font-weight: 700; }
+.courses-pick { display: block; max-width: 460px; margin: 0 0 18px; }
 .submit-form .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 600; }
 .submit-form .or::before, .submit-form .or::after { content: ''; flex: 1; height: 1px; background: var(--line, #e3e8f2); }
 .cup-pills { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 4px 4px; margin: 0 -4px; scrollbar-width: none; }
@@ -575,6 +576,12 @@ input:disabled { opacity: 0.7; }
 .btn-small { padding: 6px 14px; font-size: 14px; background: var(--blue); color: #fff; }
 .r-commun { --rc: #8a93a8; }
 .rar-chip.r-legendaire { background: linear-gradient(90deg, #ffb300, #ff7a00); }
+/* Céleste (Nicolas, 2026-12-06) : blanc éclatant + halo doré qui pulse */
+.r-celeste { --rc: #ffc400; }
+.rar-chip.r-celeste { color: #a86a00; background: linear-gradient(90deg, #fffdf2, #fff0b8, #fffdf2); box-shadow: 0 0 0 1px #ffc400; animation: celestChip 2.4s ease-in-out infinite; }
+@keyframes celestChip { 0%, 100% { box-shadow: 0 0 0 1px #ffc400, 0 0 4px rgba(255, 196, 0, .35); } 50% { box-shadow: 0 0 0 1px #ffc400, 0 0 12px rgba(255, 196, 0, .9); } }
+.smd.r-celeste:not(.locked) svg { animation: smdCeleste 2.4s ease-in-out infinite; }
+@keyframes smdCeleste { 0%, 100% { filter: drop-shadow(0 0 3px #fff6c8) drop-shadow(0 0 7px rgba(255, 196, 0, .55)); } 50% { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #ffc400); } }
 /* Secrets */
 .champi { display: inline-grid; place-items: center; vertical-align: middle; border: 0; background: none; padding: 2px; margin-left: 4px; cursor: pointer; opacity: .9; animation: champiWiggle 3s ease-in-out infinite; }
 @keyframes champiWiggle { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(-12deg); } 96% { transform: rotate(12deg); } }
@@ -1436,3 +1443,10 @@ html.pro { --radius: 12px; }
 /* La pastille de profil coupe ce qui dépasse (vague) : le point se pose sur le coin de la photo. */
 .nav-me .me.me-pill .notif-dot { top: 1px; right: auto; left: 25px; }
 @media (max-width: 860px) { .nav-me .me.me-pill .notif-dot { left: 20px; width: 9px; height: 9px; } }
+/* Exploits rangés par famille, fermées (Nicolas, 2026-12-06) + animations en pause hors de l'écran */
+.tr-fam { font-family: 'Rubik', sans-serif; font-weight: 900; font-style: italic; font-size: 17px; }
+.tr-rar .success-grid { padding-bottom: 4px; }
+.smd.off svg { animation-play-state: paused !important; }
+.sort-by { display: flex; align-items: center; gap: 6px; margin: 4px 0 12px; }
+.sort-by button { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 14px; font: inherit; font-size: 14px; font-weight: 800; color: var(--muted); cursor: pointer; }
+.sort-by button[aria-checked='true'] { border-color: #ff2d55; color: #ff2d55; }

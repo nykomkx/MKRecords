@@ -15,7 +15,7 @@ const COINS: [string, string][] = [
   ['Rang Émeraude / Saphir / Rubis', '+50 / +75 / +100'],
   ['Rang Diamant', '+150'],
   ['Exploit commun / rare / épique', '10 / 30 / 75'],
-  ['Exploit légendaire / mythique', '250 / 1 000'],
+  ['Exploit légendaire / mythique / céleste', '250 / 1 000 / 2 500'],
 ]
 
 export default function Rules() {

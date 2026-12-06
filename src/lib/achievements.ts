@@ -7,9 +7,10 @@ import { BANNERS, BANNER_BY_ID, DEFAULT_BANNER } from './banners'
 import type { CourseEntry } from './types'
 import type { GeneralRow, RankingKind } from './rankings'
 
-export type Rarity = 'commun' | 'rare' | 'epique' | 'legendaire' | 'mythique'
-export const RARITY_ORDER: Rarity[] = ['commun', 'rare', 'epique', 'legendaire', 'mythique']
-export const RARITY_NAME: Record<Rarity, string> = { commun: 'Commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire', mythique: 'Mythique' }
+// Céleste : au-dessus de Mythique, pour les exploits quasi impossibles (Nicolas, 2026-12-06).
+export type Rarity = 'commun' | 'rare' | 'epique' | 'legendaire' | 'mythique' | 'celeste'
+export const RARITY_ORDER: Rarity[] = ['commun', 'rare', 'epique', 'legendaire', 'mythique', 'celeste']
+export const RARITY_NAME: Record<Rarity, string> = { commun: 'Commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire', mythique: 'Mythique', celeste: 'Céleste' }
 
 /** Ce que la base renvoie pour un joueur (en plus de ses temps validés, déjà publics). */
 export interface PlayerProgress {
@@ -108,7 +109,7 @@ export const TITLES: TitleDef[] = [...RANK_TITLES, ...PROGRESS_TITLES, ...MASTER
 export const TITLE_BY_ID: Record<string, TitleDef> = Object.fromEntries(TITLES.map((t) => [t.id, t]))
 
 // ---------------------------------------------------------------- Succès
-export const SUCCESS_CATS = ['Performances', 'Fidélité', 'Circuits', 'Secrets'] as const
+export const SUCCESS_CATS = ['Performances', 'Collection', 'Fidélité', 'Circuits', 'Secrets'] as const
 const S = (cat: string, list: [string, string, string, Rarity, string][], secret = false): SuccessDef[] =>
   list.map(([id, name, icon, rar, how]) => ({ id, name, icon, rar, cat, how, secret }))
 
@@ -123,17 +124,10 @@ export const SUCCESSES: SuccessDef[] = [
     ['premier-rubis', 'Premier rubis', 'gem', 'epique', 'Ton premier rang Rubis (ou mieux)'],
     // Exploit renommé « Premier diamant » (Nicolas le cherchait) ; le TITRE « Diamant brut » garde son nom.
     ['diamant-brut', 'Premier diamant', 'gem', 'legendaire', 'Ton premier rang Diamant'],
-    ['preuve', 'Preuve en image', 'camera', 'commun', 'Envoyer ta première vidéo'],
-    ['premier-achat', 'Premier achat', 'coin', 'commun', 'Acheter ta première bannière à la boutique'],
-    ['presentable', 'Présentable', 'check', 'commun', 'Équiper une bannière de la boutique et un titre'],
-    ['exposition', 'Exposition', 'trophy', 'commun', 'Équiper 3 exploits sur ta bannière'],
-    ['centurion', 'Demi-centurion', 'target', 'rare', 'Poster 50 temps au total'],
-    ['serie', 'Série en or', 'bolt', 'rare', 'Poster 10 temps dans la même semaine'],
+    ['podium', 'Podium', 'podium', 'rare', 'Être dans le top 3 du classement d’un circuit'],
+    ['polyvalent', 'Polyvalent', 'star', 'rare', 'Rang Or (ou mieux) sur au moins un circuit de chaque coupe'],
     ['triple', 'Triplé', 'medal', 'rare', 'Gagner un rang Bronze (ou mieux) sur 3 circuits le même jour'],
-    ['acharne', 'Acharné', 'sword', 'rare', 'Améliorer 5 fois le même circuit'],
-    ['realisateur', 'Réalisateur', 'camera', 'rare', 'Envoyer 10 vidéos'],
-    ['tirelire', 'Tirelire', 'coin', 'rare', 'Avoir 500 jetons en même temps'],
-    ['shopping', 'Accro du shopping', 'heart', 'rare', 'Acheter 10 bannières'],
+    ['saut-geant', 'Saut de géant', 'arrow', 'rare', 'Monter de 2 rangs d’un coup sur un circuit en une seule amélioration (ex : Bronze → Or)'],
     ['tour-complet', 'Tour complet', 'map', 'commun', 'Poster un temps sur les 48 circuits'],
     // Collection de rangs (Nicolas, 2026-12-04, 8 rangs le 2026-12-06) : 10, 25 et 48 circuits pour chaque rang.
     ['bronze-10', 'Bronzé', 'medal', 'commun', 'Rang Bronze (ou mieux) sur 10 circuits'],
@@ -150,23 +144,36 @@ export const SUCCESSES: SuccessDef[] = [
     ['emeraude-48', 'Couronne d’émeraudes', 'crown', 'epique', 'Rang Émeraude (ou mieux) sur les 48 circuits'],
     ['saphir-10', 'Éclat de saphir', 'gem', 'epique', 'Rang Saphir (ou mieux) sur 10 circuits'],
     ['saphir-25', 'Trésor de saphirs', 'gem', 'epique', 'Rang Saphir (ou mieux) sur 25 circuits'],
-    ['rubis-10', 'Éclat de rubis', 'gem', 'epique', 'Rang Rubis (ou mieux) sur 10 circuits'],
+    ['rubis-10', 'Éclat de rubis', 'gem', 'legendaire', 'Rang Rubis (ou mieux) sur 10 circuits'],
     ['rubis-25', 'Trésor de rubis', 'gem', 'legendaire', 'Rang Rubis (ou mieux) sur 25 circuits'],
-    ['rubis-48', 'Couronne de rubis', 'crown', 'legendaire', 'Rang Rubis (ou mieux) sur les 48 circuits'],
-    ['diamant-10', 'Éclat de diamant', 'gem', 'legendaire', 'Rang Diamant sur 10 circuits'],
+    ['rubis-48', 'Couronne de rubis', 'crown', 'mythique', 'Rang Rubis (ou mieux) sur les 48 circuits'],
+    // Gamme Diamant (Nicolas, 2026-12-06) : des marches entre 1 et 10 circuits.
+    ['diamant-3', 'Trio de diamants', 'gem', 'legendaire', 'Rang Diamant sur 3 circuits'],
+    ['diamant-5', 'Rivière de diamants', 'gem', 'mythique', 'Rang Diamant sur 5 circuits'],
+    ['diamant-10', 'Éclat de diamant', 'gem', 'mythique', 'Rang Diamant sur 10 circuits'],
     ['diamant-25', 'Trésor de diamants', 'gem', 'mythique', 'Rang Diamant sur 25 circuits'],
     ['coupe-doree', 'Coupe de saphir', 'crown', 'epique', 'Rang Saphir (ou mieux) sur les 4 circuits d’une coupe'],
     ['retro-champion', 'Rétro-champion', 'pad', 'epique', 'Rang Saphir (ou mieux) sur les 10 circuits SNES'],
-    ['mille', 'Cent limite', 'infinity', 'epique', 'Poster 100 temps au total'],
+    ['podium-10', 'Habitué du podium', 'podium', 'epique', 'Être dans le top 3 du classement sur 10 circuits'],
     ['inarretable', 'Inarrêtable', 'flame', 'epique', 'Rang Saphir (ou mieux) sur 5 circuits en 24 h'],
-    ['luxe', 'Goût du luxe', 'gem', 'epique', 'Acheter une bannière légendaire'],
-    ['collectionneur', 'Collectionneur', 'star', 'epique', 'Débloquer 25 exploits'],
     ['joaillier', 'Coupe de rubis', 'gem', 'legendaire', 'Rang Rubis (ou mieux) sur les 4 circuits d’une coupe'],
     ['coupe-cristal', 'Coupe de cristal', 'gem', 'mythique', 'Rang Diamant sur les 4 circuits d’une coupe'],
     ['grand-chelem', 'Grand Chelem', 'crown', 'legendaire', 'Rang Saphir (ou mieux) sur les 48 circuits'],
+    ['perfection', 'Perfection', 'star', 'celeste', 'Rang Diamant sur les 48 circuits'],
+    ['regne-absolu', 'Règne absolu', 'crown', 'celeste', 'Détenir les 48 records en même temps'],
+  ]),
+  // Boutique, bannière et vidéos à part des courses (Nicolas, 2026-12-06).
+  ...S('Collection', [
+    ['preuve', 'Preuve en image', 'camera', 'commun', 'Envoyer ta première vidéo'],
+    ['premier-achat', 'Premier achat', 'coin', 'commun', 'Acheter ta première bannière à la boutique'],
+    ['presentable', 'Présentable', 'check', 'commun', 'Équiper une bannière de la boutique et un titre'],
+    ['exposition', 'Exposition', 'trophy', 'commun', 'Équiper 3 exploits sur ta bannière'],
+    ['realisateur', 'Réalisateur', 'camera', 'rare', 'Envoyer 10 vidéos'],
+    ['tirelire', 'Tirelire', 'coin', 'rare', 'Avoir 500 jetons en même temps'],
+    ['shopping', 'Accro du shopping', 'heart', 'rare', 'Acheter 10 bannières'],
+    ['luxe', 'Goût du luxe', 'gem', 'epique', 'Acheter une bannière légendaire'],
+    ['collectionneur', 'Collectionneur', 'star', 'epique', 'Débloquer 25 exploits'],
     ['mecene', 'Mécène', 'gem', 'legendaire', 'Posséder toutes les bannières de la boutique'],
-    ['perfection', 'Perfection', 'star', 'mythique', 'Rang Diamant sur les 48 circuits'],
-    ['regne-absolu', 'Règne absolu', 'crown', 'mythique', 'Détenir les 48 records en même temps'],
   ]),
   ...S('Fidélité', [
     ['semaine', 'Semaine parfaite', 'check', 'commun', 'Passer sur le site 7 jours de suite'],
@@ -222,6 +229,15 @@ export const SUCCESSES: SuccessDef[] = [
     ['double-diamant', 'Double rubis', 'gem', 'epique', 'Rang Rubis sur un circuit et sa version « 2 »'],
     ['legende-retro', 'Légende rétro', 'pad', 'legendaire', 'Rang Rubis sur les 10 circuits SNES'],
     ['moustache', 'Moustache rouge', 'mushroom', 'legendaire', 'Rang Rubis sur Circuit Mario, les 2 Circuit Mario Bros. et les 3 SNES Circuit Mario'],
+    // Diamant sur des circuits précis (Nicolas, 2026-12-06) : des duos, chaque Diamant étant déjà un exploit.
+    ['diamant-eternel', 'Diamant éternel', 'gem', 'legendaire', 'Rang Diamant sur un circuit et sa version « 2 »'],
+    ['diamant-retro', 'Diamant rétro', 'pad', 'legendaire', 'Rang Diamant sur 3 circuits SNES'],
+    ['hantise', 'Hantise', 'ghost', 'legendaire', 'Rang Diamant sur 2 SNES Vallée fantôme'],
+    ['arc-cristal', 'Arc-en-ciel de cristal', 'star', 'legendaire', 'Rang Diamant sur Route Arc-en-ciel'],
+    ['forteresse-cristal', 'Forteresse de cristal', 'flame', 'legendaire', 'Rang Diamant sur Château de Bowser et Fournaise osseuse'],
+    ['glace-eternelle', 'Glace éternelle', 'snow', 'legendaire', 'Rang Diamant sur les 2 Alpes DK'],
+    ['mirage', 'Mirage', 'sun', 'legendaire', 'Rang Diamant sur les 2 Désert du Soleil'],
+    ['heritage', 'Héritage', 'mushroom', 'legendaire', 'Rang Diamant sur Circuit Mario et un des 3 SNES Circuit Mario'],
   ]),
   ...S('Secrets', [
     ['chez-nyko', 'Chez Nyko', 'heart', 'commun', 'Visiter le profil de Nyko, le créateur du site'],
@@ -309,6 +325,10 @@ const GROUP_SUCCESS: [string, number, string[]][] = [
   ['roi-plage', RUBIS, BEACHES],
   ['legende-retro', RUBIS, SNES],
   ['moustache', RUBIS, ['mario-circuit', 'mario-bros-circuit', 'mario-bros-circuit-2', 'snes-mario-circuit-1', 'snes-mario-circuit-2', 'snes-mario-circuit-3']],
+  ['arc-cristal', DIAMANT, ['rainbow-road']],
+  ['forteresse-cristal', DIAMANT, ['bowsers-castle', 'dry-bones-burnout']],
+  ['glace-eternelle', DIAMANT, ['dk-pass', 'dk-pass-2']],
+  ['mirage', DIAMANT, ['desert-hills', 'desert-hills-2']],
 ]
 
 const parisDay = (iso: string) => new Date(iso).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
@@ -342,6 +362,7 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   const best = new Map<string, number>()
   const improvements = new Map<string, number>()
   let tinyImprovements = 0
+  let bigJump = false
   const medalGains: { courseId: string; tier: number; at: string }[] = []
   for (const t of times) {
     const prev = best.get(t.courseId)
@@ -353,6 +374,7 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
     if (prev === undefined || t.timeMs < prev) {
       const before = prev === undefined ? -1 : TIER[medalFor(t.courseId, prev).id]
       const after = TIER[medalFor(t.courseId, t.timeMs).id]
+      if (before >= 0 && after - before >= 2) bigJump = true
       if (after > before && after >= BRONZE) medalGains.push({ courseId: t.courseId, tier: after, at: t.createdAt })
       best.set(t.courseId, t.timeMs)
     }
@@ -418,11 +440,12 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   const owned = new Set(p.purchases.map((b) => b.bannerId))
   yes('mecene', BANNERS.every((b) => b.id === DEFAULT_BANNER || owned.has(b.id)))
   yes('tirelire', p.maxCoins >= 500)
-  yes('centurion', times.length >= 50)
-  yes('mille', times.length >= 100)
-  const perWeek = new Map<number, number>()
-  for (const t of times) perWeek.set(weekNo(t.createdAt), (perWeek.get(weekNo(t.createdAt)) ?? 0) + 1)
-  yes('serie', [...perWeek.values()].some((n) => n >= 10))
+  // Plus d'exploits au nombre de temps postés (Nicolas, 2026-12-06) : place au classement et progrès à la place.
+  const podiums = new Set(entries.filter((e) => e.rank <= 3).map((e) => e.courseId)).size
+  yes('podium', podiums >= 1)
+  yes('podium-10', podiums >= 10)
+  yes('polyvalent', CUPS.every((c) => c.courses.some((id) => tierOf(id) >= OR)))
+  yes('saut-geant', bigJump)
   const perDay = new Map<string, Set<string>>()
   for (const g of medalGains) {
     const d = parisDay(g.at)
@@ -432,14 +455,13 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   yes('triple', [...perDay.values()].some((s) => s.size >= 3))
   const golds = medalGains.filter((g) => g.tier >= SAPHIR).map((g) => ({ c: g.courseId, at: Date.parse(g.at) }))
   yes('inarretable', golds.some((g) => new Set(golds.filter((h) => h.at >= g.at && h.at - g.at <= 86400000).map((h) => h.c)).size >= 5))
-  yes('acharne', [...improvements.values()].some((n) => n >= 5))
   yes('tour-complet', played >= COURSES.length)
   yes('coupe-doree', CUPS.some((c) => all(c.courses, SAPHIR)))
   yes('joaillier', CUPS.some((c) => all(c.courses, RUBIS)))
   yes('coupe-cristal', CUPS.some((c) => all(c.courses, DIAMANT)))
   yes('grand-chelem', countAt(SAPHIR) >= COURSES.length)
   for (const [id, tier] of Object.entries(TIER))
-    for (const n of [10, 25, 48]) if (SUCCESS_BY_ID[`${id}-${n}`]) yes(`${id}-${n}`, countAt(tier) >= Math.min(n, COURSES.length))
+    for (const n of [3, 5, 10, 25, 48]) if (SUCCESS_BY_ID[`${id}-${n}`]) yes(`${id}-${n}`, countAt(tier) >= Math.min(n, COURSES.length))
   yes('perfection', countAt(DIAMANT) >= COURSES.length)
   yes('regne-absolu', records.length >= COURSES.length)
 
@@ -453,6 +475,10 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   // Circuits
   for (const [id, tier, ids] of GROUP_SUCCESS) yes(id, all(ids, tier))
   yes('double-diamant', TWOS.some((id) => all([id, id.replace(/-2$/, '')], RUBIS)))
+  yes('diamant-eternel', TWOS.some((id) => all([id, id.replace(/-2$/, '')], DIAMANT)))
+  yes('diamant-retro', SNES.filter((id) => tierOf(id) >= DIAMANT).length >= 3)
+  yes('hantise', GHOSTS.filter((id) => tierOf(id) >= DIAMANT).length >= 2)
+  yes('heritage', tierOf('mario-circuit') >= DIAMANT && ['snes-mario-circuit-1', 'snes-mario-circuit-2', 'snes-mario-circuit-3'].some((id) => tierOf(id) >= DIAMANT))
 
   // Secrets
   for (const s of p.secrets) if (SUCCESS_BY_ID[s]) ok.add(s)
@@ -501,10 +527,13 @@ export const courseName = (id: string) => COURSE_BY_ID[id]?.name ?? id
 
 /** Succès qu'un seul joueur peut avoir à la fois : ils comptent seulement dans le bonus au-delà de 100 % (Nicolas, 2026-12-04). */
 // Les exploits Diamant (≈ top 10 mondial) aussi, pour que le 100 % reste possible (Nicolas, 2026-12-06).
-export const BONUS_ONLY = new Set(['regne-absolu', 'diamant-brut', 'diamant-10', 'diamant-25', 'perfection', 'coupe-cristal'])
+export const BONUS_ONLY = new Set([
+  'regne-absolu', 'diamant-brut', 'diamant-3', 'diamant-5', 'diamant-10', 'diamant-25', 'perfection', 'coupe-cristal',
+  'diamant-eternel', 'diamant-retro', 'hantise', 'arc-cristal', 'forteresse-cristal', 'glace-eternelle', 'mirage', 'heritage',
+])
 
 /** Jetons gagnées une seule fois par succès débloqué (Nicolas, 2026-12-04) : peu pour les communs et rares, beaucoup en haut. */
-export const SUCCESS_COINS: Record<Rarity, number> = { commun: 10, rare: 30, epique: 75, legendaire: 250, mythique: 1000 }
+export const SUCCESS_COINS: Record<Rarity, number> = { commun: 10, rare: 30, epique: 75, legendaire: 250, mythique: 1000, celeste: 2500 }
 
 /** Complétion du profil (règle de Nicolas, 2026-12-04) : toutes les bannières de la boutique
  *  (la Classique offerte ne compte pas) + les 48 titres de circuit + tous les succès non cachés = 100 %.
