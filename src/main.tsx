@@ -79,8 +79,10 @@ async function loadWorldRecords() {
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
   if (!url || !key) return
   try {
-    const res = await fetch(`${url}/rest/v1/courses?select=id,wr_ms`, { headers: { apikey: key }, signal: AbortSignal.timeout(2000) })
-    if (res.ok) setWorldRecords(await res.json())
+    const get = (path: string) => fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key }, signal: AbortSignal.timeout(2000) })
+      .then((r) => (r.ok ? r.json() : []))
+    const [rows, history] = await Promise.all([get('courses?select=id,wr_ms'), get('wr_history?select=course_id,wr_ms,valid_from').catch(() => [])])
+    setWorldRecords(rows, history)
   } catch { /* on garde les records du code */ }
 }
 loadWorldRecords().finally(render)

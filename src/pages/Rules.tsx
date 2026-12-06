@@ -64,12 +64,14 @@ export default function Rules() {
           <h2>Rangs</h2>
           <p>
             Sur chaque circuit, ton meilleur temps est comparé au <b>temps de référence</b> (le record de France). Plus tu en es proche,
-            meilleur est le rang. Un rang gagné est à toi pour toujours, et il compte aussi pour ceux en dessous.
+            meilleur est le rang. Un rang gagné est à toi pour toujours (sauf le Diamant, voir plus bas), et il compte aussi pour ceux en dessous.
           </p>
           <p className="example">
             Exemple sur un circuit dont la référence est 2:00.000 : Rubis jusqu'à 2:01.500, Saphir jusqu'à 2:03.000, Émeraude jusqu'à
             2:04.500, Or jusqu'à 2:06.000, Argent jusqu'à 2:09.000, Bronze jusqu'à 2:12.000. Le <b>Diamant</b>, lui, se compare au
             <b>record du monde</b> : il faut être à moins de 0,5 % du record du monde, c'est le niveau du top 10 mondial.
+            Les records du monde sont mis à jour tout seuls chaque nuit : si un record tombe, le Diamant devient plus dur
+            et peut redescendre en Rubis, mais les jetons et les exploits déjà gagnés restent à toi.
           </p>
           <table className="table small-table">
             <tbody>

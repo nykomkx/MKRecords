@@ -138,26 +138,49 @@ export const WR_TIMES: Record<string, number> = Object.fromEntries(
   Object.entries(WR_TEXT).map(([id, t]) => [id, parseTime(t) ?? 0]),
 )
 
+/** Historique des records du monde (table wr_history) : pour chaque circuit, [date de début en ms, record]. */
+const WR_HISTORY: Record<string, [number, number][]> = {}
+
 /** Records du monde lus dans la base (mis à jour chaque nuit depuis mkwrs.com) : remplacent ceux écrits ci-dessus.
  *  Un record vide ou bizarre est ignoré : on garde l'ancien. */
-export function setWorldRecords(rows: { id: string; wr_ms: number | null }[]): void {
+export function setWorldRecords(rows: { id: string; wr_ms: number | null }[], history: { course_id: string; wr_ms: number; valid_from: string }[] = []): void {
   for (const r of rows) if (r.wr_ms && r.wr_ms > 30_000) WR_TIMES[r.id] = r.wr_ms
+  for (const h of history) {
+    if (!(h.wr_ms > 30_000)) continue
+    const from = /infinity/i.test(h.valid_from) ? -Infinity : Date.parse(h.valid_from)
+    ;(WR_HISTORY[h.course_id] ??= []).push([from, h.wr_ms])
+  }
+  for (const list of Object.values(WR_HISTORY)) list.sort((a, b) => a[0] - b[0])
+}
+
+/** Record du monde en vigueur à une date (sans date : le record actuel). */
+export function wrAt(courseId: string, at?: string): number | undefined {
+  const list = at ? WR_HISTORY[courseId] : undefined
+  if (list?.length) {
+    const t = Date.parse(at!)
+    let wr: number | undefined
+    for (const [from, ms] of list) if (from <= t) wr = ms
+    if (wr) return wr
+  }
+  return WR_TIMES[courseId]
 }
 
 export const REF_TIMES: Record<string, number> = Object.fromEntries(
   Object.entries(REF_TEXT).map(([id, t]) => [id, parseTime(t) ?? 0]),
 )
 
-/** Temps le plus lent qui donne encore ce rang sur ce circuit (null pour le Cuivre). */
-export function medalLimit(courseId: string, m: Medal): number | null {
-  const ref = m.id === 'diamant' ? WR_TIMES[courseId] : REF_TIMES[courseId]
+/** Temps le plus lent qui donne encore ce rang sur ce circuit (null pour le Cuivre).
+ *  `at` : juger avec le record du monde en vigueur ce jour-là (jetons et exploits acquis pour toujours) ;
+ *  sans `at` : le record actuel (rang affiché, qui peut redescendre quand un record du monde tombe). */
+export function medalLimit(courseId: string, m: Medal, at?: string): number | null {
+  const ref = m.id === 'diamant' ? wrAt(courseId, at) : REF_TIMES[courseId]
   if (!ref || m.pct === Infinity) return null
   return Math.floor(ref * (1 + m.pct / 100))
 }
 
-export function medalFor(courseId: string, timeMs: number): Medal {
+export function medalFor(courseId: string, timeMs: number, at?: string): Medal {
   if (!REF_TIMES[courseId]) return MEDALS[MEDALS.length - 1]
-  return MEDALS.find((m) => { const lim = medalLimit(courseId, m); return lim === null || timeMs <= lim }) ?? MEDALS[MEDALS.length - 1]
+  return MEDALS.find((m) => { const lim = medalLimit(courseId, m, at); return lim === null || timeMs <= lim }) ?? MEDALS[MEDALS.length - 1]
 }
 
 /** Pour les EXPLOITS et les titres Champion/Divin/Intouchable, un n°1 ne compte comme record de France que s'il est
