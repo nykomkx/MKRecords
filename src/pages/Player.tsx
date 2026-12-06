@@ -13,7 +13,7 @@ import { useRankings } from './Ranking'
 import { formatDate, formatTime } from '../lib/rules'
 import { medalFor } from '../lib/medals'
 import { BANNERS } from '../lib/banners'
-import { MyCollection } from './Collection'
+import { MyCollection, type CollKind } from './Collection'
 import { COSMETICS } from '../lib/cosmetics'
 import { play } from '../lib/sound'
 
@@ -32,6 +32,7 @@ export default function Player() {
   const [params] = useSearchParams()
   const askTab = params.get('onglet') === 'bannieres' ? 'bannieres' : 'temps'
   const [tab, setTab] = useState<Tab>(askTab)
+  const [collKind, setCollKind] = useState<CollKind>('banniere')
   const { data: res, error } = useData(async () => ({ d: await api.getPlayer(id) }), [id, session?.profile?.score])
   const prog = useData(() => api.getProgress(id), [id])
   const { rankings, entries: allEntries } = useRankings()
@@ -120,7 +121,7 @@ export default function Player() {
                 <Champi spot="profil" />
               </h1>
               {title ? <TitleTip t={title} style={{ ['--n' as string]: title.name.length }} />
-                : isMe ? <button className="hp-title hp-title-empty" onClick={() => setTab('titres')}>+ Équiper un titre</button> : null}
+                : isMe ? <button className="hp-title hp-title-empty" onClick={() => { setCollKind('titre'); setTab('bannieres') }}>+ Équiper un titre</button> : null}
             </div>
           </div>
           {showcase.length > 0 && (
@@ -151,12 +152,12 @@ export default function Player() {
         </button>
         {isMe && (
           <button role="tab" aria-selected={tab === 'bannieres'} onClick={() => setTab('bannieres')}>
-            Collection {wallet && <small>{wallet.owned.length + (wallet.cosmetics?.length ?? 0)}/{BANNERS.length + COSMETICS.length}</small>}
+            Collection {wallet && <small>{wallet.owned.length + (wallet.cosmetics?.length ?? 0) + (unlocks?.titles.size ?? 0)}/{BANNERS.length + COSMETICS.length + TITLES.length}</small>}
           </button>
         )}
-        <button role="tab" aria-selected={tab === 'titres'} onClick={() => setTab('titres')}>
+        {!isMe && <button role="tab" aria-selected={tab === 'titres'} onClick={() => setTab('titres')}>
           Titres {unlocks && <small>{unlocks.titles.size}/{TITLES.length}</small>}
-        </button>
+        </button>}
       </div>
 
       {tab === 'temps' && (
@@ -204,11 +205,14 @@ export default function Player() {
 
       {tab === 'bannieres' && isMe && (
         <section className="card">
-          <MyCollection />
+          {/* Les titres sont rangés dans la Collection, avec bannières, couleurs et cadres (Nicolas, 2026-12-06). */}
+          <MyCollection kind={collKind} setKind={setCollKind} titles={unlocks && progress ? (
+            <TitleList unlocks={unlocks} isMe current={title?.id ?? null} onWear={wear} lost={progress?.lostTitles ?? []} />
+          ) : <Loading error={prog.error} />} />
         </section>
       )}
 
-      {tab === 'titres' && (
+      {tab === 'titres' && !isMe && (
         <section className="card">
           {unlocks && progress ? (
             <TitleList unlocks={unlocks} isMe={isMe} current={title?.id ?? null} onWear={isMe ? wear : undefined} lost={progress?.lostTitles ?? []} />

@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Banner } from '../components/Banner'
 import { Loading, useSession, useWallet } from '../components/common'
@@ -11,7 +11,7 @@ import { Champi } from '../components/Secrets'
 import { play } from '../lib/sound'
 
 // Raretés de la plus rare à la plus commune, comme les onglets Titres et Exploits (Nicolas, 2026-12-06).
-const RARS = (['mythique', 'legendaire', 'epique', 'rare', 'commun'] as const).filter((r) => BANNERS.some((b) => b.rar === r))
+const RARS = (['celeste', 'mythique', 'legendaire', 'epique', 'rare', 'commun'] as const).filter((r) => BANNERS.some((b) => b.rar === r))
 
 /* Bannières : onglet du profil du joueur (Nicolas, 2026-12-04). L'ancienne page /collection y renvoie. */
 export default function Collection() {
@@ -84,16 +84,18 @@ export function BannerCollection() {
 }
 
 /* Onglet « Collection » du profil : bannières, couleurs de pseudo et cadres (Nicolas, 2026-12-06). */
-export function MyCollection() {
-  const [kind, setKind] = useState<'banniere' | CosKind>('banniere')
+export type CollKind = 'banniere' | CosKind | 'titre'
+
+export function MyCollection({ kind, setKind, titles }: { kind: CollKind; setKind: (k: CollKind) => void; titles: ReactNode }) {
   return (
     <>
       <div className="coll-switch" role="group" aria-label="Que veux-tu équiper ?">
         <button aria-pressed={kind === 'banniere'} onClick={() => setKind('banniere')}>Bannières</button>
+        <button aria-pressed={kind === 'titre'} onClick={() => setKind('titre')}>Titres</button>
         <button aria-pressed={kind === 'pseudo'} onClick={() => setKind('pseudo')}>Couleurs de pseudo</button>
         <button aria-pressed={kind === 'cadre'} onClick={() => setKind('cadre')}>Cadres de photo</button>
       </div>
-      {kind === 'banniere' ? <BannerCollection /> : <CosmeticCollection kind={kind} />}
+      {kind === 'banniere' ? <BannerCollection /> : kind === 'titre' ? titles : <CosmeticCollection kind={kind} />}
     </>
   )
 }
