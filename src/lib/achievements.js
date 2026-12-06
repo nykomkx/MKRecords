@@ -68,7 +68,7 @@ const COURSE_TITLES = COURSES.map((c) => ({
 export const TITLES = [...RANK_TITLES, ...PROGRESS_TITLES, ...MASTER_TITLES, ...CUP_TITLES, ...COURSE_TITLES];
 export const TITLE_BY_ID = Object.fromEntries(TITLES.map((t) => [t.id, t]));
 // ---------------------------------------------------------------- Succès
-export const SUCCESS_CATS = ['Performances', 'Fidélité', 'Circuits', 'Secrets'];
+export const SUCCESS_CATS = ['Performances', 'Collection', 'Fidélité', 'Circuits', 'Secrets'];
 const S = (cat, list, secret = false) => list.map(([id, name, icon, rar, how]) => ({ id, name, icon, rar, cat, how, secret }));
 export const SUCCESSES = [
     ...S('Performances', [
@@ -81,17 +81,10 @@ export const SUCCESSES = [
         ['premier-rubis', 'Premier rubis', 'gem', 'epique', 'Ton premier rang Rubis (ou mieux)'],
         // Exploit renommé « Premier diamant » (Nicolas le cherchait) ; le TITRE « Diamant brut » garde son nom.
         ['diamant-brut', 'Premier diamant', 'gem', 'legendaire', 'Ton premier rang Diamant'],
-        ['preuve', 'Preuve en image', 'camera', 'commun', 'Envoyer ta première vidéo'],
-        ['premier-achat', 'Premier achat', 'coin', 'commun', 'Acheter ta première bannière à la boutique'],
-        ['presentable', 'Présentable', 'check', 'commun', 'Équiper une bannière de la boutique et un titre'],
-        ['exposition', 'Exposition', 'trophy', 'commun', 'Équiper 3 exploits sur ta bannière'],
         ['podium', 'Podium', 'podium', 'rare', 'Être dans le top 3 du classement d’un circuit'],
         ['polyvalent', 'Polyvalent', 'star', 'rare', 'Rang Or (ou mieux) sur au moins un circuit de chaque coupe'],
         ['triple', 'Triplé', 'medal', 'rare', 'Gagner un rang Bronze (ou mieux) sur 3 circuits le même jour'],
         ['saut-geant', 'Saut de géant', 'arrow', 'rare', 'Monter de 2 rangs d’un coup sur un circuit en une seule amélioration (ex : Bronze → Or)'],
-        ['realisateur', 'Réalisateur', 'camera', 'rare', 'Envoyer 10 vidéos'],
-        ['tirelire', 'Tirelire', 'coin', 'rare', 'Avoir 500 jetons en même temps'],
-        ['shopping', 'Accro du shopping', 'heart', 'rare', 'Acheter 10 bannières'],
         ['tour-complet', 'Tour complet', 'map', 'epique', 'Poster un temps sur les 48 circuits'],
         // Collection de rangs (Nicolas, 2026-12-04, 8 rangs le 2026-12-06) : 10, 25 et 48 circuits pour chaque rang.
         ['bronze-10', 'Bronzé', 'medal', 'commun', 'Rang Bronze (ou mieux) sur 10 circuits'],
@@ -120,14 +113,24 @@ export const SUCCESSES = [
         ['retro-champion', 'Rétro-champion', 'pad', 'epique', 'Rang Saphir (ou mieux) sur les 10 circuits SNES'],
         ['podium-10', 'Habitué du podium', 'podium', 'epique', 'Être dans le top 3 du classement sur 10 circuits'],
         ['inarretable', 'Inarrêtable', 'flame', 'epique', 'Rang Saphir (ou mieux) sur 5 circuits en 24 h'],
-        ['luxe', 'Goût du luxe', 'gem', 'epique', 'Acheter une bannière légendaire'],
-        ['collectionneur', 'Collectionneur', 'star', 'epique', 'Débloquer 25 exploits'],
         ['joaillier', 'Coupe de rubis', 'gem', 'legendaire', 'Rang Rubis (ou mieux) sur les 4 circuits d’une coupe'],
         ['coupe-cristal', 'Coupe de cristal', 'gem', 'mythique', 'Rang Diamant sur les 4 circuits d’une coupe'],
         ['grand-chelem', 'Grand Chelem', 'crown', 'legendaire', 'Rang Saphir (ou mieux) sur les 48 circuits'],
-        ['mecene', 'Mécène', 'gem', 'legendaire', 'Posséder toutes les bannières de la boutique'],
         ['perfection', 'Perfection', 'star', 'celeste', 'Rang Diamant sur les 48 circuits'],
         ['regne-absolu', 'Règne absolu', 'crown', 'celeste', 'Détenir les 48 records en même temps'],
+    ]),
+    // Boutique, bannière et vidéos à part des courses (Nicolas, 2026-12-06).
+    ...S('Collection', [
+        ['preuve', 'Preuve en image', 'camera', 'commun', 'Envoyer ta première vidéo'],
+        ['premier-achat', 'Premier achat', 'coin', 'commun', 'Acheter ta première bannière à la boutique'],
+        ['presentable', 'Présentable', 'check', 'commun', 'Équiper une bannière de la boutique et un titre'],
+        ['exposition', 'Exposition', 'trophy', 'commun', 'Équiper 3 exploits sur ta bannière'],
+        ['realisateur', 'Réalisateur', 'camera', 'rare', 'Envoyer 10 vidéos'],
+        ['tirelire', 'Tirelire', 'coin', 'rare', 'Avoir 500 jetons en même temps'],
+        ['shopping', 'Accro du shopping', 'heart', 'rare', 'Acheter 10 bannières'],
+        ['luxe', 'Goût du luxe', 'gem', 'epique', 'Acheter une bannière légendaire'],
+        ['collectionneur', 'Collectionneur', 'star', 'epique', 'Débloquer 25 exploits'],
+        ['mecene', 'Mécène', 'gem', 'legendaire', 'Posséder toutes les bannières de la boutique'],
     ]),
     ...S('Fidélité', [
         ['semaine', 'Semaine parfaite', 'check', 'commun', 'Passer sur le site 7 jours de suite'],
