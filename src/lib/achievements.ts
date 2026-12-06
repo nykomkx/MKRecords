@@ -45,10 +45,10 @@ export const TITLE_GROUPS = ['Classement', 'Progression', 'Maîtres de coupe', '
 
 const RANK_TITLES = T('Classement', [
   // Mythiques = un seul porteur à la fois (Nicolas, 2026-12-04)
-  ['G.O.A.T', 'mythique', 'Être n°1 des trois classements en même temps (temps total, records et médailles)'],
+  ['G.O.A.T', 'mythique', 'Être n°1 des trois classements en même temps (temps total, records et rangs)'],
   ['Empereur', 'mythique', 'Être n°1 du classement temps total'],
   ['Seigneur', 'mythique', 'Être n°1 du classement des records'],
-  ['Monarque', 'mythique', 'Être n°1 du classement des médailles'],
+  ['Monarque', 'mythique', 'Être n°1 du classement des rangs'],
   ['Némésis', 'legendaire', 'Être 2e du classement temps total'],
   ['Divin', 'legendaire', 'Détenir 5 records en même temps'],
   ['Intouchable', 'legendaire', 'Détenir un record depuis plus de 100 jours'],
@@ -61,14 +61,14 @@ const PROGRESS_TITLES = T('Progression', [
   ['Touche-à-tout', 'commun', 'Poster un temps sur les 48 circuits'],
   ['Habitué', 'commun', 'Venir sur le site 30 jours (pas forcément d’affilée)'],
   ['Gratteur de millièmes', 'commun', 'Améliorer 10 fois un temps de moins de 0,050 s'],
-  ['Couteau suisse', 'rare', 'Médaille Bronze sur les 48 circuits'],
-  ['Roi du drift', 'rare', 'Médaille Émeraude sur 24 circuits'],
-  ['Rétro-gamer', 'rare', 'Médaille Émeraude sur les 10 circuits SNES'],
-  ['Outsider', 'rare', 'Entrer dans le top 10 d’un circuit, avec au moins une médaille Bronze'],
+  ['Couteau suisse', 'rare', 'Rang Bronze sur les 48 circuits'],
+  ['Roi du drift', 'rare', 'Rang Émeraude sur 24 circuits'],
+  ['Rétro-gamer', 'rare', 'Rang Émeraude sur les 10 circuits SNES'],
+  ['Outsider', 'rare', 'Entrer dans le top 10 d’un circuit, avec au moins un rang Bronze'],
   ['Le Régulier', 'rare', 'Poster au moins un temps par semaine, 8 semaines de suite'],
-  ['Le Métronome', 'epique', 'Médaille Saphir sur 24 circuits'],
-  ['Virtuose', 'epique', 'Médaille Saphir sur les 48 circuits'],
-  ['Diamant brut', 'legendaire', 'Ta première médaille Diamant'],
+  ['Le Métronome', 'epique', 'Rang Saphir sur 24 circuits'],
+  ['Virtuose', 'epique', 'Rang Saphir sur les 48 circuits'],
+  ['Diamant brut', 'legendaire', 'Ton premier rang Diamant'],
   ['Increvable', 'epique', 'Venir sur le site 100 jours'],
 ])
 
@@ -85,8 +85,8 @@ const MASTER_TITLES = T('Maîtres de coupe', [
   ['Double impact', 'epique', 'Rubis sur les 8 circuits « 2 »'],
 ])
 
-// Titres rares de coupe : version facile des Maîtres, médaille Or sur toute la coupe (l'ancien Bronze, même temps).
-// Maîtres de coupe : Rubis (l'ancien Diamant, même temps). 8 médailles : Nicolas, 2026-12-06.
+// Titres rares de coupe : version facile des Maîtres, rang Or sur toute la coupe (l'ancien Bronze, même temps).
+// Maîtres de coupe : Rubis (l'ancien Diamant, même temps). 8 rangs : Nicolas, 2026-12-06.
 const CUP_TITLES = T('Coupes', [
   ['Prince Champignon', 'rare', 'Or (ou mieux) sur les 4 circuits de la coupe Champignon'],
   ['Nomade du désert', 'rare', 'Or (ou mieux) sur les 4 circuits de la coupe Fleur'],
@@ -115,57 +115,57 @@ const S = (cat: string, list: [string, string, string, Rarity, string][], secret
 export const SUCCESSES: SuccessDef[] = [
   ...S('Performances', [
     ['premier-pas', 'Premier pas', 'flag', 'commun', 'Poster ton tout premier temps'],
-    ['premier-bronze', 'Premier bronze', 'medal', 'commun', 'Ta première médaille Bronze (ou mieux)'],
-    ['premier-argent', 'Premier argent', 'medal', 'commun', 'Ta première médaille Argent (ou mieux)'],
-    ['premier-or', 'Premier or', 'trophy', 'rare', 'Ta première médaille Or (ou mieux)'],
-    ['premiere-emeraude', 'Première émeraude', 'gem', 'rare', 'Ta première médaille Émeraude (ou mieux)'],
-    ['premier-saphir', 'Premier saphir', 'gem', 'epique', 'Ta première médaille Saphir (ou mieux)'],
-    ['premier-rubis', 'Premier rubis', 'gem', 'epique', 'Ta première médaille Rubis (ou mieux)'],
+    ['premier-bronze', 'Premier bronze', 'medal', 'commun', 'Ton premier rang Bronze (ou mieux)'],
+    ['premier-argent', 'Premier argent', 'medal', 'commun', 'Ton premier rang Argent (ou mieux)'],
+    ['premier-or', 'Premier or', 'trophy', 'rare', 'Ton premier rang Or (ou mieux)'],
+    ['premiere-emeraude', 'Première émeraude', 'gem', 'rare', 'Ton premier rang Émeraude (ou mieux)'],
+    ['premier-saphir', 'Premier saphir', 'gem', 'epique', 'Ton premier rang Saphir (ou mieux)'],
+    ['premier-rubis', 'Premier rubis', 'gem', 'epique', 'Ton premier rang Rubis (ou mieux)'],
     // Exploit renommé « Premier diamant » (Nicolas le cherchait) ; le TITRE « Diamant brut » garde son nom.
-    ['diamant-brut', 'Premier diamant', 'gem', 'legendaire', 'Ta première médaille Diamant'],
+    ['diamant-brut', 'Premier diamant', 'gem', 'legendaire', 'Ton premier rang Diamant'],
     ['preuve', 'Preuve en image', 'camera', 'commun', 'Envoyer ta première vidéo'],
     ['premier-achat', 'Premier achat', 'coin', 'commun', 'Acheter ta première bannière à la boutique'],
     ['presentable', 'Présentable', 'check', 'commun', 'Équiper une bannière de la boutique et un titre'],
     ['exposition', 'Exposition', 'trophy', 'commun', 'Équiper 3 exploits sur ta bannière'],
     ['centurion', 'Demi-centurion', 'target', 'rare', 'Poster 50 temps au total'],
     ['serie', 'Série en or', 'bolt', 'rare', 'Poster 10 temps dans la même semaine'],
-    ['triple', 'Triplé', 'medal', 'rare', 'Gagner une médaille Bronze (ou mieux) sur 3 circuits le même jour'],
+    ['triple', 'Triplé', 'medal', 'rare', 'Gagner un rang Bronze (ou mieux) sur 3 circuits le même jour'],
     ['acharne', 'Acharné', 'sword', 'rare', 'Améliorer 5 fois le même circuit'],
     ['realisateur', 'Réalisateur', 'camera', 'rare', 'Envoyer 10 vidéos'],
     ['tirelire', 'Tirelire', 'coin', 'rare', 'Avoir 500 jetons en même temps'],
     ['shopping', 'Accro du shopping', 'heart', 'rare', 'Acheter 10 bannières'],
     ['tour-complet', 'Tour complet', 'map', 'epique', 'Poster un temps sur les 48 circuits'],
-    // Collection de médailles (Nicolas, 2026-12-04, 8 médailles le 2026-12-06) : 10, 25 et 48 circuits pour chaque médaille.
-    ['bronze-10', 'Bronzé', 'medal', 'commun', 'Médaille Bronze (ou mieux) sur 10 circuits'],
-    ['bronze-25', 'Âge du bronze', 'medal', 'commun', 'Médaille Bronze (ou mieux) sur 25 circuits'],
-    ['bronze-48', 'Statue de bronze', 'medal', 'rare', 'Médaille Bronze (ou mieux) sur les 48 circuits'],
-    ['argent-10', 'Pièce d’argent', 'medal', 'commun', 'Médaille Argent (ou mieux) sur 10 circuits'],
-    ['argent-25', 'Argenterie', 'medal', 'rare', 'Médaille Argent (ou mieux) sur 25 circuits'],
-    ['argent-48', 'Vif-argent', 'medal', 'rare', 'Médaille Argent (ou mieux) sur les 48 circuits'],
-    ['or-10', 'Chercheur d’or', 'trophy', 'rare', 'Médaille Or (ou mieux) sur 10 circuits'],
-    ['or-25', 'Ruée vers l’or', 'trophy', 'rare', 'Médaille Or (ou mieux) sur 25 circuits'],
-    ['or-48', 'Âge d’or', 'trophy', 'epique', 'Médaille Or (ou mieux) sur les 48 circuits'],
-    ['emeraude-10', 'Éclat d’émeraude', 'gem', 'rare', 'Médaille Émeraude (ou mieux) sur 10 circuits'],
-    ['emeraude-25', 'Trésor d’émeraudes', 'gem', 'epique', 'Médaille Émeraude (ou mieux) sur 25 circuits'],
-    ['emeraude-48', 'Couronne d’émeraudes', 'crown', 'epique', 'Médaille Émeraude (ou mieux) sur les 48 circuits'],
-    ['saphir-10', 'Éclat de saphir', 'gem', 'epique', 'Médaille Saphir (ou mieux) sur 10 circuits'],
-    ['saphir-25', 'Trésor de saphirs', 'gem', 'epique', 'Médaille Saphir (ou mieux) sur 25 circuits'],
-    ['rubis-10', 'Éclat de rubis', 'gem', 'epique', 'Médaille Rubis (ou mieux) sur 10 circuits'],
-    ['rubis-25', 'Trésor de rubis', 'gem', 'legendaire', 'Médaille Rubis (ou mieux) sur 25 circuits'],
-    ['rubis-48', 'Couronne de rubis', 'crown', 'legendaire', 'Médaille Rubis (ou mieux) sur les 48 circuits'],
-    ['diamant-10', 'Éclat de diamant', 'gem', 'legendaire', 'Médaille Diamant sur 10 circuits'],
-    ['diamant-25', 'Trésor de diamants', 'gem', 'mythique', 'Médaille Diamant sur 25 circuits'],
-    ['coupe-doree', 'Coupe de saphir', 'crown', 'epique', 'Médaille Saphir (ou mieux) sur les 4 circuits d’une coupe'],
-    ['retro-champion', 'Rétro-champion', 'pad', 'epique', 'Médaille Saphir (ou mieux) sur les 10 circuits SNES'],
+    // Collection de rangs (Nicolas, 2026-12-04, 8 rangs le 2026-12-06) : 10, 25 et 48 circuits pour chaque rang.
+    ['bronze-10', 'Bronzé', 'medal', 'commun', 'Rang Bronze (ou mieux) sur 10 circuits'],
+    ['bronze-25', 'Âge du bronze', 'medal', 'commun', 'Rang Bronze (ou mieux) sur 25 circuits'],
+    ['bronze-48', 'Statue de bronze', 'medal', 'rare', 'Rang Bronze (ou mieux) sur les 48 circuits'],
+    ['argent-10', 'Pièce d’argent', 'medal', 'commun', 'Rang Argent (ou mieux) sur 10 circuits'],
+    ['argent-25', 'Argenterie', 'medal', 'rare', 'Rang Argent (ou mieux) sur 25 circuits'],
+    ['argent-48', 'Vif-argent', 'medal', 'rare', 'Rang Argent (ou mieux) sur les 48 circuits'],
+    ['or-10', 'Chercheur d’or', 'trophy', 'rare', 'Rang Or (ou mieux) sur 10 circuits'],
+    ['or-25', 'Ruée vers l’or', 'trophy', 'rare', 'Rang Or (ou mieux) sur 25 circuits'],
+    ['or-48', 'Âge d’or', 'trophy', 'epique', 'Rang Or (ou mieux) sur les 48 circuits'],
+    ['emeraude-10', 'Éclat d’émeraude', 'gem', 'rare', 'Rang Émeraude (ou mieux) sur 10 circuits'],
+    ['emeraude-25', 'Trésor d’émeraudes', 'gem', 'epique', 'Rang Émeraude (ou mieux) sur 25 circuits'],
+    ['emeraude-48', 'Couronne d’émeraudes', 'crown', 'epique', 'Rang Émeraude (ou mieux) sur les 48 circuits'],
+    ['saphir-10', 'Éclat de saphir', 'gem', 'epique', 'Rang Saphir (ou mieux) sur 10 circuits'],
+    ['saphir-25', 'Trésor de saphirs', 'gem', 'epique', 'Rang Saphir (ou mieux) sur 25 circuits'],
+    ['rubis-10', 'Éclat de rubis', 'gem', 'epique', 'Rang Rubis (ou mieux) sur 10 circuits'],
+    ['rubis-25', 'Trésor de rubis', 'gem', 'legendaire', 'Rang Rubis (ou mieux) sur 25 circuits'],
+    ['rubis-48', 'Couronne de rubis', 'crown', 'legendaire', 'Rang Rubis (ou mieux) sur les 48 circuits'],
+    ['diamant-10', 'Éclat de diamant', 'gem', 'legendaire', 'Rang Diamant sur 10 circuits'],
+    ['diamant-25', 'Trésor de diamants', 'gem', 'mythique', 'Rang Diamant sur 25 circuits'],
+    ['coupe-doree', 'Coupe de saphir', 'crown', 'epique', 'Rang Saphir (ou mieux) sur les 4 circuits d’une coupe'],
+    ['retro-champion', 'Rétro-champion', 'pad', 'epique', 'Rang Saphir (ou mieux) sur les 10 circuits SNES'],
     ['mille', 'Cent limite', 'infinity', 'epique', 'Poster 100 temps au total'],
-    ['inarretable', 'Inarrêtable', 'flame', 'epique', 'Médaille Saphir (ou mieux) sur 5 circuits en 24 h'],
+    ['inarretable', 'Inarrêtable', 'flame', 'epique', 'Rang Saphir (ou mieux) sur 5 circuits en 24 h'],
     ['luxe', 'Goût du luxe', 'gem', 'epique', 'Acheter une bannière légendaire'],
     ['collectionneur', 'Collectionneur', 'star', 'epique', 'Débloquer 25 exploits'],
-    ['joaillier', 'Coupe de rubis', 'gem', 'legendaire', 'Médaille Rubis (ou mieux) sur les 4 circuits d’une coupe'],
-    ['coupe-cristal', 'Coupe de cristal', 'gem', 'mythique', 'Médaille Diamant sur les 4 circuits d’une coupe'],
-    ['grand-chelem', 'Grand Chelem', 'crown', 'legendaire', 'Médaille Saphir (ou mieux) sur les 48 circuits'],
+    ['joaillier', 'Coupe de rubis', 'gem', 'legendaire', 'Rang Rubis (ou mieux) sur les 4 circuits d’une coupe'],
+    ['coupe-cristal', 'Coupe de cristal', 'gem', 'mythique', 'Rang Diamant sur les 4 circuits d’une coupe'],
+    ['grand-chelem', 'Grand Chelem', 'crown', 'legendaire', 'Rang Saphir (ou mieux) sur les 48 circuits'],
     ['mecene', 'Mécène', 'gem', 'legendaire', 'Posséder toutes les bannières de la boutique'],
-    ['perfection', 'Perfection', 'star', 'mythique', 'Médaille Diamant sur les 48 circuits'],
+    ['perfection', 'Perfection', 'star', 'mythique', 'Rang Diamant sur les 48 circuits'],
     ['regne-absolu', 'Règne absolu', 'crown', 'mythique', 'Détenir les 48 records en même temps'],
   ]),
   ...S('Fidélité', [
@@ -176,52 +176,52 @@ export const SUCCESSES: SuccessDef[] = [
     ['annee', 'Année parfaite', 'crown', 'mythique', 'Passer sur le site au moins une fois par semaine, 52 semaines de suite'],
   ]),
   ...S('Circuits', [
-    ['main-verte', 'Main verte', 'leaf', 'commun', 'Médaille Bronze sur Prairie Meuh Meuh, Chemin du chêne et Gouffre Pissenlit'],
-    ['archeologue', 'Archéologue', 'key', 'commun', 'Médaille Bronze sur Bloc ? antique et Jungle Dino Dino'],
-    ['mecano', 'Mécano', 'bolt', 'commun', 'Médaille Bronze sur Usine Toad, Spatioport DK et Mont Tchou Tchou'],
-    ['citadin', 'Citadin', 'map', 'commun', 'Médaille Bronze sur Trophéopolis et les 2 Cité Fleur-de-sel'],
-    ['tribune', 'Tribune', 'podium', 'commun', 'Médaille Bronze sur les 2 Stade Wario et Stade Peach'],
-    ['plongeur', 'Plongeur', 'wave', 'commun', 'Médaille Bronze sur Chutes Cheep Cheep et Galion de Wario'],
-    ['bazar', 'Marchand de tapis', 'coin', 'commun', 'Médaille Bronze sur les 2 Souk Maskass'],
-    ['pique-nique', 'Pique-nique', 'cake', 'commun', 'Médaille Bronze sur Circuit Mario, Prairie Meuh Meuh et Plage Peach'],
+    ['main-verte', 'Main verte', 'leaf', 'commun', 'Rang Bronze sur Prairie Meuh Meuh, Chemin du chêne et Gouffre Pissenlit'],
+    ['archeologue', 'Archéologue', 'key', 'commun', 'Rang Bronze sur Bloc ? antique et Jungle Dino Dino'],
+    ['mecano', 'Mécano', 'bolt', 'commun', 'Rang Bronze sur Usine Toad, Spatioport DK et Mont Tchou Tchou'],
+    ['citadin', 'Citadin', 'map', 'commun', 'Rang Bronze sur Trophéopolis et les 2 Cité Fleur-de-sel'],
+    ['tribune', 'Tribune', 'podium', 'commun', 'Rang Bronze sur les 2 Stade Wario et Stade Peach'],
+    ['plongeur', 'Plongeur', 'wave', 'commun', 'Rang Bronze sur Chutes Cheep Cheep et Galion de Wario'],
+    ['bazar', 'Marchand de tapis', 'coin', 'commun', 'Rang Bronze sur les 2 Souk Maskass'],
+    ['pique-nique', 'Pique-nique', 'cake', 'commun', 'Rang Bronze sur Circuit Mario, Prairie Meuh Meuh et Plage Peach'],
     // Argent et Or (Nicolas, 2026-12-06) : des objectifs pour les joueurs du milieu.
-    ['astronaute', 'Astronaute', 'rocket', 'commun', 'Médaille Argent sur Spatioport DK et Pic de l’observatoire'],
-    ['frissons', 'Frissons', 'ghost', 'commun', 'Médaille Argent sur Cinéma Boo, Fournaise osseuse et SNES Vallée fantôme 1'],
-    ['safari', 'Safari', 'leaf', 'commun', 'Médaille Argent sur Savane sauvage et Jungle Dino Dino'],
-    ['gourmand', 'Gourmand', 'cake', 'commun', 'Médaille Argent sur Cité Sorbet et Montagne Choco'],
-    ['speleologue', 'Spéléologue', 'key', 'commun', 'Médaille Argent sur Gouffre Pissenlit et Bloc ? antique'],
-    ['cheminot', 'Cheminot', 'map', 'commun', 'Médaille Argent sur Mont Tchou Tchou et Trophéopolis'],
-    ['surfeur', 'Surfeur', 'wave', 'commun', 'Médaille Argent sur Plage Koopa et Plage Peach'],
-    ['cartouche', 'Souffle dans la cartouche', 'pad', 'commun', 'Médaille Argent sur SNES Circuit Mario 1, SNES Lac Vanille 1 et SNES Plage Koopa 1'],
-    ['altitude', 'Mal de l’altitude', 'snow', 'rare', 'Médaille Or sur Alpes DK, Pic de l’observatoire et Mont Tchou Tchou'],
-    ['aventurier', 'Aventurier', 'map', 'rare', 'Médaille Or sur Jungle Dino Dino, Bloc ? antique et Savane sauvage'],
-    ['marin', 'Marin d’eau douce', 'wave', 'rare', 'Médaille Or sur Chutes Cheep Cheep, Plage Koopa 2 et Galion de Wario'],
-    ['visite-royale', 'Visite royale', 'crown', 'rare', 'Médaille Or sur Stade Peach, Château de Bowser et Circuit Mario'],
-    ['bitume', 'Roi du bitume', 'podium', 'rare', 'Médaille Or sur Trophéopolis, Cité Fleur-de-sel et Souk Maskass'],
-    ['dent-sucree', 'Dent sucrée', 'cake', 'rare', 'Médaille Or sur Cité Sorbet, Montagne Choco et SNES Île Choco 1'],
-    ['precision', 'Mécanique de précision', 'bolt', 'rare', 'Médaille Or sur Usine Toad, Spatioport DK et Stade Wario'],
-    ['insolation', 'Insolation', 'sun', 'rare', 'Médaille Émeraude sur les 2 Désert du Soleil et Savane sauvage'],
-    ['givre', 'Givré', 'snow', 'rare', 'Médaille Émeraude sur les 2 Alpes DK, SNES Lac Vanille 1 et Cité Sorbet'],
-    ['pyromane', 'Pyromane', 'flame', 'rare', 'Médaille Émeraude sur Château de Bowser et Fournaise osseuse'],
-    ['pirate', 'Pirate des airs', 'rocket', 'rare', 'Médaille Émeraude sur les 2 Bateau volant'],
-    ['chocolatier', 'Chocolatier', 'cake', 'rare', 'Médaille Émeraude sur Montagne Choco et les 2 SNES Île Choco'],
-    ['plombier', 'Plombier rétro', 'pad', 'rare', 'Médaille Émeraude sur les 3 SNES Circuit Mario'],
-    ['bananes', 'Bananes à volonté', 'banana', 'rare', 'Médaille Émeraude sur Spatioport DK et les 2 Alpes DK'],
-    ['princesse', 'Princesse', 'flower', 'rare', 'Médaille Émeraude sur Stade Peach et Plage Peach'],
-    ['fantome', 'Fantôme', 'ghost', 'epique', 'Médaille Saphir sur les 3 SNES Vallée fantôme'],
-    ['plagiste', 'Plagiste', 'wave', 'epique', 'Médaille Saphir sur les 4 plages (les 2 Plage Koopa, Plage Peach, SNES Plage Koopa 1)'],
-    ['grain-de-sel', 'Grain de sel', 'shell', 'epique', 'Médaille Saphir sur les 2 Cité Fleur-de-sel'],
-    ['freres', 'Frères Mario', 'mushroom', 'epique', 'Médaille Saphir sur les 2 Circuit Mario Bros.'],
-    ['wario', 'Wario ou rien', 'coin', 'epique', 'Médaille Saphir sur les 2 Stade Wario et Galion de Wario'],
-    ['nuages', 'Tête dans les nuages', 'star', 'epique', 'Médaille Saphir sur Route Arc-en-ciel, Pic de l’observatoire et Cité Sorbet'],
-    ['boss-final', 'Boss final', 'flame', 'epique', 'Médaille Saphir sur Château de Bowser et Route Arc-en-ciel'],
-    ['deuxieme-service', 'Deuxième service', 'swap', 'epique', 'Médaille Saphir sur les 8 versions « 2 »'],
-    ['arc', 'Au bout de l’arc-en-ciel', 'star', 'epique', 'Médaille Rubis sur Route Arc-en-ciel'],
-    ['spectre', 'Spectre', 'ghost', 'legendaire', 'Médaille Rubis sur les 3 SNES Vallée fantôme'],
-    ['roi-plage', 'Roi de la plage', 'wave', 'legendaire', 'Médaille Rubis sur les 4 plages'],
-    ['double-diamant', 'Double rubis', 'gem', 'epique', 'Médaille Rubis sur un circuit et sa version « 2 »'],
-    ['legende-retro', 'Légende rétro', 'pad', 'legendaire', 'Médaille Rubis sur les 10 circuits SNES'],
-    ['moustache', 'Moustache rouge', 'mushroom', 'legendaire', 'Médaille Rubis sur Circuit Mario, les 2 Circuit Mario Bros. et les 3 SNES Circuit Mario'],
+    ['astronaute', 'Astronaute', 'rocket', 'commun', 'Rang Argent sur Spatioport DK et Pic de l’observatoire'],
+    ['frissons', 'Frissons', 'ghost', 'commun', 'Rang Argent sur Cinéma Boo, Fournaise osseuse et SNES Vallée fantôme 1'],
+    ['safari', 'Safari', 'leaf', 'commun', 'Rang Argent sur Savane sauvage et Jungle Dino Dino'],
+    ['gourmand', 'Gourmand', 'cake', 'commun', 'Rang Argent sur Cité Sorbet et Montagne Choco'],
+    ['speleologue', 'Spéléologue', 'key', 'commun', 'Rang Argent sur Gouffre Pissenlit et Bloc ? antique'],
+    ['cheminot', 'Cheminot', 'map', 'commun', 'Rang Argent sur Mont Tchou Tchou et Trophéopolis'],
+    ['surfeur', 'Surfeur', 'wave', 'commun', 'Rang Argent sur Plage Koopa et Plage Peach'],
+    ['cartouche', 'Souffle dans la cartouche', 'pad', 'commun', 'Rang Argent sur SNES Circuit Mario 1, SNES Lac Vanille 1 et SNES Plage Koopa 1'],
+    ['altitude', 'Mal de l’altitude', 'snow', 'rare', 'Rang Or sur Alpes DK, Pic de l’observatoire et Mont Tchou Tchou'],
+    ['aventurier', 'Aventurier', 'map', 'rare', 'Rang Or sur Jungle Dino Dino, Bloc ? antique et Savane sauvage'],
+    ['marin', 'Marin d’eau douce', 'wave', 'rare', 'Rang Or sur Chutes Cheep Cheep, Plage Koopa 2 et Galion de Wario'],
+    ['visite-royale', 'Visite royale', 'crown', 'rare', 'Rang Or sur Stade Peach, Château de Bowser et Circuit Mario'],
+    ['bitume', 'Roi du bitume', 'podium', 'rare', 'Rang Or sur Trophéopolis, Cité Fleur-de-sel et Souk Maskass'],
+    ['dent-sucree', 'Dent sucrée', 'cake', 'rare', 'Rang Or sur Cité Sorbet, Montagne Choco et SNES Île Choco 1'],
+    ['precision', 'Mécanique de précision', 'bolt', 'rare', 'Rang Or sur Usine Toad, Spatioport DK et Stade Wario'],
+    ['insolation', 'Insolation', 'sun', 'rare', 'Rang Émeraude sur les 2 Désert du Soleil et Savane sauvage'],
+    ['givre', 'Givré', 'snow', 'rare', 'Rang Émeraude sur les 2 Alpes DK, SNES Lac Vanille 1 et Cité Sorbet'],
+    ['pyromane', 'Pyromane', 'flame', 'rare', 'Rang Émeraude sur Château de Bowser et Fournaise osseuse'],
+    ['pirate', 'Pirate des airs', 'rocket', 'rare', 'Rang Émeraude sur les 2 Bateau volant'],
+    ['chocolatier', 'Chocolatier', 'cake', 'rare', 'Rang Émeraude sur Montagne Choco et les 2 SNES Île Choco'],
+    ['plombier', 'Plombier rétro', 'pad', 'rare', 'Rang Émeraude sur les 3 SNES Circuit Mario'],
+    ['bananes', 'Bananes à volonté', 'banana', 'rare', 'Rang Émeraude sur Spatioport DK et les 2 Alpes DK'],
+    ['princesse', 'Princesse', 'flower', 'rare', 'Rang Émeraude sur Stade Peach et Plage Peach'],
+    ['fantome', 'Fantôme', 'ghost', 'epique', 'Rang Saphir sur les 3 SNES Vallée fantôme'],
+    ['plagiste', 'Plagiste', 'wave', 'epique', 'Rang Saphir sur les 4 plages (les 2 Plage Koopa, Plage Peach, SNES Plage Koopa 1)'],
+    ['grain-de-sel', 'Grain de sel', 'shell', 'epique', 'Rang Saphir sur les 2 Cité Fleur-de-sel'],
+    ['freres', 'Frères Mario', 'mushroom', 'epique', 'Rang Saphir sur les 2 Circuit Mario Bros.'],
+    ['wario', 'Wario ou rien', 'coin', 'epique', 'Rang Saphir sur les 2 Stade Wario et Galion de Wario'],
+    ['nuages', 'Tête dans les nuages', 'star', 'epique', 'Rang Saphir sur Route Arc-en-ciel, Pic de l’observatoire et Cité Sorbet'],
+    ['boss-final', 'Boss final', 'flame', 'epique', 'Rang Saphir sur Château de Bowser et Route Arc-en-ciel'],
+    ['deuxieme-service', 'Deuxième service', 'swap', 'epique', 'Rang Saphir sur les 8 versions « 2 »'],
+    ['arc', 'Au bout de l’arc-en-ciel', 'star', 'epique', 'Rang Rubis sur Route Arc-en-ciel'],
+    ['spectre', 'Spectre', 'ghost', 'legendaire', 'Rang Rubis sur les 3 SNES Vallée fantôme'],
+    ['roi-plage', 'Roi de la plage', 'wave', 'legendaire', 'Rang Rubis sur les 4 plages'],
+    ['double-diamant', 'Double rubis', 'gem', 'epique', 'Rang Rubis sur un circuit et sa version « 2 »'],
+    ['legende-retro', 'Légende rétro', 'pad', 'legendaire', 'Rang Rubis sur les 10 circuits SNES'],
+    ['moustache', 'Moustache rouge', 'mushroom', 'legendaire', 'Rang Rubis sur Circuit Mario, les 2 Circuit Mario Bros. et les 3 SNES Circuit Mario'],
   ]),
   ...S('Secrets', [
     ['chez-nyko', 'Chez Nyko', 'heart', 'commun', 'Visiter le profil de Nyko, le créateur du site'],
@@ -251,7 +251,7 @@ export const SUCCESS_BY_ID: Record<string, SuccessDef> = Object.fromEntries(SUCC
 export const CLICK_SECRETS = ['chez-nyko', 'clic', 'egare', 'fan', 'coucou'] as const
 
 // ---------------------------------------------------------------- Calcul
-// Marches des médailles : 0 = Cuivre … 7 = Diamant.
+// Marches des rangs : 0 = Cuivre … 7 = Diamant.
 const TIER: Record<MedalId, number> = { cuivre: 0, bronze: 1, argent: 2, or: 3, emeraude: 4, saphir: 5, rubis: 6, diamant: 7 }
 const BRONZE = 1, ARGENT = 2, OR = 3, EMERAUDE = 4, SAPHIR = 5, RUBIS = 6, DIAMANT = 7
 const SNES = COURSES.filter((c) => c.cup === SNES_GROUP).map((c) => c.id)
@@ -338,7 +338,7 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   const ok = new Set<string>()
   const times = [...p.times].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 
-  // Historique : améliorations et médailles gagnées
+  // Historique : améliorations et rangs gagnés
   const best = new Map<string, number>()
   const improvements = new Map<string, number>()
   let tinyImprovements = 0
@@ -495,7 +495,7 @@ export function shownShowcase(p: PlayerProgress, u: Unlocks): SuccessDef[] {
   return p.showcase.filter((id) => u.successes.has(id)).slice(0, 3).map((id) => SUCCESS_BY_ID[id]).filter(Boolean)
 }
 
-/** Médailles d'un circuit, pour les petits rappels. */
+/** Rangs d'un circuit, pour les petits rappels. */
 export const MEDAL_NAMES = MEDALS.map((m) => m.name)
 export const courseName = (id: string) => COURSE_BY_ID[id]?.name ?? id
 

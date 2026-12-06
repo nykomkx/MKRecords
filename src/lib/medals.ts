@@ -1,5 +1,5 @@
-// Médailles de circuit : comparées au temps de référence (record de France fixé par NYKOMKX).
-// 8 médailles (Nicolas, 2026-12-06) : 4 métaux puis les 4 pierres précieuses.
+// Rangs de circuit : comparés au temps de référence (record de France fixé par NYKOMKX).
+// 8 rangs (Nicolas, 2026-12-06) : 4 métaux puis les 4 pierres précieuses.
 // Diamant ≤ RECORD DU MONDE + 0,5 % (≈ top 10 mondial), Rubis + 1,25 % (l'ancien Diamant), Saphir + 2,5 % (l'ancien Or),
 // Émeraude + 3,75 % (l'ancien Argent), Or + 5 % (l'ancien Bronze), Argent + 7,5 %, Bronze + 10 %, Cuivre = n'importe quel temps.
 import { parseTime } from './rules'
@@ -11,9 +11,9 @@ export interface Medal {
   name: string
   /** Écart maximal avec le temps de référence, en %. */
   pct: number
-  /** Valeur pour le classement des médailles. */
+  /** Valeur pour le classement des rangs. */
   value: number
-  /** Jetons gagnées la première fois (une médaille compte aussi pour celles en dessous). */
+  /** Jetons gagnées la première fois (un rang compte aussi pour ceux en dessous). */
   coins: number
   color: string
 }
@@ -142,7 +142,7 @@ export const REF_TIMES: Record<string, number> = Object.fromEntries(
   Object.entries(REF_TEXT).map(([id, t]) => [id, parseTime(t) ?? 0]),
 )
 
-/** Temps le plus lent qui donne encore cette médaille sur ce circuit (null pour le Cuivre). */
+/** Temps le plus lent qui donne encore ce rang sur ce circuit (null pour le Cuivre). */
 export function medalLimit(courseId: string, m: Medal): number | null {
   const ref = m.id === 'diamant' ? WR_TIMES[courseId] : REF_TIMES[courseId]
   if (!ref || m.pct === Infinity) return null
@@ -155,7 +155,7 @@ export function medalFor(courseId: string, timeMs: number): Medal {
 }
 
 /** Pour les EXPLOITS et les titres Champion/Divin/Intouchable, un n°1 ne compte comme record de France que s'il est
- *  au niveau de l'ancien Diamant (Nicolas, 2026-12-04), soit Rubis ou mieux depuis les 8 médailles (même temps).
+ *  au niveau de l'ancien Diamant (Nicolas, 2026-12-04), soit Rubis ou mieux depuis les 8 rangs (même temps).
  *  Les classements, eux, comptent tous les n°1. */
 export const RECORD_PCT = 1.25
 export function isRecord(e: { rank: number; courseId: string; timeMs: number }): boolean {
@@ -171,7 +171,7 @@ export const PAID_IMPROVEMENTS = 5
 export const VIDEO_COINS = 10
 export const PHOTO_COINS = 5
 
-/** Médailles nouvellement gagnées en passant de `before` (ou rien) à `after` : une médaille compte aussi pour celles en dessous. */
+/** Rangs nouvellement gagnés en passant de `before` (ou rien) à `after` : un rang compte aussi pour ceux en dessous. */
 export function newMedals(after: Medal, before: Medal | null): Medal[] {
   return MEDALS.filter((m) => m.coins > 0 && m.pct >= after.pct && (!before || m.pct < before.pct)).reverse()
 }
@@ -184,10 +184,10 @@ export function coinLines(after: Medal, before: Medal | null, paidToday = 0, pho
       ? [`Amélioration (${paidToday + 1}/${PAID_IMPROVEMENTS} aujourd’hui)`, TIME_COINS]
       : [`Amélioration : les ${PAID_IMPROVEMENTS} du jour sont déjà payées`, 0]
   const proof: [string, number][] = photo && time[1] > 0 ? [['Photo de preuve', PHOTO_COINS]] : []
-  return [time, ...proof, ...newMedals(after, before).map((m): [string, number] => [`Médaille ${m.name}`, m.coins])]
+  return [time, ...proof, ...newMedals(after, before).map((m): [string, number] => [`Rang ${m.name}`, m.coins])]
 }
 
-/** Couleurs en relief de chaque médaille (clair, milieu, sombre). */
+/** Couleurs en relief de chaque rang (clair, milieu, sombre). */
 export const MEDAL_SHADES: Record<MedalId, [string, string, string]> = {
   diamant: ['#ffffff', '#bff4ff', '#5ccfff'],
   rubis: ['#ffd0dc', '#e8164f', '#8a0026'],
@@ -204,7 +204,7 @@ export function parisDay(iso: string): string {
   return new Date(iso).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
 }
 
-/** Jetons des temps validés : 1er temps par circuit (15), améliorations (15, 5 par jour), puis les médailles (une fois par circuit, en cascade).
+/** Jetons des temps validés : 1er temps par circuit (15), améliorations (15, 5 par jour), puis les rangs (une fois par circuit, en cascade).
  *  Même calcul que la fonction coin_balance de la base. */
 export function timeCoins(times: { courseId: string; timeMs: number; createdAt: string; proofUrl?: string | null; videoUrl?: string | null; videoOk?: boolean; status?: string }[]): { coins: number; paidToday: number; pendingVideos: number } {
   const best = new Map<string, number>()

@@ -66,7 +66,7 @@ export default function Submit() {
   useEffect(() => setMismatchOk(false), [timeMs])
   const me = session?.profile?.id
 
-  // Mon meilleur temps actuel sur ce circuit (pour ne donner les jetons d'une médaille qu'une fois).
+  // Mon meilleur temps actuel sur ce circuit (pour ne donner les jetons d'un rang qu'une fois).
   useEffect(() => {
     setMyBest(null)
     if (!courseId || !me) return
@@ -269,7 +269,7 @@ export default function Submit() {
               <>
                 <MedalBall medal={medal} />
                 <div>
-                  <strong>{isRecord({ rank: rank ?? 0, courseId, timeMs }) ? 'Nouveau record de France !' : `Médaille ${medal.name}${rank ? ` · n°${rank}` : ''}`}</strong>
+                  <strong>{isRecord({ rank: rank ?? 0, courseId, timeMs }) ? 'Nouveau record de France !' : `Rang ${medal.name}${rank ? ` · n°${rank}` : ''}`}</strong>
                   <small>{needsProof ? 'Top 10 : la photo est obligatoire.' : 'Publié tout de suite.'}</small>
                   <span className="gain"><span className="coin" />+{nf(total)} jetons</span>
                 </div>
@@ -350,7 +350,7 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
       <div className="win-in">
         <div className="rays" />
         <MedalBall medal={win.medal} big rank={win.result.rank} />
-        <h2 id="winTitle">{pending ? 'Temps en vérification' : record ? 'Nouveau record de France !' : `Médaille ${win.medal.name} !`}</h2>
+        <h2 id="winTitle">{pending ? 'Temps en vérification' : record ? 'Nouveau record de France !' : `Rang ${win.medal.name} !`}</h2>
         <p className="sub">
           <span className="mono">{formatTime(win.timeMs)}</span> sur {course?.name}
         </p>

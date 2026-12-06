@@ -210,7 +210,7 @@ export function createDemoApi(): Api {
           isAdmin: true,
           banned: false,
         })
-      // Aperçu : le compte de test arrive avec un temps sur les 48 circuits (médailles variées) pour tout essayer.
+      // Aperçu : le compte de test arrive avec un temps sur les 48 circuits (rangs variés) pour tout essayer.
       if (!existing) {
         const r = rng(7)
         COURSES.forEach((c, i) => {

@@ -83,7 +83,7 @@ export default function Player() {
   const showcase = progress && unlocks ? shownShowcase(progress, unlocks) : []
   const pct = progress && unlocks ? completion(progress, unlocks) : null
   const rank = tTotal ? { n: tTotal.position, label: 'Place au classement temps total' }
-    : pos('medailles') ? { n: pos('medailles')!.position, label: 'Place au classement des médailles' } : null
+    : pos('medailles') ? { n: pos('medailles')!.position, label: 'Place au classement des rangs' } : null
 
   const wear = async (tid: string | null) => {
     await api.setTitle(tid)
@@ -126,7 +126,7 @@ export default function Player() {
           <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total<small>{tTotal ? formatTotal(tTotal.totalMs) : `${entries.length}/48 circuits`}</small></span></div>
           {/* Les 3 classements au même format : la place en gros, le détail en petit (Nicolas, 2026-12-04). */}
           <div className={pos('records')?.position === 1 ? 'top1' : ''}><b>{pos('records') ? `#${pos('records')!.position}` : '–'}</b><span>Records<small>{nRecords} record{nRecords > 1 ? 's' : ''}</small></span></div>
-          <div className={pos('medailles')?.position === 1 ? 'top1' : ''}><b>{pos('medailles') ? `#${pos('medailles')!.position}` : '–'}</b><span>Médailles<small>{medalPts} point{medalPts > 1 ? 's' : ''}</small></span></div>
+          <div className={pos('medailles')?.position === 1 ? 'top1' : ''}><b>{pos('medailles') ? `#${pos('medailles')!.position}` : '–'}</b><span>Rangs<small>{medalPts} point{medalPts > 1 ? 's' : ''}</small></span></div>
           <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Exploits cachés : bonus</small> : null}</span></div>
         </div>
         <div className="pmeta">
@@ -168,7 +168,7 @@ export default function Player() {
                     <th>Circuit</th>
                     <th className="num">Place</th>
                     <th className="num">Temps</th>
-                    <th className="num"><span className="mc-long">Médaille</span></th>
+                    <th className="num"><span className="mc-long">Rang</span></th>
                   </tr>
                 </thead>
                 <tbody>

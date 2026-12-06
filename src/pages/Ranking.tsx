@@ -7,7 +7,7 @@ import { MEDALS } from '../lib/medals'
 import { computeRankings, formatTotal, RANKING_KINDS, type GeneralRow, type RankingKind } from '../lib/rankings'
 import { Champi } from '../components/Secrets'
 
-/** Colonnes du classement des médailles : les 5 plus belles (Diamant, Rubis, Saphir, puis Émeraude et Or sur grand écran). */
+/** Colonnes du classement des rangs : les 5 plus belles (Diamant, Rubis, Saphir, puis Émeraude et Or sur grand écran). */
 const MEDAL_COLS = MEDALS.slice(0, 5)
 
 export function useRankings() {
@@ -30,7 +30,7 @@ export function RankingTabs({ kind, onChange }: { kind: RankingKind; onChange: (
 
 export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow[]; kind: RankingKind; compact?: boolean }) {
   if (rows.length === 0)
-    return <p className="empty">{kind === 'records' ? 'Aucun record pour l’instant.' : kind === 'medailles' ? 'Personne n’a encore de médaille Bronze ou mieux.' : 'Personne n’a encore posté de temps. Sois le premier !'}</p>
+    return <p className="empty">{kind === 'records' ? 'Aucun record pour l’instant.' : kind === 'medailles' ? 'Personne n’a encore de rang.' : 'Personne n’a encore posté de temps. Sois le premier !'}</p>
   const leader = rows[0]
   const { session } = useSession()
   const me = session?.profile?.id
