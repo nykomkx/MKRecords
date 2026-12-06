@@ -66,7 +66,7 @@ export const BANNERS: BannerDef[] = (
 export const BANNER_BY_ID: Record<string, BannerDef> = Object.fromEntries(BANNERS.map((b) => [b.id, b]))
 
 export const RARITY_LABEL: Record<Rarity, string> = { commun: 'Commune', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire', mythique: 'Mythique', celeste: 'Céleste' }
-export const PRICE: Record<Rarity, number> = { commun: 50, rare: 120, epique: 300, legendaire: 600, mythique: 2000, celeste: 5000 }
+export const PRICE: Record<Rarity, number> = { commun: 50, rare: 120, epique: 300, legendaire: 600, mythique: 2000, celeste: 3000 }
 /** Nombre de circuits joués (au moins un temps validé) pour pouvoir acheter. */
 /** Prix d'un titre de circuit (Nicolas, 2026-12-04). */
 export const TITLE_PRICE = 50
