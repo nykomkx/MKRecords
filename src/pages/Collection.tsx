@@ -5,6 +5,7 @@ import { Loading, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { BANNERS, RARITY_LABEL } from '../lib/banners'
 import { Champi } from '../components/Secrets'
+import { play } from '../lib/sound'
 
 // Familles rangées de la plus commune à la plus rare (commune → mythique).
 const RANK = { commun: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4 }
@@ -30,8 +31,10 @@ export function BannerCollection() {
     setError(null)
     try {
       await api.equipBanner(id)
+      play('banner')
       await refreshWallet()
     } catch (e) {
+      play('nope')
       setError((e as Error).message)
     }
   }

@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
 import { SUCCESS_BY_ID } from '../lib/achievements'
 import { useSession } from './common'
+import { play } from '../lib/sound'
 
 interface SecretsCtx {
   /** Débloque un secret « à cliquer » (une seule fois) et affiche un petit message. */
@@ -15,6 +16,11 @@ interface SecretsCtx {
 }
 const Ctx = createContext<SecretsCtx>({ unlock: () => {}, champiSpots: [], findChampi: () => {}, toast: () => {} })
 export const useSecrets = () => useContext(Ctx)
+
+/** Réglages de rareté des surprises (Nicolas, 2026-12-05 : « très très rare », on peut même ne jamais les voir). */
+export const CHAMPI_PER_DAY = 1
+export const CHAMPI_DAY_CHANCE = 1 / 3
+export const BOO_CHANCE = 1 / 500
 
 export const CHAMPI_SPOTS = ['accueil', 'classement', 'circuits', 'circuit', 'regles', 'boutique', 'collection', 'profil', 'poster', 'pied'] as const
 
@@ -63,15 +69,18 @@ export function SecretsProvider({ children }: { children: ReactNode }) {
     setFound((s) => new Set(s).add(id))
     void api.trackEvent('secret', id)
     setMsg(`Exploit secret débloqué : ${SUCCESS_BY_ID[id]?.name ?? id} !`)
+    play('exploit')
   }, [me, loaded, found])
 
-  // 3 cachettes par joueur, différentes chaque jour, tant que les 3 champignons ne sont pas trouvés.
+  // Rareté (Nicolas, 2026-12-05 : « beaucoup plus rare ») : 1 seul champignon caché par jour, à une place différente chaque jour,
+  // et seulement certains jours (CHAMPI_DAY_CHANCE), tant que les 3 champignons ne sont pas trouvés.
   const champiSpots = useMemo(() => {
-    if (!me || champis >= 3) return []
+    if (!me || champis >= 3 || todayFound.length >= CHAMPI_PER_DAY) return []
     const r = seeded(me + day)
+    if (r() >= CHAMPI_DAY_CHANCE) return []
     const pool = [...CHAMPI_SPOTS]
     const picked: string[] = []
-    while (picked.length < 3 - champis + todayFound.length && pool.length) picked.push(pool.splice(Math.floor(r() * pool.length), 1)[0])
+    while (picked.length < CHAMPI_PER_DAY && pool.length) picked.push(pool.splice(Math.floor(r() * pool.length), 1)[0])
     return picked.filter((s) => !todayFound.includes(s))
   }, [me, day, champis, todayFound])
 
@@ -84,6 +93,7 @@ export function SecretsProvider({ children }: { children: ReactNode }) {
     const n = champis + 1
     setChampis(n)
     setMsg(n >= 3 ? 'Exploit secret débloqué : Chasse aux champis !' : `Champignon caché trouvé : ${n}/3`)
+    play(n >= 3 ? 'exploit' : 'coins')
   }, [me, day, todayFound, champis])
 
   return (
@@ -115,7 +125,7 @@ export function Champi({ spot }: { spot: (typeof CHAMPI_SPOTS)[number] }) {
   )
 }
 
-/** Boo : apparaît rarement (environ une page sur 50) pour les joueurs connectés. */
+/** Boo : apparaît rarement (BOO_CHANCE par page) pour les joueurs connectés. */
 function Boo() {
   const { unlock } = useSecrets()
   const { session } = useSession()
@@ -123,7 +133,7 @@ function Boo() {
   const [show, setShow] = useState<{ x: number; y: number } | null>(null)
   useEffect(() => {
     if (!session?.profile) return setShow(null)
-    setShow(Math.random() < 0.02 ? { x: 8 + Math.random() * 80, y: 30 + Math.random() * 50 } : null)
+    setShow(Math.random() < BOO_CHANCE ? { x: 8 + Math.random() * 80, y: 30 + Math.random() * 50 } : null)
   }, [loc.pathname, session?.profile])
   if (!show) return null
   return (
@@ -150,12 +160,23 @@ export function useLogoClicks() {
 }
 
 export function NotFound() {
-  const { unlock } = useSecrets()
-  useEffect(() => unlock('egare'), [unlock])
   return (
     <section className="card">
       <h1>Page introuvable</h1>
       <p>Tu as pris un mauvais raccourci : cette page n’existe pas.</p>
+      <Link to="/" className="btn btn-primary">Retour à l’accueil</Link>
+    </section>
+  )
+}
+
+/** Page cachée /urlbug : débloque l'exploit secret « URLbug » (id gardé : egare). */
+export function UrlBug() {
+  const { unlock } = useSecrets()
+  useEffect(() => unlock('egare'), [unlock])
+  return (
+    <section className="card">
+      <h1>URLbug</h1>
+      <p>Bien joué, tu as trouvé l’adresse secrète&nbsp;!</p>
       <Link to="/" className="btn btn-primary">Retour à l’accueil</Link>
     </section>
   )

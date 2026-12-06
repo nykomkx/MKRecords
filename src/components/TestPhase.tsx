@@ -22,7 +22,7 @@ export function TesterWelcome() {
         <p className="tp-tag">Phase de test</p>
         <h2 id="tp-w-title">Merci de tester MK Records !</h2>
         <ul>
-          <li><b>Joue normalement :</b> poste tes temps, gagne des pièces, achète des bannières et des titres.</li>
+          <li><b>Joue normalement :</b> poste tes temps, gagne des jetons, achète des bannières et des titres.</li>
           <li><b>Tout sera remis à zéro</b> le jour de l’ouverture officielle. Ton compte, lui, est gardé.</li>
           <li><b>Ton profil :</b> touche ton pseudo en haut de l’écran pour équiper ta bannière, ton titre et tes exploits.</li>
           <li><b>Un bug, une idée ?</b> Touche le petit bouton <span className="tp-mini">?</span> en bas à droite de l’écran, sur n’importe quelle page.</li>

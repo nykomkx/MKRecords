@@ -4,7 +4,7 @@ import { Loading, useSession } from '../components/common'
 import { DISCORD_URL } from '../components/Layout'
 import { api } from '../lib/api'
 import { pseudoIsClean } from '../lib/pseudoFilter'
-import { formatFriendCodeInput, nextPseudoChange, normalizeFriendCode } from '../lib/rules'
+import { PSEUDO_MAX, formatFriendCodeInput, nextPseudoChange, normalizeFriendCode } from '../lib/rules'
 
 export default function ProfileForm() {
   const { session, loading, refresh } = useSession()
@@ -16,7 +16,6 @@ export default function ProfileForm() {
   const [friendCode, setFriendCode] = useState(p?.friendCode ?? '')
   const [youtube, setYoutube] = useState(p?.youtubeUrl ?? '')
   const [twitch, setTwitch] = useState(p?.twitchUrl ?? '')
-  const [mkc, setMkc] = useState(p?.mkcUrl ?? '')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const mustChange = !!p?.pseudoMustChange
@@ -30,7 +29,7 @@ export default function ProfileForm() {
     e.preventDefault()
     setError(null)
     const name = pseudo.trim()
-    if (name.length < 2 || name.length > 20) return setError('Le pseudo doit faire entre 2 et 20 caractères.')
+    if (name.length < 2 || name.length > PSEUDO_MAX) return setError(`Le pseudo doit faire entre 2 et ${PSEUDO_MAX} caractères.`)
     if (!/^[\p{L}\p{N}_ .-]+$/u.test(name)) return setError('Le pseudo peut contenir des lettres, chiffres, espaces, points, tirets et _.')
     if (!pseudoIsClean(name)) return setError('Ce pseudo n’est pas accepté. Choisis-en un autre.')
     if (mustChange && name.toLowerCase() === p!.pseudo.toLowerCase()) return setError('Choisis un nouveau pseudo.')
@@ -49,7 +48,7 @@ export default function ProfileForm() {
         friendCode: fc,
         youtubeUrl: check(youtube, /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//, 'YouTube'),
         twitchUrl: check(twitch, /^https:\/\/(www\.)?twitch\.tv\//, 'Twitch'),
-        mkcUrl: check(mkc, /^https:\/\/(www\.)?(mkcentral\.com|mariokartcentral\.com)\//, 'MK Central'),
+        mkcUrl: null,
       })
       await refresh()
       nav(isWelcome ? '/poster' : `/joueur/${session!.userId}`)
@@ -69,7 +68,7 @@ export default function ProfileForm() {
       <form className="card form" onSubmit={onSubmit}>
         <label className="field">
           <span>Pseudo</span>
-          <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={20} placeholder="Ton pseudo de pilote" required disabled={!!pseudoLocked} />
+          <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} maxLength={PSEUDO_MAX} placeholder="Ton pseudo de pilote" required disabled={!!pseudoLocked} />
           <small>
             {mustChange
               ? <b className="pseudo-must">Ton ancien pseudo a été jugé inapproprié par la modération. Choisis-en un nouveau (ce changement ne compte pas dans la limite des 3 mois).</b>
@@ -100,7 +99,7 @@ export default function ProfileForm() {
           </small>
         </label>
         <details className="optional" open={!isWelcome}>
-          <summary>Liens facultatifs (YouTube, Twitch, MK Central)</summary>
+          <summary>Liens facultatifs (YouTube, Twitch)</summary>
           <label className="field">
             <span>Ma chaîne YouTube</span>
             <input type="url" value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="https://www.youtube.com/@…" />
@@ -108,10 +107,6 @@ export default function ProfileForm() {
           <label className="field">
             <span>Ma chaîne Twitch</span>
             <input type="url" value={twitch} onChange={(e) => setTwitch(e.target.value)} placeholder="https://www.twitch.tv/…" />
-          </label>
-          <label className="field">
-            <span>Mon profil MK Central</span>
-            <input type="url" value={mkc} onChange={(e) => setMkc(e.target.value)} placeholder="https://mkcentral.com/…" />
           </label>
         </details>
         {error && <p className="notice error">{error}</p>}

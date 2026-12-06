@@ -3,20 +3,25 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { Loading, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, COURSES, pickerGroups } from '../lib/courses'
-import { compressImage } from '../lib/image'
-import { coinLines, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal } from '../lib/medals'
+import { compressSource, loadImage } from '../lib/image'
+import { warpScreen, type Quad, type Source } from '../lib/screenCrop'
+import { CropEditor } from '../components/CropEditor'
+import { matchesPhoto, readTimes, type PhotoTimes } from '../lib/readTimes'
+import { coinLines, isRecord, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal } from '../lib/medals'
 import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
 import { Champi } from '../components/Secrets'
+import { ProofExample } from '../components/ProofExample'
+import { play } from '../lib/sound'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
 const BY_NAME = [...COURSES].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
 
-function MedalBall({ medal, big = false }: { medal: Medal; big?: boolean }) {
+function MedalBall({ medal, big = false, rank }: { medal: Medal; big?: boolean; rank?: number | null }) {
   const [a, b, c] = MEDAL_SHADES[medal.id]
   return (
     <span className={big ? 'medal-big' : 'medal-ball'} style={{ background: `radial-gradient(circle at 35% 30%, ${a}, ${b} 58%, ${c})`, '--glow': b } as React.CSSProperties} aria-hidden>
-      ★
+      {rank ? <span className="medal-rank" style={{ fontSize: rank >= 100 ? 42 : rank >= 10 ? 54 : undefined }}><small>n°</small>{rank}</span> : '★'}
     </span>
   )
 }
@@ -28,6 +33,7 @@ interface Win {
   medal: Medal
   lines: [string, number][]
   video: boolean
+  newMedal: boolean
 }
 
 export default function Submit() {
@@ -41,6 +47,13 @@ export default function Submit() {
   const [photo, setPhoto] = useState<Blob | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [photoBusy, setPhotoBusy] = useState(false)
+  const [photoTimes, setPhotoTimes] = useState<PhotoTimes | null>(null) // temps lus sur la photo
+  const [reading, setReading] = useState(false)
+  const readPromise = useRef<Promise<PhotoTimes> | null>(null)
+  const [waitRead, setWaitRead] = useState(false)
+  const [mismatchOk, setMismatchOk] = useState(false)
+  const readId = useRef(0)
+  const [cropping, setCropping] = useState<{ img: Source; url: string } | null>(null)
   const [videoUrl, setVideoUrl] = useState('')
   const [rank, setRank] = useState<number | null>(null)
   const [myBest, setMyBest] = useState<number | null>(null)
@@ -50,9 +63,10 @@ export default function Submit() {
   const cupsRef = useRef<HTMLDivElement>(null)
 
   const timeMs = parseTime(timeText)
+  useEffect(() => setMismatchOk(false), [timeMs])
   const me = session?.profile?.id
 
-  // Mon meilleur temps actuel sur ce circuit (pour ne donner les pièces d'une médaille qu'une fois).
+  // Mon meilleur temps actuel sur ce circuit (pour ne donner les jetons d'un rang qu'une fois).
   useEffect(() => {
     setMyBest(null)
     if (!courseId || !me) return
@@ -87,17 +101,55 @@ export default function Submit() {
   async function onPhoto(file: File | undefined) {
     setError(null)
     if (!file) return
+    if (!file.type.startsWith('image/')) return setError("Ce fichier n'est pas une image.")
     setPhotoBusy(true)
     try {
-      const blob = await compressImage(file)
-      setPhoto(blob)
-      setPhotoUrl(URL.createObjectURL(blob))
-    } catch (e) {
-      setError((e as Error).message)
+      const img = await loadImage(file)
+      setCropping({ img, url: URL.createObjectURL(file) })
+    } catch {
+      setError('Impossible d’ouvrir cette photo.')
     } finally {
       setPhotoBusy(false)
     }
   }
+
+  async function onCropped(q: Quad | null) {
+    if (!cropping) return
+    const { img, url } = cropping
+    setCropping(null)
+    setPhotoBusy(true)
+    try {
+      // Laisse l'écran se mettre à jour avant le calcul.
+      await new Promise((r) => setTimeout(r, 30))
+      const blob = await compressSource(q ? warpScreen(img, q) : img)
+      setPhoto(blob)
+      setPhotoUrl(URL.createObjectURL(blob))
+      // Lecture des temps sur la photo, en arrière-plan.
+      const id = ++readId.current
+      setPhotoTimes(null)
+      setMismatchOk(false)
+      setReading(true)
+      const pr = readTimes(blob)
+      readPromise.current = pr
+      void pr.then((t) => {
+        if (readId.current !== id) return
+        setPhotoTimes(t)
+        setReading(false)
+      })
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      URL.revokeObjectURL(url)
+      setPhotoBusy(false)
+    }
+  }
+
+  function cancelCrop() {
+    if (cropping) URL.revokeObjectURL(cropping.url)
+    setCropping(null)
+  }
+
+  const photoMatch = photo ? matchesPhoto(photoTimes, timeMs) : null
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -105,13 +157,22 @@ export default function Submit() {
     if (!courseId) return setError('Choisis un circuit.')
     if (!timeMs) return setError('Écris ton temps comme sur l’écran du jeu, par exemple 1:52.384.')
     if (notBetter) return setError(`Ton meilleur temps ici est déjà ${formatTime(myBest!)}. Seul un temps plus rapide compte.`)
-    if (needsProof && !photo) return setError('Ce temps entre dans le top 10 : ajoute une photo de l’écran de fin.')
+    if (needsProof && !photo) return setError('Ce temps entre dans le top 10 : ajoute une photo de l’écran du circuit (menu du contre-la-montre).')
     const video = videoUrl.trim()
     if (video && !/^https:\/\//.test(video)) return setError('Le lien vidéo doit commencer par https://')
+    // La lecture de la photo n'est pas finie : on l'attend avant d'envoyer, sinon la vérification serait sautée.
+    let match = photoMatch
+    if (photo && reading && readPromise.current && !mismatchOk) {
+      setWaitRead(true)
+      const t = await readPromise.current
+      setWaitRead(false)
+      match = matchesPhoto(t, timeMs)
+    }
+    if (match === false && !mismatchOk) return setError('Attention : le temps ne correspond pas à la photo. Vérifie-le, ou touche « Envoyer quand même ».')
     setBusy(true)
     try {
       const result = await api.submitTime({ courseId, timeMs, photo, videoUrl: video || null })
-      setWin({ result, timeMs, courseId, medal: medal!, lines, video: !!video && (lines[0]?.[1] ?? 0) > 0 })
+      setWin({ result, timeMs, courseId, medal: medal!, lines, video: !!video && (lines[0]?.[1] ?? 0) > 0, newMedal: !before || medal!.pct < before.pct })
       await refresh()
       await refreshWallet()
     } catch (err) {
@@ -125,6 +186,9 @@ export default function Submit() {
     setWin(null)
     setTimeText('')
     setPhoto(null)
+    readId.current++
+    setPhotoTimes(null)
+    setReading(false)
     setPhotoUrl(null)
     setVideoUrl('')
     setMyBest(win?.timeMs ?? null)
@@ -205,9 +269,9 @@ export default function Submit() {
               <>
                 <MedalBall medal={medal} />
                 <div>
-                  <strong>{rank === 1 && medal.id === 'diamant' ? 'Nouveau record de France !' : `Médaille ${medal.name}${rank ? ` · n°${rank}` : ''}`}</strong>
+                  <strong>{isRecord({ rank: rank ?? 0, courseId, timeMs }) ? 'Nouveau record de France !' : `Rang ${medal.name}${rank ? ` · n°${rank}` : ''}`}</strong>
                   <small>{needsProof ? 'Top 10 : la photo est obligatoire.' : 'Publié tout de suite.'}</small>
-                  <span className="gain"><span className="coin" />+{nf(total)} pièces</span>
+                  <span className="gain"><span className="coin" />+{nf(total)} jetons</span>
                 </div>
               </>
             )}
@@ -216,25 +280,36 @@ export default function Submit() {
 
         <section className="card step">
           <div className="step-label">
-            <b>3</b> Preuves {needsProof ? <em className="req">photo obligatoire</em> : <em className="opt">photo facultative</em>} <span className="bonus"><span className="coin" />+{PHOTO_COINS} pièces</span>
+            <b>3</b> Preuves {needsProof ? <em className="req">photo obligatoire</em> : <em className="opt">photo facultative</em>} <span className="bonus"><span className="coin" />+{PHOTO_COINS} jetons</span>
           </div>
           <label className="upload">
-            <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
-            {photoUrl ? <img src={photoUrl} alt="Aperçu de ta photo" /> : <span>{photoBusy ? 'Réduction de la photo…' : '📷 Prendre ou choisir une photo de l’écran de fin'}</span>}
+            <input type="file" accept="image/*" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = '' }} />
+            {photoUrl ? <img src={photoUrl} alt="Aperçu de ta photo" /> : <span>{photoBusy ? 'Préparation de la photo…' : '📷 Prendre ou choisir une photo de l’écran du circuit'}</span>}
           </label>
+          {cropping && <CropEditor img={cropping.img} url={cropping.url} onDone={onCropped} onCancel={cancelCrop} />}
           <p className="hint">
-            Une photo au téléphone suffit, tant que le temps et le circuit se lisent bien.
+            Une photo au téléphone suffit, tant que tout se lit bien.
             {photo && ` Photo réduite à ${Math.round(photo.size / 1024)} Ko.`}
           </p>
+          {photo && reading && <p className="photo-check wait">Lecture du temps sur la photo…</p>}
+          {photoMatch === true && <p className="photo-check ok">✓ Le temps correspond à la photo.</p>}
+          {photoMatch === false && (
+            <p className="photo-check warn">
+              ⚠️ Attention : le temps tapé ({formatTime(timeMs!)}) ne correspond pas à la photo.
+              {mismatchOk ? ' Il sera envoyé quand même.' : ' Vérifie ton temps.'}
+              {!mismatchOk && <button type="button" className="crop-cancel" onClick={() => { setMismatchOk(true); setError(null) }}>Envoyer quand même</button>}
+            </p>
+          )}
+          <ProofExample compact />
           <label className="video-label" htmlFor="video">
-            Lien vidéo <em className="opt">facultatif</em> <span className="bonus"><span className="coin" />+{VIDEO_COINS} pièces</span>
+            Lien vidéo <em className="opt">facultatif</em> <span className="bonus"><span className="coin" />+{VIDEO_COINS} jetons</span>
           </label>
           <input id="video" type="url" placeholder="https://youtu.be/…" value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} />
-          <p className="hint">Le staff regarde chaque vidéo avant de la publier. Les {VIDEO_COINS} pièces arrivent une fois la vidéo validée, à la place des {PHOTO_COINS} de la photo. Les preuves rapportent seulement quand le temps rapporte.</p>
+          <p className="hint">Le staff regarde chaque vidéo avant de la publier. Les {VIDEO_COINS} jetons arrivent une fois la vidéo validée, à la place des {PHOTO_COINS} de la photo. Les preuves rapportent seulement quand le temps rapporte.</p>
         </section>
 
         {error && <p className="notice error">{error}</p>}
-        <button className="btn btn-primary btn-lg send" disabled={busy || photoBusy}>{busy ? 'Envoi…' : 'Envoyer mon temps'}</button>
+        <button className="btn btn-primary btn-lg send" disabled={busy || photoBusy || waitRead}>{waitRead ? 'Lecture de la photo…' : busy ? 'Envoi…' : 'Envoyer mon temps'}</button>
       </form>
 
       {win && <WinScreen win={win} onAgain={again} />}
@@ -246,7 +321,7 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const again = useRef<HTMLButtonElement>(null)
   const pending = win.result.status === 'pending'
-  const record = win.result.rank === 1 && win.medal.id === 'diamant'
+  const record = isRecord({ rank: win.result.rank ?? 0, courseId: win.courseId, timeMs: win.timeMs })
   const total = win.lines.reduce((a, l) => a + l[1], 0)
   const [count, setCount] = useState(0)
   const course = COURSE_BY_ID[win.courseId]
@@ -262,7 +337,8 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
       if (k < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    if (!reduce && canvas.current) confetti(canvas.current, record ? 260 : win.medal.id === 'fer' ? 40 : 150, MEDAL_SHADES[win.medal.id])
+    play(win.newMedal ? 'medal' : 'post')
+    if (!reduce && canvas.current) confetti(canvas.current, record ? 260 : win.medal.id === 'cuivre' ? 40 : 150, MEDAL_SHADES[win.medal.id])
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onAgain()
     document.addEventListener('keydown', onKey)
     return () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey) }
@@ -273,10 +349,10 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
       <canvas ref={canvas} />
       <div className="win-in">
         <div className="rays" />
-        <MedalBall medal={win.medal} big />
-        <h2 id="winTitle">{pending ? 'Temps en vérification' : record ? 'Nouveau record de France !' : `Médaille ${win.medal.name} !`}</h2>
+        <MedalBall medal={win.medal} big rank={win.result.rank} />
+        <h2 id="winTitle">{pending ? 'Temps en vérification' : record ? 'Nouveau record de France !' : `Rang ${win.medal.name} !`}</h2>
         <p className="sub">
-          <span className="mono">{formatTime(win.timeMs)}</span> sur {course?.name} · n°{win.result.rank}
+          <span className="mono">{formatTime(win.timeMs)}</span> sur {course?.name}
         </p>
         <div className="total"><span className="coin" />+{nf(count)}</div>
         <div className="lines">
@@ -284,7 +360,7 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
             <div className="line" key={label}><span>{label}</span><span>+{nf(n)}</span></div>
           ))}
           {pending && (
-            <div className="line wait"><span>Top 10 : ta photo va être vérifiée. Les pièces arrivent une fois le temps validé.</span></div>
+            <div className="line wait"><span>Top 10 : ta photo va être vérifiée. Les jetons arrivent une fois le temps validé.</span></div>
           )}
           {win.video && (
             <div className="line wait"><span>Lien vidéo · en vérification par le staff</span><span>+{VIDEO_COINS} plus tard</span></div>
