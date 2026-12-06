@@ -142,12 +142,42 @@ function medalSvg(rar, id, icon, anim) {
         default: return roundSvg(id, icon, false);
     }
 }
+/* Pause des animations hors de l'écran (Nicolas, 2026-12-06 : la page des exploits ramait sur téléphone).
+   Un seul observateur pour toutes les médailles : celles qu'on ne voit pas s'arrêtent de bouger. */
+let watcher = null;
+function medalWatcher() {
+    if (!watcher && typeof IntersectionObserver !== 'undefined') {
+        watcher = new IntersectionObserver((entries) => {
+            for (const e of entries) {
+                const el = e.target;
+                const svg = el.querySelector('svg');
+                el.classList.toggle('off', !e.isIntersecting);
+                if (svg) {
+                    if (e.isIntersecting)
+                        svg.unpauseAnimations();
+                    else
+                        svg.pauseAnimations();
+                }
+            }
+        }, { rootMargin: '80px' });
+    }
+    return watcher;
+}
 export function SuccessMedal({ s, locked, hidden, size = 56 }) {
     const [id] = useState(() => 'sm' + ++gid);
+    const ref = useRef(null);
     const rar = s.secret ? 'secret' : s.rar;
     const icon = ICONS[hidden ? 'question' : s.icon] ?? ICONS.star;
-    const svg = `<svg viewBox="0 0 64 64" aria-hidden="true">${medalSvg(rar, id, icon, !locked)}</svg>`;
-    return (_jsx("span", { className: `smd r-${rar}${locked ? ' locked' : ''}`, style: { width: size, height: size }, title: hidden ? 'Exploit secret' : s.name, dangerouslySetInnerHTML: { __html: svg } }));
+    const anim = !locked;
+    const svg = `<svg viewBox="0 0 64 64" aria-hidden="true">${medalSvg(rar, id, icon, anim)}</svg>`;
+    useEffect(() => {
+        const el = ref.current, w = anim ? medalWatcher() : null;
+        if (!el || !w)
+            return;
+        w.observe(el);
+        return () => w.unobserve(el);
+    }, [anim, svg]);
+    return (_jsx("span", { ref: ref, className: `smd r-${rar}${locked ? ' locked' : ''}`, style: { width: size, height: size }, title: hidden ? 'Exploit secret' : s.name, dangerouslySetInnerHTML: { __html: svg } }));
 }
 export function TitleText({ t, className = '' }) {
     return _jsx("span", { className: `ttl r-${t.rar} ${className}`, children: t.name });
@@ -212,6 +242,23 @@ function ShowcaseOrder({ ids, onChange }) {
 export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }) {
     const [sel, setSel] = useState(null);
     const [msg, setMsg] = useState(null);
+    // Familles fermées, chacune se déplie en la touchant (Nicolas, 2026-12-06 : 130 exploits d'un coup, ça ramait).
+    const [open, setOpen] = useState(new Set());
+    // Rangement au choix : par famille ou par rareté (Nicolas, 2026-12-06), mémorisé sur l'appareil.
+    const [by, setBy] = useState(() => (localStorage.getItem('mk-exploits-tri') === 'rarete' ? 'rarete' : 'famille'));
+    const pick = (v) => { setBy(v); setOpen(new Set()); localStorage.setItem('mk-exploits-tri', v); };
+    const groups = by === 'famille'
+        ? SUCCESS_CATS.map((cat) => ({ key: cat, head: _jsx("b", { className: "tr-fam", children: cat }), list: SUCCESSES.filter((s) => s.cat === cat) }))
+        : [
+            ...[...RARITY_ORDER].reverse().map((r) => ({
+                key: r, head: _jsx("span", { className: `rar-chip r-${r}`, children: RARITY_NAME[r] }), list: SUCCESSES.filter((s) => !s.secret && s.rar === r),
+            })),
+            { key: 'secret', head: _jsx("span", { className: "rar-chip r-secret", children: "Secrets" }), list: SUCCESSES.filter((s) => s.secret) },
+        ].filter((g) => g.list.length > 0);
+    const fold = (c) => setOpen((o) => { const n = new Set(o); if (n.has(c))
+        n.delete(c);
+    else
+        n.add(c); return n; });
     const got = (s) => unlocks.successes.has(s.id);
     const toggle = (id) => {
         if (!onShowcase)
@@ -224,10 +271,10 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }) {
         else
             onShowcase([...showcase, id]);
     };
-    return (_jsxs("div", { className: "trophy-list", children: [isMe && (_jsx("p", { className: "muted small", children: "Touche un exploit pour voir comment l\u2019obtenir. Tu peux en \u00E9quiper 3 sur ta banni\u00E8re." })), isMe && onShowcase && showcase.length > 1 && _jsx(ShowcaseOrder, { ids: showcase, onChange: onShowcase }), SUCCESS_CATS.map((cat) => {
-                const list = SUCCESSES.filter((s) => s.cat === cat);
+    return (_jsxs("div", { className: "trophy-list", children: [isMe && (_jsx("p", { className: "muted small", children: "Touche une famille ou une raret\u00E9 pour voir ses exploits, puis un exploit pour savoir comment l\u2019obtenir. Tu peux en \u00E9quiper 3 sur ta banni\u00E8re." })), isMe && onShowcase && showcase.length > 1 && _jsx(ShowcaseOrder, { ids: showcase, onChange: onShowcase }), _jsxs("div", { className: "sort-by", role: "radiogroup", "aria-label": "Ranger les exploits", children: [_jsx("span", { className: "muted small", children: "Ranger par" }), _jsx("button", { type: "button", role: "radio", "aria-checked": by === 'famille', onClick: () => pick('famille'), children: "Famille" }), _jsx("button", { type: "button", role: "radio", "aria-checked": by === 'rarete', onClick: () => pick('rarete'), children: "Raret\u00E9" })] }), groups.map(({ key: cat, head, list }) => {
                 const n = list.filter(got).length;
-                return (_jsxs("section", { className: "trophy-group", children: [_jsxs("h3", { children: [cat, " ", _jsxs("span", { className: "muted small", children: [n, "/", list.length] })] }), _jsx("div", { className: "success-grid", children: list.map((s) => {
+                const isOpen = open.has(cat);
+                return (_jsxs("section", { className: `trophy-group tr-rar${isOpen ? ' open' : ''}`, children: [_jsxs("button", { type: "button", className: "tr-rar-head", "aria-expanded": isOpen, onClick: () => fold(cat), children: [head, _jsxs("span", { className: "muted small", children: [n, "/", list.length] }), _jsx("span", { className: "tr-chev", "aria-hidden": true, children: "\u25BE" })] }), isOpen && _jsx("div", { className: "success-grid", children: list.map((s) => {
                                 const hidden = !!s.secret && !got(s);
                                 const on = sel === s.id;
                                 return (_jsxs("div", { className: `success-cell${on ? ' on' : ''}`, children: [_jsxs("button", { className: `success-tile${showcase.includes(s.id) && got(s) ? ' in-banner' : ''}`, onClick: () => { setSel(on ? null : s.id); setMsg(null); }, "aria-expanded": on, children: [_jsx(SuccessMedal, { s: s, locked: !got(s), hidden: hidden }), _jsx("span", { className: "success-name", children: hidden ? '???' : s.name }), showcase.includes(s.id) && got(s) && _jsxs("span", { className: "in-case", title: "Sur ta banni\u00E8re", children: ["Banni\u00E8re ", showcase.indexOf(s.id) + 1] })] }), on && (_jsxs("div", { className: "trophy-detail", children: [_jsx("span", { className: `rar-chip r-${s.secret ? 'secret' : s.rar}`, children: s.secret ? 'Secret' : RARITY_NAME[s.rar] }), _jsx("p", { children: hidden ? 'Exploit secret : à toi de trouver comment le débloquer !' : s.how }), _jsxs("p", { className: got(s) ? 'ok small' : 'muted small', children: [got(s) ? '✓ Débloqué' : '🔒 Pas encore débloqué', " \u00B7 ", _jsx("span", { className: "coin" }), " ", SUCCESS_COINS[s.rar], " jetons"] }), isMe && got(s) && onShowcase && (_jsx("button", { className: "btn btn-small", onClick: () => toggle(s.id), children: showcase.includes(s.id) ? 'Retirer de ma bannière' : 'Équiper sur ma bannière' })), msg && _jsx("p", { className: "notice error small", children: msg })] }))] }, s.id));

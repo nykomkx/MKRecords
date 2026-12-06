@@ -160,13 +160,39 @@ function medalSvg(rar: Rarity | 'secret', id: string, icon: string, anim: boolea
   }
 }
 
+/* Pause des animations hors de l'écran (Nicolas, 2026-12-06 : la page des exploits ramait sur téléphone).
+   Un seul observateur pour toutes les médailles : celles qu'on ne voit pas s'arrêtent de bouger. */
+let watcher: IntersectionObserver | null = null
+function medalWatcher() {
+  if (!watcher && typeof IntersectionObserver !== 'undefined') {
+    watcher = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const el = e.target as HTMLElement
+        const svg = el.querySelector('svg')
+        el.classList.toggle('off', !e.isIntersecting)
+        if (svg) { if (e.isIntersecting) svg.unpauseAnimations(); else svg.pauseAnimations() }
+      }
+    }, { rootMargin: '80px' })
+  }
+  return watcher
+}
+
 export function SuccessMedal({ s, locked, hidden, size = 56 }: { s: SuccessDef; locked?: boolean; hidden?: boolean; size?: number }) {
   const [id] = useState(() => 'sm' + ++gid)
+  const ref = useRef<HTMLSpanElement>(null)
   const rar = s.secret ? 'secret' : s.rar
   const icon = ICONS[hidden ? 'question' : s.icon] ?? ICONS.star
-  const svg = `<svg viewBox="0 0 64 64" aria-hidden="true">${medalSvg(rar, id, icon, !locked)}</svg>`
+  const anim = !locked
+  const svg = `<svg viewBox="0 0 64 64" aria-hidden="true">${medalSvg(rar, id, icon, anim)}</svg>`
+  useEffect(() => {
+    const el = ref.current, w = anim ? medalWatcher() : null
+    if (!el || !w) return
+    w.observe(el)
+    return () => w.unobserve(el)
+  }, [anim, svg])
   return (
     <span
+      ref={ref}
       className={`smd r-${rar}${locked ? ' locked' : ''}`}
       style={{ width: size, height: size }}
       title={hidden ? 'Exploit secret' : s.name}
@@ -284,6 +310,20 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
 }) {
   const [sel, setSel] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
+  // Familles fermées, chacune se déplie en la touchant (Nicolas, 2026-12-06 : 130 exploits d'un coup, ça ramait).
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  // Rangement au choix : par famille ou par rareté (Nicolas, 2026-12-06), mémorisé sur l'appareil.
+  const [by, setBy] = useState<'famille' | 'rarete'>(() => (localStorage.getItem('mk-exploits-tri') === 'rarete' ? 'rarete' : 'famille'))
+  const pick = (v: 'famille' | 'rarete') => { setBy(v); setOpen(new Set()); localStorage.setItem('mk-exploits-tri', v) }
+  const groups: { key: string; head: JSX.Element; list: SuccessDef[] }[] = by === 'famille'
+    ? SUCCESS_CATS.map((cat) => ({ key: cat, head: <b className="tr-fam">{cat}</b>, list: SUCCESSES.filter((s) => s.cat === cat) }))
+    : [
+        ...[...RARITY_ORDER].reverse().map((r) => ({
+          key: r, head: <span className={`rar-chip r-${r}`}>{RARITY_NAME[r]}</span>, list: SUCCESSES.filter((s) => !s.secret && s.rar === r),
+        })),
+        { key: 'secret', head: <span className="rar-chip r-secret">Secrets</span>, list: SUCCESSES.filter((s) => s.secret) },
+      ].filter((g) => g.list.length > 0)
+  const fold = (c: string) => setOpen((o) => { const n = new Set(o); if (n.has(c)) n.delete(c); else n.add(c); return n })
   const got = (s: SuccessDef) => unlocks.successes.has(s.id)
   const toggle = (id: string) => {
     if (!onShowcase) return
@@ -296,17 +336,26 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
     <div className="trophy-list">
       {isMe && (
         <p className="muted small">
-          Touche un exploit pour voir comment l’obtenir. Tu peux en équiper 3 sur ta bannière.
+          Touche une famille ou une rareté pour voir ses exploits, puis un exploit pour savoir comment l’obtenir. Tu peux en équiper 3 sur ta bannière.
         </p>
       )}
       {isMe && onShowcase && showcase.length > 1 && <ShowcaseOrder ids={showcase} onChange={onShowcase} />}
-      {SUCCESS_CATS.map((cat) => {
-        const list = SUCCESSES.filter((s) => s.cat === cat)
+      <div className="sort-by" role="radiogroup" aria-label="Ranger les exploits">
+        <span className="muted small">Ranger par</span>
+        <button type="button" role="radio" aria-checked={by === 'famille'} onClick={() => pick('famille')}>Famille</button>
+        <button type="button" role="radio" aria-checked={by === 'rarete'} onClick={() => pick('rarete')}>Rareté</button>
+      </div>
+      {groups.map(({ key: cat, head, list }) => {
         const n = list.filter(got).length
+        const isOpen = open.has(cat)
         return (
-          <section key={cat} className="trophy-group">
-            <h3>{cat} <span className="muted small">{n}/{list.length}</span></h3>
-            <div className="success-grid">
+          <section key={cat} className={`trophy-group tr-rar${isOpen ? ' open' : ''}`}>
+            <button type="button" className="tr-rar-head" aria-expanded={isOpen} onClick={() => fold(cat)}>
+              {head}
+              <span className="muted small">{n}/{list.length}</span>
+              <span className="tr-chev" aria-hidden>▾</span>
+            </button>
+            {isOpen && <div className="success-grid">
               {list.map((s) => {
                 const hidden = !!s.secret && !got(s)
                 const on = sel === s.id
@@ -333,7 +382,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                   </div>
                 )
               })}
-            </div>
+            </div>}
           </section>
         )
       })}

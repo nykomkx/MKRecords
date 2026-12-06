@@ -1443,3 +1443,10 @@ html.pro { --radius: 12px; }
 /* La pastille de profil coupe ce qui dépasse (vague) : le point se pose sur le coin de la photo. */
 .nav-me .me.me-pill .notif-dot { top: 1px; right: auto; left: 25px; }
 @media (max-width: 860px) { .nav-me .me.me-pill .notif-dot { left: 20px; width: 9px; height: 9px; } }
+/* Exploits rangés par famille, fermées (Nicolas, 2026-12-06) + animations en pause hors de l'écran */
+.tr-fam { font-family: 'Rubik', sans-serif; font-weight: 900; font-style: italic; font-size: 17px; }
+.tr-rar .success-grid { padding-bottom: 4px; }
+.smd.off svg { animation-play-state: paused !important; }
+.sort-by { display: flex; align-items: center; gap: 6px; margin: 4px 0 12px; }
+.sort-by button { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 14px; font: inherit; font-size: 14px; font-weight: 800; color: var(--muted); cursor: pointer; }
+.sort-by button[aria-checked='true'] { border-color: #ff2d55; color: #ff2d55; }
