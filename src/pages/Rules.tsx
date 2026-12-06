@@ -67,15 +67,16 @@ export default function Rules() {
             meilleure est la médaille. Une médaille gagnée est à toi pour toujours, et elle compte aussi pour celles en dessous.
           </p>
           <p className="example">
-            Exemple sur un circuit dont la référence est 2:00.000 : Diamant jusqu'à 2:00.600, Rubis jusqu'à 2:01.500, Saphir jusqu'à
-            2:03.000, Émeraude jusqu'à 2:04.500, Or jusqu'à 2:06.000, Argent jusqu'à 2:09.000, Bronze jusqu'à 2:12.000.
+            Exemple sur un circuit dont la référence est 2:00.000 : Rubis jusqu'à 2:01.500, Saphir jusqu'à 2:03.000, Émeraude jusqu'à
+            2:04.500, Or jusqu'à 2:06.000, Argent jusqu'à 2:09.000, Bronze jusqu'à 2:12.000. Le <b>Diamant</b>, lui, se compare au
+            <b>record du monde</b> : il faut être à moins de 0,5 % du record du monde, c'est le niveau du top 10 mondial.
           </p>
           <table className="table small-table">
             <tbody>
               {MEDALS.map((m) => (
                 <tr key={m.id}>
                   <td><span className="medal-dot" style={{ background: m.color }} /> {m.name}</td>
-                  <td className="num">{m.pct === Infinity ? 'n’importe quel temps' : `jusqu’à ${String(m.pct).replace('.', ',')} % plus lent`}</td>
+                  <td className="num">{m.pct === Infinity ? 'n’importe quel temps' : `jusqu’à ${String(m.pct).replace('.', ',')} % plus lent${m.id === 'diamant' ? ' que le record du monde' : ''}`}</td>
                 </tr>
               ))}
             </tbody>
