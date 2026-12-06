@@ -1,3 +1,4 @@
+import { Framed } from './Styled'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api } from '../lib/api'
@@ -94,11 +95,13 @@ function LayoutInner() {
             /* Pseudo en pastille « Mon profil » : on voit que c'est là qu'on personnalise son profil (Nicolas, 2026-12-04). */
             <Link to={`/joueur/${session.profile.id}`} className={`me me-pill${wave ? ' wave' : ''}`} key={wave ? 'w' + wave : 'me'} onClick={close} title={profileDot ? 'Nouveau sur ton profil !' : 'Mon profil : bannière, titre, exploits'}>
               {profileDot && <span className="notif-dot" aria-label="Nouveau" />}
-              {session.profile.avatarUrl
-                ? <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
-                : <span className="me-initial" aria-hidden>{session.profile.pseudo.slice(0, 1).toUpperCase()}</span>}
+              <Framed frame={wallet?.frameStyle}>
+                {session.profile.avatarUrl
+                  ? <img className="me-avatar" src={session.profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
+                  : <span className="me-initial" aria-hidden>{session.profile.pseudo.slice(0, 1).toUpperCase()}</span>}
+              </Framed>
               <span className="me-text">
-                <FitName text={session.profile.pseudo} />
+                <FitName text={session.profile.pseudo} style={wallet?.nameStyle} />
                 <small className="me-sub">Mon profil</small>
               </span>
             </Link>
@@ -170,7 +173,7 @@ export function shortCoins(n: number): string {
 
 /** Pseudo de la barre du haut (Nicolas, 2026-12-05) : s'il ne tient pas, on garde le plus de lettres possible
  *  et les dernières s'effacent en fondu (choix de Nicolas, plutôt que « … »). */
-function FitName({ text }: { text: string }) {
+function FitName({ text, style }: { text: string; style?: string | null }) {
   const ref = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     const el = ref.current
@@ -186,5 +189,7 @@ function FitName({ text }: { text: string }) {
     window.addEventListener('resize', fit)
     return () => { mo.disconnect(); window.removeEventListener('resize', fit) }
   }, [text])
-  return <span ref={ref} className="me-name" title={text}>{text}</span>
+  // Couleur de pseudo achetée en boutique (sans les étincelles du céleste : pas la place dans la pastille).
+  const ns = style ? style.slice(3) : ''
+  return <span ref={ref} className={`me-name${ns ? ` ns ns-${ns}` : ''}`} title={text}>{text}</span>
 }
