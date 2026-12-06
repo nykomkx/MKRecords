@@ -398,17 +398,15 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
 
 /* ---------- Onglet Titres ---------- */
 
+// Titres de position : tous temporaires (Nicolas, 2026-12-06).
 const RAR_HELP: Partial<Record<string, string>> = {
   celeste: 'Temporaire : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
   mythique: 'Temporaires : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
-  legendaire: 'Temporaires : plusieurs joueurs peuvent le détenir, il se perd quand quelqu’un fait mieux.',
 }
 
 const GROUP_HELP: Record<string, string> = {
-  Classement: '',
-  Progression: '',
-  'Maîtres de coupe': '',
-  Coupes: '',
+  'Classement général': '',
+  'Sur un circuit': '',
   Circuits: 'Un titre par circuit, à acheter en boutique après avoir posté un temps dessus.',
 }
 
@@ -433,7 +431,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
   const toggle = (r: string) => setOpen((o) => { const n = new Set(o); if (n.has(r)) n.delete(r); else n.add(r); return n })
   return (
     <div className="trophy-list">
-      {isMe && <p className="muted small">Touche une rareté pour voir ses titres, puis un titre pour savoir comment l’obtenir. Le titre que tu portes s’affiche sous ton pseudo.</p>}
+      {isMe && <p className="muted small">Touche une rareté pour voir ses titres, puis un titre pour savoir comment l’obtenir. Le titre que tu portes s’affiche sous ton pseudo. Les titres de place se perdent si quelqu’un te dépasse (les titres de circuit restent à toi).</p>}
       {[...RARITY_ORDER].reverse().map((r) => {
         const list = TITLES.filter((t) => t.rar === r)
         if (!list.length) return null

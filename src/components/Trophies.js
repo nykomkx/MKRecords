@@ -285,16 +285,14 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }) {
             })] }));
 }
 /* ---------- Onglet Titres ---------- */
+// Titres de position : tous temporaires (Nicolas, 2026-12-06).
 const RAR_HELP = {
     celeste: 'Temporaire : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
     mythique: 'Temporaires : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
-    legendaire: 'Temporaires : plusieurs joueurs peuvent le détenir, il se perd quand quelqu’un fait mieux.',
 };
 const GROUP_HELP = {
-    Classement: '',
-    Progression: '',
-    'Maîtres de coupe': '',
-    Coupes: '',
+    'Classement général': '',
+    'Sur un circuit': '',
     Circuits: 'Un titre par circuit, à acheter en boutique après avoir posté un temps dessus.',
 };
 /** « 3 nov. » (avec l'année si ce n'est pas l'année en cours). */
@@ -311,7 +309,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }) {
         n.delete(r);
     else
         n.add(r); return n; });
-    return (_jsxs("div", { className: "trophy-list", children: [isMe && _jsx("p", { className: "muted small", children: "Touche une raret\u00E9 pour voir ses titres, puis un titre pour savoir comment l\u2019obtenir. Le titre que tu portes s\u2019affiche sous ton pseudo." }), [...RARITY_ORDER].reverse().map((r) => {
+    return (_jsxs("div", { className: "trophy-list", children: [isMe && _jsx("p", { className: "muted small", children: "Touche une raret\u00E9 pour voir ses titres, puis un titre pour savoir comment l\u2019obtenir. Le titre que tu portes s\u2019affiche sous ton pseudo. Les titres de place se perdent si quelqu\u2019un te d\u00E9passe (les titres de circuit restent \u00E0 toi)." }), [...RARITY_ORDER].reverse().map((r) => {
                 const list = TITLES.filter((t) => t.rar === r);
                 if (!list.length)
                     return null;
