@@ -251,16 +251,24 @@ export function ShowcaseBar({ items, onRemove }: { items: SuccessDef[]; /** Sur 
   )
 }
 
-/* ---------- Ordre de la vitrine : on fait glisser les succès pour les ranger ---------- */
+/* ---------- Ordre de la vitrine : on fait glisser les succès pour les ranger ----------
+   Toucher un exploit sans le faire glisser le sélectionne et affiche « Retirer » (Nicolas, 2026-12-06).
+   Avant, le glisser captait le toucher et on ne pouvait rien retirer d'ici. */
 
 function ShowcaseOrder({ ids, onChange }: { ids: string[]; onChange: (ids: string[]) => void }) {
   const [order, setOrder] = useState(ids)
   const [drag, setDrag] = useState<string | null>(null)
+  const [sel, setSel] = useState<string | null>(null)
   const slots = useRef<(HTMLDivElement | null)[]>([])
+  const start = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const key = ids.join(',')
-  useEffect(() => setOrder(ids), [key]) // eslint-disable-line react-hooks/exhaustive-deps
-  const move = (x: number) => {
-    if (!drag) return
+  useEffect(() => { setOrder(ids); setSel((v) => (v && ids.includes(v) ? v : null)) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
+  const move = (x: number, y: number) => {
+    if (!drag || !start.current) return
+    // Le glisser ne commence qu'après un vrai mouvement : un simple toucher reste un toucher.
+    if (!start.current.moved && Math.hypot(x - start.current.x, y - start.current.y) < 10) return
+    start.current.moved = true
+    setSel(null)
     const to = slots.current.findIndex((el) => {
       const r = el?.getBoundingClientRect()
       return !!r && x >= r.left && x <= r.right
@@ -271,15 +279,23 @@ function ShowcaseOrder({ ids, onChange }: { ids: string[]; onChange: (ids: strin
     next.splice(to, 0, drag)
     setOrder(next)
   }
-  const drop = () => {
+  const drop = (cancel = false) => {
     if (!drag) return
+    const tapped = !cancel && !start.current?.moved
     setDrag(null)
+    start.current = null
+    if (tapped) { setSel((v) => (v === drag ? null : drag)); return }
     if (order.join(',') !== key) onChange(order)
   }
+  const remove = (id: string) => { setSel(null); onChange(order.filter((i) => i !== id)) }
   return (
     <div className="case-order">
       <h3>Sur ta bannière</h3>
-      <p className="muted small">Fais glisser un exploit pour changer sa place sur ta bannière.</p>
+      <p className="muted small">
+        {order.length > 1
+          ? 'Fais glisser un exploit pour changer sa place sur ta bannière, ou touche-le pour le retirer.'
+          : 'Touche un exploit pour le retirer de ta bannière.'}
+      </p>
       <div className="case-slots">
         {order.map((id, i) => {
           const s = SUCCESS_BY_ID[id]
@@ -288,15 +304,23 @@ function ShowcaseOrder({ ids, onChange }: { ids: string[]; onChange: (ids: strin
             <div
               key={id}
               ref={(el) => { slots.current[i] = el }}
-              className={`case-slot${drag === id ? ' dragging' : ''}`}
-              onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(id) }}
-              onPointerMove={(e) => move(e.clientX)}
-              onPointerUp={drop}
-              onPointerCancel={drop}
+              className={`case-slot${drag === id && start.current?.moved ? ' dragging' : ''}${sel === id ? ' on' : ''}`}
+              onPointerDown={(e) => {
+                if ((e.target as HTMLElement).closest('button')) return
+                e.currentTarget.setPointerCapture(e.pointerId)
+                start.current = { x: e.clientX, y: e.clientY, moved: false }
+                setDrag(id)
+              }}
+              onPointerMove={(e) => move(e.clientX, e.clientY)}
+              onPointerUp={() => drop()}
+              onPointerCancel={() => drop(true)}
             >
               <span className="case-num">{i + 1}</span>
               <SuccessMedal s={s} size={48} />
               <span className="case-name">{s.name}</span>
+              {sel === id && (
+                <button type="button" className="btn btn-small case-slot-remove" onClick={() => remove(id)}>Retirer</button>
+              )}
             </div>
           )
         })}
@@ -348,7 +372,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
           Touche une rareté ou une famille pour voir ses exploits, puis un exploit pour savoir comment l’obtenir. Tu peux en équiper 3 sur ta bannière.
         </p>
       )}
-      {isMe && onShowcase && showcase.length > 1 && <ShowcaseOrder ids={showcase} onChange={onShowcase} />}
+      {isMe && onShowcase && showcase.length > 0 && <ShowcaseOrder ids={showcase} onChange={onShowcase} />}
       <div className="sort-by" role="radiogroup" aria-label="Ranger les exploits">
         <span className="muted small">Ranger par</span>
         <button type="button" role="radio" aria-checked={by === 'rarete'} onClick={() => pick('rarete')}>Rareté</button>
