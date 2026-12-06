@@ -80,7 +80,7 @@ export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow
 
 export default function Ranking() {
   const [params, setParams] = useSearchParams()
-  const kind = (RANKING_KINDS.find((k) => k.id === params.get('type'))?.id ?? 'temps') as RankingKind
+  const kind = (RANKING_KINDS.find((k) => k.id === params.get('type'))?.id ?? 'medailles') as RankingKind
   const { rankings, error } = useRankings()
   const info = RANKING_KINDS.find((k) => k.id === kind)!
   return (

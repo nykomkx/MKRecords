@@ -184,7 +184,7 @@ export function TitleText({ t, className = '' }) {
 }
 /* ---------- Onglet Succès ---------- */
 /* ---------- Vitrine sur la bannière : bulle d'explication au survol (ou au toucher) ---------- */
-export function ShowcaseBar({ items }) {
+export function ShowcaseBar({ items, onRemove }) {
     const [tip, setTip] = useState(null);
     const ref = useRef(null);
     const hover = useRef(false);
@@ -202,7 +202,7 @@ export function ShowcaseBar({ items }) {
                 // Au toucher, le téléphone envoie aussi « survol » et « focus » juste avant le clic : on ne garde que le clic,
                 // sinon la bulle s'ouvrait puis se refermait aussitôt (signalé par Nicolas, 2026-12-04).
                 onPointerEnter: (e) => { if (e.pointerType === 'mouse')
-                    setTip(s.id); }, onClick: () => setTip((t) => (t === s.id && !hover.current ? null : s.id)), onPointerDown: (e) => { hover.current = e.pointerType === 'mouse'; }, children: _jsx(SuccessMedal, { s: s, size: 44 }) }, s.id))), cur && (_jsxs("div", { className: "case-tip", role: "tooltip", children: [_jsx("span", { className: `rar-chip r-${cur.secret ? 'secret' : cur.rar}`, children: cur.secret ? 'Secret' : RARITY_NAME[cur.rar] }), _jsx("b", { children: cur.name }), _jsx("p", { children: cur.secret ? 'Exploit secret : à toi de trouver comment le débloquer !' : cur.how })] }))] }));
+                    setTip(s.id); }, onClick: () => setTip((t) => (t === s.id && !hover.current ? null : s.id)), onPointerDown: (e) => { hover.current = e.pointerType === 'mouse'; }, children: _jsx(SuccessMedal, { s: s, size: 44 }) }, s.id))), cur && (_jsxs("div", { className: "case-tip", role: "tooltip", children: [_jsx("span", { className: `rar-chip r-${cur.secret ? 'secret' : cur.rar}`, children: cur.secret ? 'Secret' : RARITY_NAME[cur.rar] }), _jsx("b", { children: cur.name }), _jsx("p", { children: cur.secret ? 'Exploit secret : à toi de trouver comment le débloquer !' : cur.how }), onRemove && (_jsx("button", { type: "button", className: "btn btn-small case-remove", onClick: () => { onRemove(cur.id); setTip(null); }, children: "Retirer de la banni\u00E8re" }))] }))] }));
 }
 /* ---------- Ordre de la vitrine : on fait glisser les succès pour les ranger ---------- */
 function ShowcaseOrder({ ids, onChange }) {

@@ -12,7 +12,7 @@ import { Champi } from '../components/Secrets'
 export default function Home() {
   const { session } = useSession()
   const { rankings, error: rankError } = useRankings()
-  const [kind, setKind] = useState<RankingKind>('temps')
+  const [kind, setKind] = useState<RankingKind>('medailles')
   const recent = useData(() => api.getRecentRecords(10), [])
 
   return (
