@@ -20,6 +20,7 @@ import Collection from './pages/Collection'
 import './banners.css'
 import './styles.css'
 import { api } from './lib/api'
+import { setWorldRecords } from './lib/medals'
 
 // Retour de Discord ou du lien e-mail : la connexion arrive dans l'adresse (#access_token=…),
 // là où le site range aussi ses pages. On affiche l'accueil pendant que Supabase lit la connexion,
@@ -71,4 +72,15 @@ const render = () => ReactDOM.createRoot(document.getElementById('root')!).rende
   </React.StrictMode>,
 )
 
-render()
+// Records du monde à jour (mis à jour chaque nuit dans la base) avant d'afficher le site, pour que le Diamant
+// soit le même partout. Si la base tarde (plus de 2 s) ou ne répond pas, on garde les records écrits dans le code.
+async function loadWorldRecords() {
+  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+  if (!url || !key) return
+  try {
+    const res = await fetch(`${url}/rest/v1/courses?select=id,wr_ms`, { headers: { apikey: key }, signal: AbortSignal.timeout(2000) })
+    if (res.ok) setWorldRecords(await res.json())
+  } catch { /* on garde les records du code */ }
+}
+loadWorldRecords().finally(render)

@@ -105,7 +105,7 @@ const WR_TEXT: Record<string, string> = {
   'great-block-ruins': '2:01.530',
   'cheep-cheep-falls': '1:53.881',
   'dandelion-depths': '2:16.997',
-  'boo-cinema': '2:03.713',
+  'boo-cinema': '2:03.689',
   'dry-bones-burnout': '2:05.288',
   'moo-moo-meadows': '1:53.159',
   'choco-mountain': '2:00.412',
@@ -137,6 +137,12 @@ const WR_TEXT: Record<string, string> = {
 export const WR_TIMES: Record<string, number> = Object.fromEntries(
   Object.entries(WR_TEXT).map(([id, t]) => [id, parseTime(t) ?? 0]),
 )
+
+/** Records du monde lus dans la base (mis à jour chaque nuit depuis mkwrs.com) : remplacent ceux écrits ci-dessus.
+ *  Un record vide ou bizarre est ignoré : on garde l'ancien. */
+export function setWorldRecords(rows: { id: string; wr_ms: number | null }[]): void {
+  for (const r of rows) if (r.wr_ms && r.wr_ms > 30_000) WR_TIMES[r.id] = r.wr_ms
+}
 
 export const REF_TIMES: Record<string, number> = Object.fromEntries(
   Object.entries(REF_TEXT).map(([id, t]) => [id, parseTime(t) ?? 0]),
