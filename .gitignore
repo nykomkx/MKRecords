@@ -7,3 +7,4 @@ public/ocr
 
 # Copies compilées par erreur (elles masquent les vrais fichiers .ts)
 src/**/*.js
+*.tsbuildinfo
