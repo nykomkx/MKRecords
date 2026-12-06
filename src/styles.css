@@ -576,6 +576,12 @@ input:disabled { opacity: 0.7; }
 .btn-small { padding: 6px 14px; font-size: 14px; background: var(--blue); color: #fff; }
 .r-commun { --rc: #8a93a8; }
 .rar-chip.r-legendaire { background: linear-gradient(90deg, #ffb300, #ff7a00); }
+/* Céleste (Nicolas, 2026-12-06) : blanc éclatant + halo doré qui pulse */
+.r-celeste { --rc: #ffc400; }
+.rar-chip.r-celeste { color: #a86a00; background: linear-gradient(90deg, #fffdf2, #fff0b8, #fffdf2); box-shadow: 0 0 0 1px #ffc400; animation: celestChip 2.4s ease-in-out infinite; }
+@keyframes celestChip { 0%, 100% { box-shadow: 0 0 0 1px #ffc400, 0 0 4px rgba(255, 196, 0, .35); } 50% { box-shadow: 0 0 0 1px #ffc400, 0 0 12px rgba(255, 196, 0, .9); } }
+.smd.r-celeste:not(.locked) svg { animation: smdCeleste 2.4s ease-in-out infinite; }
+@keyframes smdCeleste { 0%, 100% { filter: drop-shadow(0 0 3px #fff6c8) drop-shadow(0 0 7px rgba(255, 196, 0, .55)); } 50% { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #ffc400); } }
 /* Secrets */
 .champi { display: inline-grid; place-items: center; vertical-align: middle; border: 0; background: none; padding: 2px; margin-left: 4px; cursor: pointer; opacity: .9; animation: champiWiggle 3s ease-in-out infinite; }
 @keyframes champiWiggle { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(-12deg); } 96% { transform: rotate(12deg); } }

@@ -92,6 +92,29 @@ function mythSvg(id, icon, anim) {
     ${glyph(icon, null, true)}
     ${anim ? twinkle(53, 8, 5, 0) + twinkle(10, 13, 3.4, 0.6) + twinkle(11, 52, 4, 1.1) + twinkle(55, 49, 3, 1.6) : ''}`;
 }
+/* Céleste (Nicolas, 2026-12-06) : au-dessus de Mythique, pour les exploits quasi impossibles.
+   Étoile blanc éclatant, halo doré qui pulse doucement, cœur bleu nuit étoilé. */
+const STAR24 = burst(24, 31.5, 27.5);
+function celestSvg(id, icon, anim) {
+    const pulse = (a, b, attr) => anim ? `<animate attributeName="${attr}" values="${a};${b};${a}" dur="2.4s" repeatCount="indefinite"/>` : '';
+    const rays = Array.from({ length: 8 }, (_, i) => `<path d="M32 32L${pt(i * 45 - 2.5, 40)}L${pt(i * 45 + 2.5, 40)}z" fill="url(#${id}r)"/>`).join('');
+    return `<defs>
+      <radialGradient id="${id}h" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#ffd84a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb800" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fffbea"/><stop offset=".7" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe9a6"/></linearGradient>
+      <radialGradient id="${id}r" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 32) scale(40)"><stop offset=".3" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}b" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#2a3b8f"/><stop offset=".6" stop-color="#0e1650"/><stop offset="1" stop-color="#050828"/></radialGradient>
+      ${shineDef(id, 1)}<clipPath id="${id}c"><path d="${STAR24}"/></clipPath>
+    </defs>
+    <circle cx="32" cy="32" r="31.5" fill="url(#${id}h)" opacity=".55">${pulse('.35', '.95', 'opacity')}</circle>
+    ${anim ? `<g opacity=".85">${rays}<animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="20s" repeatCount="indefinite"/></g>` : ''}
+    <path class="base" d="${STAR24}" fill="url(#${id}w)" stroke="#ffc400" stroke-width="1.4" stroke-linejoin="round"/>
+    <g clip-path="url(#${id}c)">${shine(id, anim, 2)}</g>
+    <circle cx="32" cy="32" r="17.5" fill="url(#${id}b)" stroke="#ffd84a" stroke-width="2"/>
+    <circle cx="32" cy="32" r="19.5" fill="none" stroke="#fff" stroke-width="1" opacity=".9"/>
+    ${[[25, 25], [40, 24], [38, 40], [26, 39], [33, 21]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7" fill="#fff" opacity=".85"/>`).join('')}
+    ${glyph(icon, '#ffd84a', true)}
+    ${anim ? twinkle(54, 8, 5, 0) + twinkle(9, 12, 3.6, 0.5) + twinkle(10, 53, 4.2, 1) + twinkle(55, 50, 3.2, 1.5) + twinkle(32, 3, 3, 0.8) : ''}`;
+}
 /* Exploits secrets (Nicolas, 2026-12-04) : leur propre couleur, rose fluo, en losange néon.
    La rareté reste cachée : elle ne sert qu'à compter les jetons. */
 const RHOMB = 'M32 2.5Q34 2.5 35.5 4L60 28.5Q61.5 30 61.5 32 61.5 34 60 35.5L35.5 60Q34 61.5 32 61.5 30 61.5 28.5 60L4 35.5Q2.5 34 2.5 32 2.5 30 4 28.5L28.5 4Q30 2.5 32 2.5z';
@@ -111,6 +134,7 @@ function secretSvg(id, icon, anim) {
 function medalSvg(rar, id, icon, anim) {
     switch (rar) {
         case 'secret': return secretSvg(id, icon, anim);
+        case 'celeste': return celestSvg(id, icon, anim);
         case 'mythique': return mythSvg(id, icon, anim);
         case 'legendaire': return legendSvg(id, icon, anim);
         case 'epique': return epicSvg(id, icon, anim);
