@@ -156,9 +156,11 @@ export interface Api {
   submitTime(input: SubmitInput): Promise<SubmitResult>
 
   getWallet(): Promise<Wallet | null>
-  /** Pièces du jour (10, + 50 tous les 7 jours de suite). Sans effet si déjà prises aujourd'hui. */
+  /** Jetons du jour (10, + 50 tous les 7 jours de suite). Sans effet si déjà prises aujourd'hui. */
   claimDaily(): Promise<DailyResult>
-  /** Encaisser les pièces des succès débloqués (une seule fois chacun). Renvoie les pièces gagnées maintenant. */
+  /** Où en est le joueur dans sa fidélité (coffre du jour). */
+  getLoyalty(): Promise<Loyalty | null>
+  /** Encaisser les jetons des succès débloqués (une seule fois chacun). Renvoie les jetons gagnées maintenant. */
   claimSuccesses(ids: string[]): Promise<number>
   buyBanner(id: string): Promise<void>
   /** Acheter le titre d'un circuit (il faut un temps validé dessus). */
@@ -213,7 +215,7 @@ export interface Wallet {
   coursesPlayed: number
   /** Jours de suite où le joueur est venu (le jour en cours compris). */
   streak: number
-  /** Pièces en attente : vidéos pas encore vérifiées par le staff. */
+  /** Jetons en attente : vidéos pas encore vérifiées par le staff. */
   pendingVideos: number
   /** Circuits où le joueur a un temps validé (pour acheter les titres de circuit). */
   played?: string[]
@@ -223,8 +225,11 @@ export interface Wallet {
   titles?: string[]
 }
 
+export type { Loyalty } from './loyalty'
+import type { Loyalty } from './loyalty'
+
 export interface DailyResult {
-  /** 0 si les pièces du jour étaient déjà prises. */
+  /** 0 si les jetons du jour étaient déjà prises. */
   coins: number
   streak: number
 }

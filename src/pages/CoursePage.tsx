@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { Loading, PlayerLink, RankCell, useData, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID, RECORD_TITLES } from '../lib/courses'
-import { formatDate, formatTime } from '../lib/rules'
+import { formatShortDate, formatTime } from '../lib/rules'
 import { MEDALS, medalFor, medalLimit } from '../lib/medals'
 import { Fragment, useEffect, useState } from 'react'
 import { Champi } from '../components/Secrets'
@@ -25,7 +25,7 @@ export default function CoursePage() {
           <p className="eyebrow">{course.cup}</p>
           <h1>{course.name} <Champi spot="circuit" /></h1>
           <p className="record-title" title="Titre gagné pour toujours dès que tu postes un temps sur ce circuit">
-            🏷️ Titre du circuit : <b>{RECORD_TITLES[id]}</b>{' '}
+            <span className="cup-emoji" aria-hidden>🏷️ </span>Titre du circuit : <b>{RECORD_TITLES[id]}</b>{' '}
             {titleOwned ? '(dans tes titres)' : titlePlayed ? '(débloqué : achète-le quand il passe en boutique)' : '(poste un temps ici pour pouvoir l’acheter en boutique)'}
           </p>
           {leader && (
@@ -50,7 +50,7 @@ export default function CoursePage() {
                 <th>Joueur</th>
                 <th className="num">Temps</th>
                 <th className="num hide-sm">Écart</th>
-                <th className="num">Médaille</th>
+                <th className="num">Rang</th>
                 <th className="proof-h"><span className="hide-sm">Preuves</span></th>
                 <th className="hide-sm">Date</th>
               </tr>
@@ -58,7 +58,7 @@ export default function CoursePage() {
             <tbody>
               {data.map((e, i) => (
                 <Fragment key={e.timeId}>
-                {/* Ligne de palier sous le dernier joueur de chaque médaille (Nicolas, 2026-12-04) */}
+                {/* Ligne de palier sous le dernier joueur de chaque rang (Nicolas, 2026-12-04) */}
                 {sepsBetween(id, i === 0 ? 0 : tierOf(id, data[i - 1].timeMs), tierOf(id, e.timeMs))}
                 <tr className={e.playerId === session?.userId ? 'is-me' : ''}>
                   <td className="num"><RankCell rank={e.rank} /></td>
@@ -69,7 +69,7 @@ export default function CoursePage() {
                   <td className="proofs">
                     <ProofPills photo={e.proofUrl} video={e.videoUrl} time={formatTime(e.timeMs)} pseudo={e.pseudo} onVideo={() => void api.trackEvent('video_watch', String(e.timeId))} />
                   </td>
-                  <td className="hide-sm muted">{formatDate(e.createdAt)}</td>
+                  <td className="hide-sm muted date-cell">{formatShortDate(e.createdAt)}</td>
                 </tr>
                 </Fragment>
               ))}
@@ -86,7 +86,7 @@ function tierOf(courseId: string, ms: number): number {
   return MEDALS.indexOf(medalFor(courseId, ms))
 }
 
-/* Lignes des médailles de from à to - 1 (Fer n'a pas de ligne : c'est tout temps validé). */
+/* Lignes des rangs de from à to - 1 (Cuivre n'a pas de ligne : c'est tout temps validé). */
 function sepsBetween(courseId: string, from: number, to: number) {
   return MEDALS.slice(from, to).filter((m) => m.pct !== Infinity).map((m) => <MedalSep key={m.id} courseId={courseId} m={m} />)
 }

@@ -4,16 +4,18 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "build:preview": "vite build --mode preview",
+    "dev": "node scripts/copy-ocr.mjs && vite",
+    "build": "node scripts/copy-ocr.mjs && tsc --noEmit && vite build",
+    "build:preview": "node scripts/copy-ocr.mjs && vite build --mode preview",
     "preview": "vite preview"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.45.4",
+    "@tesseract.js-data/eng": "1.0.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.28.0"
+    "react-router-dom": "6.28.0",
+    "tesseract.js": "7.0.0"
   },
   "devDependencies": {
     "@types/react": "18.3.12",

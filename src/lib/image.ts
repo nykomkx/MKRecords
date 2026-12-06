@@ -8,7 +8,7 @@ function toBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   )
 }
 
-async function loadImage(file: File): Promise<ImageBitmap | HTMLImageElement> {
+export async function loadImage(file: File): Promise<ImageBitmap | HTMLImageElement> {
   if ('createImageBitmap' in window) {
     try {
       return await createImageBitmap(file, { imageOrientation: 'from-image' })
@@ -29,7 +29,11 @@ async function loadImage(file: File): Promise<ImageBitmap | HTMLImageElement> {
 
 export async function compressImage(file: File): Promise<Blob> {
   if (!file.type.startsWith('image/')) throw new Error("Ce fichier n'est pas une image.")
-  const img = await loadImage(file)
+  return compressSource(await loadImage(file))
+}
+
+/** Même réduction, à partir d'une image déjà chargée ou recadrée. */
+export async function compressSource(img: ImageBitmap | HTMLImageElement | HTMLCanvasElement): Promise<Blob> {
   const w0 = img.width
   const h0 = img.height
   let maxSide = 1920

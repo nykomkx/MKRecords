@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { Loading, PlayerLink, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSE_BY_ID } from '../lib/courses'
+import { refreshNotifs } from '../components/Notifs'
 import { formatDate, formatTime } from '../lib/rules'
 
 export default function Moderation() {
@@ -34,6 +35,7 @@ export default function Moderation() {
     try {
       await api.reviewTime(id, ok, notes[id]?.trim() || null)
       reload()
+      refreshNotifs()
     } catch (e) {
       setMsg((e as Error).message)
     } finally {
@@ -48,6 +50,7 @@ export default function Moderation() {
       setConfirmBan(null)
       setConfirmId(null)
       setReason('')
+      refreshNotifs()
       players.reload()
       bans.reload()
       mods.reload()
@@ -62,6 +65,7 @@ export default function Moderation() {
     try {
       await api.reviewVideo(id, ok)
       videos.reload()
+      refreshNotifs()
     } catch (e) {
       setMsg((e as Error).message)
     } finally {
@@ -123,7 +127,7 @@ export default function Moderation() {
                 <p><span className={`fb-kind ${f.kind}`}>{f.kind === 'bug' ? 'Bug' : f.kind === 'idee' ? 'Idée' : 'Autre'}</span>{f.message}</p>
                 <p className="fb-meta">{f.pseudo ?? 'Visiteur'} · page {f.page} · {formatDate(f.createdAt)}</p>
               </div>
-              <button className="btn btn-ghost" onClick={() => { setFbDone((d) => [...d, f.id]); void api.closeFeedback(f.id) }}>C’est lu</button>
+              <button className="btn btn-ghost" onClick={() => { setFbDone((d) => [...d, f.id]); void api.closeFeedback(f.id).then(refreshNotifs) }}>C’est lu</button>
             </article>
           ))}
         </div>
@@ -132,7 +136,7 @@ export default function Moderation() {
       </>}
 
       <h2 className="shop-title">Vidéos à vérifier</h2>
-      <p className="lead">Le lien n'est montré aux autres joueurs qu'une fois validé. Valider donne 10 pièces au joueur ; refuser retire le lien.</p>
+      <p className="lead">Le lien n'est montré aux autres joueurs qu'une fois validé. Valider donne 10 jetons au joueur ; refuser retire le lien.</p>
       {!videos.data ? (
         <Loading error={videos.error} />
       ) : videos.data.length === 0 ? (
@@ -159,7 +163,7 @@ export default function Moderation() {
       <h2 className="shop-title">Joueurs</h2>
       <p className="lead">
         <b>Renommer</b> : pour un pseudo inapproprié qui a passé le filtre. Il devient « Pilote-… » tout de suite et le joueur doit en choisir
-        un nouveau (ses temps et ses pièces ne bougent pas).<br />
+        un nouveau (ses temps et ses jetons ne bougent pas).<br />
         <b>Bannir</b> : pour un tricheur (bug, glitch, faux temps, double compte). Le joueur disparaît des classements tout de suite et ne peut
         plus rien envoyer ni acheter. {isAdmin
           ? 'Quand un modérateur bannit quelqu’un, c’est toi qui décides ensuite : garder ou annuler.'

@@ -367,6 +367,7 @@ input:disabled { opacity: 0.7; }
 .step .req { color: #e11d48; font-style: normal; font-weight: 700; font-size: 13px; }
 .step .opt { color: var(--muted); font-style: normal; font-weight: 600; font-size: 13px; }
 .pick select { width: 100%; font-weight: 700; }
+.courses-pick { display: block; max-width: 460px; margin: 0 0 18px; }
 .submit-form .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 600; }
 .submit-form .or::before, .submit-form .or::after { content: ''; flex: 1; height: 1px; background: var(--line, #e3e8f2); }
 .cup-pills { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 4px 4px; margin: 0 -4px; scrollbar-width: none; }
@@ -534,7 +535,7 @@ input:disabled { opacity: 0.7; }
 .ttl { font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; }
 .ttl.r-commun { color: #4b5368; }
 .ttl.r-rare { color: #2f6dff; text-shadow: 0 0 10px rgba(47, 109, 255, .35); }
-.ttl.r-epique, .ttl.r-legendaire, .ttl.r-mythique { -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 250% 100%; animation: ttlFlow 4s linear infinite; }
+.ttl.r-epique, .ttl.r-legendaire, .ttl.r-mythique, .ttl.r-celeste { -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 250% 100%; animation: ttlFlow 4s linear infinite; }
 .ttl.r-epique { background-image: linear-gradient(90deg, #8b3dff, #ff3d9a, #8b3dff); }
 .ttl.r-legendaire { background-image: linear-gradient(90deg, #ff8a00, #ffb300, #e04a00, #ff8a00); filter: drop-shadow(0 0 6px rgba(255, 150, 0, .35)); }
 .ttl.r-mythique { background-image: linear-gradient(90deg, #ff2bd6, #ffb800, #00c27a, #00a2ff, #8b5cf6, #ff2bd6); }
@@ -575,6 +576,12 @@ input:disabled { opacity: 0.7; }
 .btn-small { padding: 6px 14px; font-size: 14px; background: var(--blue); color: #fff; }
 .r-commun { --rc: #8a93a8; }
 .rar-chip.r-legendaire { background: linear-gradient(90deg, #ffb300, #ff7a00); }
+/* Céleste (Nicolas, 2026-12-06) : blanc éclatant + halo doré qui pulse */
+.r-celeste { --rc: #ffc400; }
+.rar-chip.r-celeste { color: #a86a00; background: linear-gradient(90deg, #fffdf2, #fff0b8, #fffdf2); box-shadow: 0 0 0 1px #ffc400; animation: celestChip 2.4s ease-in-out infinite; }
+@keyframes celestChip { 0%, 100% { box-shadow: 0 0 0 1px #ffc400, 0 0 4px rgba(255, 196, 0, .35); } 50% { box-shadow: 0 0 0 1px #ffc400, 0 0 12px rgba(255, 196, 0, .9); } }
+.smd.r-celeste:not(.locked) svg { animation: smdCeleste 2.4s ease-in-out infinite; }
+@keyframes smdCeleste { 0%, 100% { filter: drop-shadow(0 0 3px #fff6c8) drop-shadow(0 0 7px rgba(255, 196, 0, .55)); } 50% { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #ffc400); } }
 /* Secrets */
 .champi { display: inline-grid; place-items: center; vertical-align: middle; border: 0; background: none; padding: 2px; margin-left: 4px; cursor: pointer; opacity: .9; animation: champiWiggle 3s ease-in-out infinite; }
 @keyframes champiWiggle { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(-12deg); } 96% { transform: rotate(12deg); } }
@@ -623,6 +630,11 @@ input:disabled { opacity: 0.7; }
 .hp-title.r-epique { --tc: #b57bff; }
 .hp-title.r-legendaire { --tc: #ffb300; }
 .hp-title.r-mythique { --tc: #ff2bd6; }
+/* Titre Céleste (G.O.A.T, Nicolas 2026-12-06) : or et blanc éclatant, halo doré qui pulse */
+.ttl.r-celeste { background-image: linear-gradient(90deg, #c98a00, #ffc400, #e8a800, #ffdd55, #c98a00); filter: drop-shadow(0 0 4px rgba(255, 196, 0, .45)); }
+.hp-title .ttl.r-celeste { background-image: linear-gradient(90deg, #ffd84a, #ffffff, #fff3b0, #ffffff, #ffd84a); filter: drop-shadow(0 0 8px rgba(255, 215, 80, .85)); }
+.hp-title.r-celeste { --tc: #ffd84a; animation: hpCeleste 2.4s ease-in-out infinite; }
+@keyframes hpCeleste { 0%, 100% { box-shadow: 0 0 8px rgba(255, 216, 74, .45); } 50% { box-shadow: 0 0 22px rgba(255, 216, 74, 1), 0 0 4px #fff; } }
 .hp-title-empty { font: 700 14px inherit; color: rgba(255, 255, 255, .85); cursor: pointer; border-style: dashed; }
 .hero-profile .showcase { background: rgba(5, 8, 25, .4); border: 1px solid rgba(255, 255, 255, .18); border-radius: 16px; padding: 5px 7px; gap: 6px; }
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
@@ -979,13 +991,478 @@ input:disabled { opacity: 0.7; }
 .ban-form { display: grid; gap: 8px; width: 100%; max-width: 380px; }
 @media (max-width: 640px) { .mod-row { grid-template-columns: 1fr; } .mod-row .row { justify-content: flex-start; } }
 
+/* Exemple de photo acceptée (Règles, Poster un temps) */
+.proof-example { margin: 10px 0 0; display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; }
+.proof-example.compact { grid-template-columns: 150px 1fr; font-size: .88rem; }
+.proof-example-img { position: relative; padding: 0; border: 3px solid #1fbf6a; border-radius: 12px; overflow: hidden; cursor: zoom-in; background: none; }
+.proof-example-img img { display: block; width: 100%; }
+.proof-ok { position: absolute; left: 6px; bottom: 6px; background: #1fbf6a; color: #fff; font-weight: 800; font-size: .72rem; padding: 2px 8px; border-radius: 999px; }
+.proof-example figcaption { line-height: 1.45; }
+.proof-zoom { position: fixed; inset: 0; z-index: 90; background: rgba(10, 12, 20, .88); display: grid; place-items: center; gap: 10px; padding: 16px; cursor: zoom-out; }
+.proof-zoom img { max-width: 100%; max-height: 85vh; border-radius: 10px; }
+.proof-zoom span { color: #fff; font-size: .85rem; }
+.rules-sub { margin: 16px 0 6px; }
+@media (max-width: 640px) { .proof-example, .proof-example.compact { grid-template-columns: 1fr; } }
+/* ---------- Coffre de fidélité et bouton son (Nicolas, 2026-12-05) ---------- */
+.chest-btn, .sound-btn { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; flex: none; background: transparent; }
+.chest-btn { background: #fff4f6; box-shadow: inset 0 0 0 1.5px #ffd0da; }
+.chest-btn.ready { background: radial-gradient(circle, #fff6c4 0%, #ffe066 70%); box-shadow: 0 0 0 0 rgba(255, 200, 30, .7); animation: chestGlow 1.8s ease-in-out infinite; }
+.chest-btn.ready .chest-svg { animation: chestHop 1.8s ease-in-out infinite; }
+.chest-dot { position: absolute; top: 1px; right: 1px; width: 9px; height: 9px; border-radius: 50%; background: #ff2d55; box-shadow: 0 0 0 2px #fff; }
+@keyframes chestGlow { 50% { box-shadow: 0 0 0 5px rgba(255, 200, 30, 0), 0 0 14px rgba(255, 190, 0, .75); } }
+@keyframes chestHop { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-2px) rotate(-6deg); } 80% { transform: translateY(-1px) rotate(5deg); } }
+.sound-btn { color: var(--muted); }
+.sound-btn:hover { color: var(--text); background: var(--bg-2); }
+.sound-btn.off { color: #b7bccb; }
+.chest-btn:focus-visible, .sound-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.chest-svg .chest-lid { transform-origin: 6px 22px; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.chest-svg.open .chest-lid { transform: rotate(-24deg) translate(-2px, -3px); }
+.chest-light { filter: blur(3px); opacity: .9; }
+@media (max-width: 860px) { .chest-btn, .sound-btn { width: 30px; height: 30px; } .chest-btn .chest-svg { width: 20px; height: 20px; } }
+
+.loy-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(12, 14, 24, .55); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; overflow-y: auto; animation: loyFade .2s both; }
+.loy { position: relative; width: min(440px, 100%); background: #fff; border-radius: 26px; padding: 22px 20px 18px; text-align: center; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .3); animation: loyPop .32s cubic-bezier(.2, 1.4, .4, 1) both; }
+.loy::before { content: ''; position: absolute; inset: 0 0 auto; height: 150px; background: radial-gradient(70% 100% at 50% 0%, rgba(255, 45, 85, .22), transparent 70%), radial-gradient(40% 70% at 50% 40%, rgba(255, 210, 50, .35), transparent 70%); pointer-events: none; }
+.loy > * { position: relative; }
+.loy-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--bg-2); font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); z-index: 2; }
+.loy-chest { position: relative; width: 104px; height: 104px; margin: 0 auto 2px; }
+.loy-chest .chest-svg { filter: drop-shadow(0 8px 14px rgba(216, 22, 66, .3)); }
+.loy-coin { position: absolute; left: 43px; top: 30px; animation: loyCoin .9s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes loyCoin { 0% { transform: rotate(var(--a)) translateY(0) scale(.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-62px) scale(1); opacity: 0; } }
+.loy-gain { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); font: italic 900 26px var(--font-display); color: #ff9f00; text-shadow: 0 2px 0 #fff, 0 0 12px rgba(255, 190, 0, .6); animation: loyUp 1.2s both; white-space: nowrap; }
+@keyframes loyUp { 0% { opacity: 0; transform: translate(-50%, 10px); } 25% { opacity: 1; } 100% { opacity: 1; transform: translate(-50%, -14px); } }
+.loy h2 { margin: 4px 0 2px; font: italic 900 1.7rem/1.1 var(--font-display); }
+.loy-sub { margin: 0 0 14px; color: var(--muted); }
+.loy-sub b { color: #ff2d55; }
+.loy-week { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.loy-week li { display: grid; justify-items: center; gap: 4px; }
+.loy-day { display: grid; place-items: center; width: 100%; max-width: 44px; aspect-ratio: 1; border-radius: 50%; font-weight: 800; color: #9aa0b2; background: var(--bg-2); box-shadow: inset 0 0 0 2px var(--line); }
+.loy-week small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.loy-week .done .loy-day { color: #fff; background: linear-gradient(135deg, #ff2d55, #ff7a1a); box-shadow: none; }
+.loy-week .today .loy-day { color: #4a2c00; background: linear-gradient(135deg, #fff1a8, #ffc81e); box-shadow: 0 0 0 3px #fff, 0 0 0 5px #ffc81e; animation: chestGlow 1.8s ease-in-out infinite; }
+.loy-week .today small { color: #d98a00; }
+.loy-week .big small { color: #ff2d55; }
+.loy-claim { width: 100%; font-size: 1.1rem; padding: 14px 18px; color: #4a2c00; background: linear-gradient(135deg, #fff1a8 0%, #ffd23a 45%, #ffae00 100%); box-shadow: 0 4px 0 #d98a00, 0 8px 20px rgba(255, 170, 0, .35); }
+.loy-next { margin: 0; padding: 12px; border-radius: 14px; background: var(--bg-2); font-weight: 600; }
+.loy-next b { color: #d98a00; }
+.loy-goal { margin-top: 16px; text-align: left; }
+.loy-goal-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; margin-bottom: 6px; }
+.loy-goal-top .coin { vertical-align: -2px; }
+.loy-num { font-weight: 800; font-variant-numeric: tabular-nums; }
+.loy-bar { height: 10px; border-radius: 99px; background: var(--bg-2); overflow: hidden; }
+.loy-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff2d55, #ff7a1a, #ffc81e); }
+.loy-steps { display: flex; justify-content: space-between; margin-top: 8px; }
+.loy-steps span { font-size: 12px; font-weight: 700; color: var(--muted); padding: 2px 8px; border-radius: 99px; background: var(--bg-2); }
+.loy-steps span.on { color: #fff; background: #ff2d55; }
+.loy-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+@keyframes loyFade { from { opacity: 0; } }
+@keyframes loyPop { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .chest-btn.ready, .chest-btn.ready .chest-svg, .loy-week .today .loy-day, .loy, .loy-coin, .loy-gain { animation: none !important; } }
+.loy-bonus { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -4px 0 12px; }
+.loy-bonus span { font-size: 13px; font-weight: 800; color: #fff; padding: 4px 10px; border-radius: 99px; background: linear-gradient(90deg, #ff2d55, #ff7a1a); }
+.chest-svg.open .chest-lid { transform: translate(-1px, -8px) rotate(-12deg); }
+.loy-chest.burst { margin-top: 22px; }
+.loy-gain { top: -34px; }
+.nav a, .me-sub, .me-name { white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 1360px) { .nav a { padding: 8px 9px; } .topbar-inner { gap: 10px; } }
+.chest-svg.open .chest-lid { transform: translate(-1px, -5px) rotate(-9deg); }
+
+/* Coffre plus sobre et barre du haut alignée (Nicolas, 2026-12-05 8 h) */
+.loy { padding: 24px 22px 20px; }
+.loy-sub { margin: 0 0 16px; }
+.loy-sub b { color: var(--text); }
+.loy-week { margin-bottom: 18px; align-items: start; }
+.loy-week small { color: #ff2d55; }
+.loy-goal { margin-top: 16px; }
+.loy-goal-top { font-size: 13px; color: var(--muted); }
+.loy-goal-top b { color: var(--text); }
+.loy-bar { height: 6px; }
+/* Barre du haut : tous les boutons de droite à la même hauteur et au même écart */
+.nav-me { gap: 8px; }
+.nav-me .wallet-pill { height: 30px; padding-top: 0; padding-bottom: 0; }
+.chest-btn, .sound-btn { width: 30px; height: 30px; }
+.chest-btn .chest-svg { width: 20px; height: 20px; }
+.chest-btn.ready { background: #fff3c2; box-shadow: inset 0 0 0 1.5px #ffd84a; }
+@media (max-width: 860px) {
+  .topbar-inner { flex-wrap: wrap; align-items: center; }
+  .logo-word { font-size: 1.12rem; padding-left: 15px; }
+  .logo-word::before { width: 10px; }
+  .nav-me { gap: 5px; margin-left: auto; flex: none; }
+  .me-sub { display: none; }
+  .me-name { max-width: 64px; font-size: .9rem; }
+  .nav-me .me.me-pill { padding: 2px 8px 2px 2px; gap: 5px; }
+  .nav-me .me.me-pill .me-initial, .nav-me .me.me-pill .me-avatar { width: 22px; height: 22px; font-size: 11px; }
+  .nav-me .wallet-pill { height: 26px; font-size: 12.5px; padding: 0 8px 0 4px; }
+  .chest-btn, .sound-btn { width: 26px; height: 26px; }
+  .chest-btn .chest-svg { width: 18px; height: 18px; }
+  .sound-btn svg { width: 16px; height: 16px; }
+}
+/* Petits téléphones : la pastille du profil garde seulement la photo pour que tout tienne sur une ligne */
+@media (max-width: 380px) { .nav-me .me.me-pill .me-text { display: none; } .nav-me .me.me-pill { padding: 2px; } }
+
+/* Porte-monnaie du haut, version compacte (Nicolas, 2026-12-05) : propositions A / B / C */
+.nav-me .wallet-pill { gap: 4px; font-size: 13px; letter-spacing: -.01em; }
+/* Choix B de Nicolas : pastille blanche, fin contour doré */
+.nav-me .wallet-pill { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1.5px #ffc81e; padding: 0 10px 0 4px; }
+.nav-me .wallet-pill::after { display: none; }
+/* Téléphone : pseudo, coffre, pièces et son exactement à la même hauteur */
+@media (max-width: 860px) {
+  .nav-me .me.me-pill, .nav-me .wallet-pill, .chest-btn, .sound-btn { height: 28px; box-sizing: border-box; }
+  .nav-me .me.me-pill { padding-top: 0; padding-bottom: 0; }
+  .chest-btn, .sound-btn { width: 28px; }
+}
+/* Coffre ouvert : le couvercle ne doit jamais être coupé ; le gain passe dans le titre (Nicolas, 2026-12-05) */
+.chest-svg { overflow: visible; }
+.loy-chest.burst { margin-top: 10px; }
+.loy-won { display: inline-flex; align-items: center; gap: 8px; color: #e08a00; animation: winUp .45s both; }
+
+/* Boutique sobre (Nicolas, 2026-12-05) : pièces comme le porte-monnaie du haut, minuteurs discrets */
+.page-head.shop-top .wallet-big { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1.5px #ffc81e; font: 800 15px var(--font-body, inherit); height: 32px; padding: 0 12px 0 5px; gap: 6px; margin-top: 0; }
+.page-head.shop-top .wallet-big::after { display: none; }
+.timers { gap: 6px; margin: 2px 0 8px; }
+.timers .timer, .timers .tshop-count { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-2); color: var(--muted); border: 0; border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 600; box-shadow: none; }
+.timers .timer svg { color: #ff2d55; flex: none; }
+.timers .timer b, .timers .tshop-count b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* Porte-monnaie du haut : nombre bien centré dans la pastille */
+.nav-me .wallet-pill { padding: 0 9px 0 3px; gap: 5px; justify-content: center; }
+.nav-me .wallet-pill .wnum { top: 0; line-height: 1; }
+.timers .tshop-count { gap: 0; }
+/* Porte-monnaies : même espace à gauche et à droite du nombre, nombre centré en hauteur (Nicolas, 2026-12-05) */
+.nav-me .wallet-pill, .page-head.shop-top .wallet-big { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.nav-me .wallet-pill { padding: 0 8px 0 4px; gap: 6px; }
+.page-head.shop-top .wallet-big { padding: 0 11px 0 6px; gap: 7px; }
+.nav-me .wallet-pill .wnum, .page-head.shop-top .wallet-big .wnum { display: block; top: 0; line-height: 1; padding-top: 1px; }
+.nav-me .wallet-pill { padding: 0 7px 0 6px; gap: 8px; }
+.page-head.shop-top .wallet-big { padding: 0 10px 0 8px; gap: 10px; }
+
+/* Minuteur à côté du titre de chaque rayon (Nicolas, 2026-12-05) */
+.shop-title .timer { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; margin-left: 8px; background: var(--bg-2); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: 600 13px/1.2 var(--font-body); font-style: normal; letter-spacing: 0; }
+.shop-title .timer svg { color: #ff2d55; flex: none; }
+.shop-title .timer b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+.shop-title small { display: block; margin: 4px 0 0; }
+
+/* Prix et bouton d'achat au style du porte-monnaie : blanc, fin contour doré (Nicolas, 2026-12-05) */
+.price-pill, .shop-confirm .buy, .tfoot .buy { background: #fff; color: var(--text); box-shadow: inset 0 0 0 1.5px #ffc81e; font-family: var(--font-body); font-weight: 800; font-style: normal; }
+.buy-pill:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px #ffb000, 0 3px 8px rgba(255, 184, 31, .3); }
+.buy-pill.on { box-shadow: inset 0 0 0 2px #ffb000, 0 0 0 3px rgba(255, 200, 30, .25); }
+.buy-pill.poor, .buy-pill:disabled { filter: none; opacity: .5; box-shadow: inset 0 0 0 1.5px var(--line); }
+.shop-confirm .buy, .tfoot .buy { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; font-size: 14px; }
+.shop-confirm .buy:active, .tfoot .buy:active { transform: translateY(1px); box-shadow: inset 0 0 0 2px #ffb000; }
+.shop-confirm .buy:not(:disabled):hover, .tfoot .buy:not(:disabled):hover { box-shadow: inset 0 0 0 2px #ffb000, 0 3px 8px rgba(255, 184, 31, .3); }
+/* Étiquettes Possédée / Nouveau plus petites, pour ne pas cacher la bannière */
+.own-tag { top: 16px; right: 16px; font-size: 8px; padding: 1px 5px; border-radius: 4px; letter-spacing: .04em; }
+.own-tag.no { box-shadow: 0 0 6px rgba(255, 46, 126, .45); }
+.tplate-tag { top: 5px; right: 5px; font-size: 8px; padding: 1px 5px; border-radius: 4px; }
+.tplate-tag.new { box-shadow: 0 0 6px rgba(255, 46, 126, .45); }
+.tplate-tag.lockd { font-size: 9.5px; }
+.shop-confirm .btn-ghost, .tfoot .confirm .btn { height: 32px; padding: 0 14px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1.5px var(--line); border: 0; color: var(--muted); background: #fff; }
+
+/* ===== Boutique « cartes à collectionner » (choix B de Nicolas, 2026-12-05) =====
+   Cadre épais à la couleur de la rareté, bannière en haut avec le nom écrit dessus, bas blanc qui remplit la carte.
+   Épique et légendaire : reflet brillant qui passe. */
+.shop-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 30px 0 14px; }
+.shop-title .timer { margin-left: 0; }
+.shop-tabs { max-width: 360px; }
+.shop-tabs button { padding: 9px 10px; font-size: .95rem; }
+/* Onglets choix B (Nicolas, 2026-12-05) : fond blanc, onglet actif = texte rouge + trait rouge, icônes simples. */
+.shop-tabs { background: none; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; padding: 0; gap: 0; }
+.shop-tabs button { border-radius: 0; color: var(--muted); }
+.shop-tabs button[aria-selected='true'] { color: #ff2d55; background: none; box-shadow: inset 0 -4px 0 #ff2d55; }
+.st-ico { width: 18px; height: 18px; border: 0; border-radius: 0; box-shadow: none; background: currentColor;
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.st-banner { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='M3 15l5-4 4 3 3-2 6 4'/%3E%3C/svg%3E"); background: currentColor; }
+.st-title { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='12' rx='2'/%3E%3Cpath d='M8 11h8M8 14h5'/%3E%3C/svg%3E"); height: 18px; border: 0; box-shadow: none; }
+.shop-card { display: flex; flex-direction: column; gap: 0; padding: 4px; border: 0; border-radius: 18px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--rc) 80%, #fff), var(--rc) 45%, color-mix(in srgb, var(--rc) 65%, #000));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--rc) 28%, transparent); }
+.shop-card.owned { border: 0; }
+.shop-card.r-legendaire { background: linear-gradient(160deg, #fff1a8, #ffb300 40%, #ff7a00 70%, #ffd84a); box-shadow: 0 10px 26px rgba(255, 150, 0, .35); }
+.shop-card.r-mythique { background: linear-gradient(160deg, #ff2bd6, #7c5cff, #00d4ff, #39ff14, #ffd84a); box-shadow: 0 10px 28px rgba(124, 92, 255, .4); }
+.shop-card.r-epique::before, .shop-card.r-legendaire::before, .shop-card.r-mythique::before { content: ''; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; z-index: 4; mix-blend-mode: overlay;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .55) 45%, transparent 60%); background-size: 250% 100%; animation: scFoil 3.5s linear infinite; }
+@keyframes scFoil { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .shop-card::before { animation: none !important; display: none; } }
+.sc-art { position: relative; border-radius: 14px 14px 0 0; overflow: hidden; }
+.shop-card .sc-art .bn { display: block; height: 130px; border-radius: 0; margin: 0; }
+.shop-card.featured .sc-art .bn { height: 210px; }
+.shop-card.owned .bn { filter: none; }
+.sc-art .shop-h { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0; padding: 22px 12px 9px; color: #fff; font-size: 1rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .65)); text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.shop-card.featured .sc-art .shop-h { font-size: 1.25rem; padding-bottom: 12px; }
+.shop-card .shop-info, .shop-card .cond, .shop-card .miss, .shop-card .shop-confirm { background: #fff; margin: 0; padding: 10px 12px; }
+.shop-card .shop-info { min-height: 52px; box-sizing: border-box; }
+.shop-card .cond, .shop-card .miss { padding-top: 0; }
+.shop-card .shop-confirm { padding-top: 0; }
+.shop-card > :last-child { flex: 1; border-radius: 0 0 14px 14px; }
+.shop-card .rar-chip { background: none !important; color: var(--rc) !important; padding: 0; font-size: 11px; letter-spacing: .1em; box-shadow: none; }
+.shop-card.r-commun .rar-chip { color: #6b7488 !important; }
+.shop-card.r-legendaire .rar-chip { color: #e98500 !important; }
+.shop-card.r-mythique .rar-chip { background: linear-gradient(90deg, #ff2bd6, #7c5cff, #00b8ff) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; }
+.shop-card .own-tag { top: 12px; right: 12px; }
+.shop-owned { font-size: 12px; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.shop-owned::before { content: '✓ '; }
+@media (max-width: 640px) {
+  .shop-card .sc-art .bn { height: 110px; }
+  .shop-card.featured .sc-art .bn { height: 170px; }
+  .shop-card .shop-info { padding: 8px 10px; min-height: 46px; }
+}
+
+/* Titres de la boutique, même famille : cadre aux couleurs de la coupe */
+.tshop .tcard { padding: 4px; gap: 0; border-radius: 18px; display: flex; flex-direction: column;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 80%, #fff), var(--c1) 45%, color-mix(in srgb, var(--c2, var(--c1)) 70%, #000));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--c1) 25%, transparent); }
+.tshop .tcard.ready { box-shadow: 0 10px 26px color-mix(in srgb, var(--c1) 45%, transparent); }
+.tshop .tcard.lock { background: linear-gradient(160deg, #c9ced9, #9aa2b4); box-shadow: none; }
+.tshop .tplate { border-radius: 14px 14px 0 0; }
+.tshop .tplate-rar { display: none; }
+.tshop .tfoot { background: #fff; margin: 0; padding: 8px 12px; border-radius: 0 0 14px 14px; flex: 1; min-height: 52px; box-sizing: border-box; }
+.tshop .tcard:has(.miss) .tfoot { border-radius: 0; }
+.tshop .tcard .miss { background: #fff; margin: 0; padding: 0 12px 10px; border-radius: 0 0 14px 14px; }
+.tshop .tdone { font-size: 12px; }
+.tshop .tdone::before { content: '✓ '; }
+@media (max-width: 640px) { .shop-grid .shop-owned { font-size: 0; } .shop-grid .shop-owned::before { content: '✓ À toi'; font-size: 12px; } }
+/* Porte-monnaie centré sur la hauteur des lettres de « Boutique » (et pas sur la boîte du titre) */
+.page-head.shop-top .wallet-big { position: relative; top: -1px; }
+@media (max-width: 640px) { .page-head.shop-top .wallet-big { top: -1px; } }
+/* Titres en boutique : tous communs → cadre gris des communes (la couleur du cadre = la rareté, comme les bannières).
+   Les couleurs de la coupe restent dans la plaque. */
+.tshop .tcard { --c1f: #8a93a8; background: linear-gradient(160deg, color-mix(in srgb, var(--c1f) 80%, #fff), var(--c1f) 45%, color-mix(in srgb, var(--c1f) 65%, #000)); box-shadow: 0 10px 24px color-mix(in srgb, var(--c1f) 28%, transparent); }
+.tshop .tcard.ready { box-shadow: 0 10px 24px color-mix(in srgb, var(--c1f) 28%, transparent); }
+.tshop .tcard.r-rare { --c1f: #2f7bff; } .tshop .tcard.r-epique { --c1f: #a24bff; } .tshop .tcard.r-legendaire { --c1f: #f5a400; }
+/* Recadrage de la photo de preuve sur l'écran */
+.crop-modal { position: fixed; inset: 0; z-index: 1000; background: rgba(10, 12, 30, .78); display: flex; align-items: center; justify-content: center; padding: 12px; }
+.crop-card { background: #fff; border-radius: 16px; padding: 14px; width: min(100%, 760px); max-height: 100%; overflow: auto; }
+.crop-title { margin: 0 0 10px; font-weight: 800; text-align: center; }
+.crop-stage { position: relative; width: 100%; margin: 0 auto; touch-action: none; user-select: none; border-radius: 8px; overflow: visible; }
+.crop-stage img { display: block; width: 100%; height: 100%; object-fit: fill; border-radius: 8px; pointer-events: none; }
+.crop-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.crop-handle { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: #fff; border: 3px solid #ff2d55; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); padding: 0; cursor: grab; touch-action: none; }
+.crop-handle:active { cursor: grabbing; transform: scale(1.15); }
+.crop-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.crop-cancel { background: none; border: 0; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; padding: 10px; }
+/* Lecture du temps sur la photo de preuve */
+.photo-check { margin: 6px 0 10px; padding: 8px 12px; border-radius: 10px; font-size: .92rem; font-weight: 700; }
+.photo-check.wait { background: #f3f4f8; color: var(--muted); font-weight: 600; }
+.photo-check.ok { background: #e6faef; color: #11834a; }
+.photo-check.warn { background: #fff4e0; color: #a35a00; border: 1px solid #ffc46b; }
+.photo-check.warn .crop-cancel { color: #a35a00; font-weight: 800; padding: 0 0 0 8px; }
+/* Boutons du recadrage : empilés, même largeur, bien centrés (Nicolas) */
+.crop-actions { flex-direction: column; align-items: stretch; width: min(100%, 360px); margin: 14px auto 0; gap: 10px; }
+.crop-actions .btn { width: 100%; }
+.crop-actions .crop-cancel { align-self: center; padding: 4px 10px; }
+/* Écran de fin : le rang dans la médaille au lieu de l'étoile (Nicolas) */
+.medal-big .medal-rank { font-family: var(--font-display); font-style: italic; font-weight: 900; font-size: 64px; line-height: 1; color: rgba(0, 0, 0, .55); letter-spacing: -.03em; display: flex; align-items: baseline; }
+.medal-big .medal-rank small { font-size: .45em; margin-right: 2px; }
+
+/* JETON DE COURSE (choix G de Nicolas, 2026-12-05) : remplace la pièce dorée partout (porte-monnaie, prix, gains). */
+.coin { border-radius: 0 !important; box-shadow: none !important; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%204l25%2014.5v29L32%2062%207%2047.5v-29z%22%20fill%3D%22%23c4103a%22%2F%3E%3Cpath%20d%3D%22M32%202l25%2014.5v29L32%2060%207%2045.5v-29z%22%20fill%3D%22%23ff2d55%22%2F%3E%3Cpath%20d%3D%22M32%202l25%2014.5v6L32%208%207%2022.5v-6z%22%20fill%3D%22%23ff6f8a%22%2F%3E%3Cpath%20d%3D%22M32%208.5l19.5%2011.3v22.4L32%2053.5%2012.5%2042.2V19.8z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%222%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225.2%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M15.5%2039l4-15%206%209%2010-9-4%2015%22%2F%3E%3Cpath%20d%3D%22M42%2024l-4%2015M51%2024l-10%207.5%206.5%207.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / contain no-repeat !important; vertical-align: middle; }
+.nav-me .wallet-pill, .page-head.shop-top .wallet-big, .price-pill, .shop-confirm .buy, .tfoot .buy { box-shadow: inset 0 0 0 1.5px rgba(255, 45, 85, .45); }
+.nav-me .wallet-pill .coin { width: 17px; height: 17px; }
+.page-head.shop-top .wallet-big .coin { width: 20px !important; height: 20px !important; }
+.price-pill .coin { width: 17px !important; height: 17px !important; }
+/* Porte-monnaie resserré autour du jeton (Nicolas, 2026-12-05 : trop d'espace blanc). */
+.nav-me .wallet-pill { gap: 4px; padding: 0 9px 0 5px; }
+.page-head.shop-top .wallet-big { gap: 6px; padding: 0 12px 0 7px; }
+/* Après un achat : vague de lumière qui passe 3 fois sur la pastille de profil (Nicolas, 2026-12-05). */
+.me-pill { position: relative; overflow: hidden; }
+.nav-me .me.me-pill.wave, .me-pill.wave { box-shadow: 0 0 0 2px #ff2d55, 0 0 18px rgba(255, 45, 85, .55) !important; }
+.me-pill.wave::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 55%; pointer-events: none; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), rgba(255, 45, 85, .35), transparent); animation: meWave 1.2s ease-in-out 3; }
+@keyframes meWave { from { left: -60%; } to { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .me-pill.wave::after { animation: none; display: none; } }
+/* Bouton « Équiper maintenant » juste après l'achat */
+.equip-now { padding: 8px 10px 10px; display: flex; justify-content: center; }
+.shop-card .equip-now { background: #fff; border-radius: 0 0 14px 14px; margin-top: -2px; }
+.equip-btn { white-space: nowrap; border: 0; border-radius: 999px; padding: 8px 14px; font: italic 900 13.5px var(--font-display); color: #fff; background: #ff2d55; box-shadow: 0 4px 12px rgba(255, 45, 85, .35); cursor: pointer; }
+.equip-done { font-weight: 800; font-size: 14px; color: #0b7a55; }
+@media (max-width: 640px) { .shop-grid .eq-long { display: none; } }
+
+/* Pseudos longs (Nicolas, 2026-12-05) : 14 caractères maximum, et rien ne déborde jamais.
+   - Classements : le pseudo est coupé avec « … » pour que le temps reste toujours visible (pseudo entier au survol).
+   - Barre du haut : la pastille rétrécit avec « … » au lieu de faire passer la barre sur deux lignes.
+   - Profil : pseudo toujours entier, la police rétrécit toute seule pour les pseudos longs. */
+.table td:has(> .player-link) { max-width: 0; width: 100%; }
+.table td > .player-link { display: flex; max-width: 100%; }
+.player-link .pseudo { min-width: 0; }
+.me-name { display: block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-text { min-width: 0; }
+.nav-me .me.me-pill { min-width: 0; }
+@media (max-width: 860px) {
+  .nav-me { flex: 1 1 0; min-width: 0; justify-content: flex-end; }
+  .nav-me > * { flex: none; }
+  .nav-me > .me.me-pill { flex: 0 1 auto; }
+  .me-name { max-width: 110px; }
+}
+.hp-name { font-size: min(1em, max(.95rem, calc((100vw - 245px) / (var(--len) * .62)))); overflow-wrap: anywhere; word-break: break-word; min-width: 0; max-width: 100%; }
+.record-who { min-width: 0; }
+.record-who > .player-link { display: flex; max-width: 100%; }
+@media (min-width: 521px) { .record-who { max-width: 150px; } }
+@media (max-width: 860px) {
+  .nav-me > .me { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.hp-who h1 { max-width: 100%; min-width: 0; }
+.hp-who { grid-template-columns: minmax(0, 1fr); }
+.hp-who .hp-title { font-size: min(1.1rem, max(.72rem, calc((100vw - 215px) / (var(--n, 12) * .6)))); white-space: normal; }
+.nav-me .me .me-initial, .nav-me .me .me-avatar { flex: none; }
+.me-name { text-overflow: clip; }
+.me-text { overflow: hidden; }
+.me-name.cut { -webkit-mask-image: linear-gradient(to right, #000 60%, transparent); mask-image: linear-gradient(to right, #000 60%, transparent); }
+
+/* Classements en noir/rouge/rose, assortis au bandeau d'accueil (Nicolas, 2026-12-05).
+   Seuls les bandeaux de titre sont sombres (fine bande), les tableaux restent blancs. */
+.card-band .card-head { background: linear-gradient(90deg, #0b0b12 0%, #5a0a1e 38%, #ff2d55 78%, #ff4fa0 100%); }
+.card-band.band-warm .card-head { background: linear-gradient(90deg, #ff4fa0 0%, #ff2d55 22%, #5a0a1e 62%, #0b0b12 100%); }
+.tab-temps[aria-selected='true'] { background: #14141c; }
+.tab-records[aria-selected='true'] { background: #ff2d55; }
+.tab-medailles[aria-selected='true'] { background: #ff4fa0; }
+.tab[aria-selected='true'] { box-shadow: 0 4px 12px rgba(255, 45, 85, .25); }
+.rank.top10 { color: #ff2d55; background: color-mix(in srgb, #ff2d55 9%, transparent); }
+.table tr.is-me { background: color-mix(in srgb, #ff4fa0 14%, transparent); }
+.nav a.active { color: #ff2d55; background: color-mix(in srgb, #ff2d55 9%, transparent); }
+
+/* ==========================================================================
+   Style « Rouge et noir » (choix A de Nicolas, 2026-12-05) : une seule couleur
+   principale (le rouge du logo), du noir pour le reste, boutons plats.
+   Les couleurs vives restent réservées aux médailles, raretés et coupes.
+   ========================================================================== */
+:root { --blue: #ff2d55; --accent: #ff2d55; --ink-btn: #0b0b12; }
+/* Haut de page : fin trait rouge au lieu de la bande arc-en-ciel */
+.topbar::before { height: 0; }
+.topbar { border-bottom: 2px solid #ff2d55; }
+/* Boutons plats, sans épaisseur « jouet » */
+.btn-primary, .btn-hot { background: #ff2d55; color: #fff; box-shadow: 0 6px 16px rgba(255, 45, 85, .22); }
+.btn-primary:active, .btn-hot:active { box-shadow: 0 2px 8px rgba(255, 45, 85, .25); transform: translateY(1px); }
+.btn-primary:hover, .btn-hot:hover { filter: none; background: #f01d47; }
+.btn-ghost { border: 1.5px solid #0b0b12; color: #0b0b12; }
+.btn-ghost:hover { background: #0b0b12; color: #fff; }
+.btn-small { background: #0b0b12; }
+/* Étapes « Comment ça marche » : grand chiffre rouge penché, sans carré de couleur */
+.steps li::before { width: auto; height: auto; margin-bottom: 6px; background: none; color: #ff2d55; font-size: 2rem; font-style: italic; font-weight: 900; line-height: 1; display: block; place-items: initial; border-radius: 0; }
+/* Petits losanges devant les titres de cartes : tous rouges */
+.card-head h2::before { background: #ff2d55; }
+/* Chiffres clés : même couleur pour tous */
+.stat-row .stat, .stat-row .stat:nth-child(n) { --c: #ff2d55; border-top-width: 3px; }
+.hero:not(.hero-gp)::before, .hero:not(.hero-gp)::after { display: none; }
+/* Avatar à initiale : rouge, sans ombre jaune */
+.avatar { background: #ff2d55; box-shadow: none; }
+.hp-avatar { background: conic-gradient(from var(--ang), #ff2d55, #ff4fa0, #0b0b12, #ff2d55); }
+.badge.on { border-color: #ff2d55; }
+/* Bas de page : blanc avec un fin trait gris, boutons réseaux en gris */
+.footer { background: #fff; border-top: 1px solid var(--line); }
+.pill.yt, .pill.tw, .pill.dc { border-color: transparent; background: #f2f2f5; color: #0b0b12; font-weight: 700; }
+.pill.yt::before, .pill.tw::before, .pill.dc::before { content: ''; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; }
+.pill.yt::before { background: #ff0033; } .pill.tw::before { background: #9146ff; } .pill.dc::before { background: #5865f2; }
+.pill.yt:hover, .pill.tw:hover, .pill.dc:hover { background: #0b0b12; color: #fff; }
+/* Petits restes de bleu (retours testeurs, glisser des exploits) */
+.tp-kinds button.on { border-color: #ff2d55; background: #ffeef2; color: #d61f45; }
+.tp-card textarea:focus { border-color: #ff2d55; }
+.fb-kind.idee { background: #ffeef2; color: #d61f45; }
+/* Bandeau d'accueil au même style : plus de route arrondie ni de jaune, boutons plats */
+.hero-gp { padding-bottom: 34px; border-bottom: 3px solid #ff2d55; }
+.hero-gp::before { display: none; }
+.hero-gp .eyebrow { color: rgba(255, 255, 255, .75); letter-spacing: .14em; }
+.hero-gp .btn-hot, .hero-gp .btn-primary { box-shadow: 0 8px 24px rgba(255, 45, 85, .45); }
+.hero-gp .btn-ghost { border-width: 1.5px; }
+.hero-gp .btn-ghost:hover { background: #fff; color: #0b0b12; }
+/* Bandeaux des classements au style « Rouge et noir » : noir avec un trait rouge, comme le bandeau d'accueil ; plus de rose */
+.card-band .card-head, .card-band.band-warm .card-head { background: #0b0b12; border-bottom: 3px solid #ff2d55; }
+.tab-temps[aria-selected='true'], .tab-records[aria-selected='true'], .tab-medailles[aria-selected='true'] { background: #ff2d55; }
+.tab[aria-selected='true'] { box-shadow: 0 6px 16px rgba(255, 45, 85, .22); }
+.tab:hover { border-color: #0b0b12; color: #0b0b12; }
+.table tr.is-me { background: #fff0f3; }
+
+/* ==========================================================================
+   Finitions « pro » (2026-12-05) : mêmes couleurs, mais coins plus droits,
+   ombres sobres, chiffres plus élégants, places simples, plus d'emoji,
+   lignes de tableau régulières. Tout est sous html.pro (interrupteur Avant/Après
+   dans l'aperçu ; toujours actif sur le vrai site).
+   ========================================================================== */
+.ba-switch { display: inline-flex; margin-left: 10px; vertical-align: middle; background: rgba(0, 0, 0, .18); border-radius: 8px; padding: 2px; }
+.ba-switch button { border: 0; background: none; color: #fff; font: inherit; font-size: .8rem; font-weight: 800; padding: 2px 10px; border-radius: 6px; cursor: pointer; }
+.ba-switch button[aria-pressed='true'] { background: #fff; color: #ff2d55; }
+
+/* 1. Coins moins ronds, partout pareils */
+html.pro { --radius: 12px; }
+.pro .btn, .pro .nav .nav-cta, .pro .buy { border-radius: 10px; }
+.pro .hero, .pro .hero-gp { border-radius: 20px; }
+.pro .card { border-radius: 12px; }
+.pro .course-card { border-radius: 10px; }
+/* 2. Ombres sobres : plus de halo rouge sous les boutons, cartes à plat avec un fin contour */
+.pro .card, .pro .steps li { box-shadow: none; }
+.pro .btn-primary, .pro .btn-hot, .pro .hero-gp .btn-primary, .pro .hero-gp .btn-hot, .pro .tab[aria-selected='true'] { box-shadow: none; }
+.pro .course-card:hover { transform: none; box-shadow: none; border-color: #0b0b12; }
+/* 3. Boutons : une seule écriture (droite, grasse), même dans le menu */
+.pro .btn, .pro .nav .nav-cta { font-family: var(--font-body); font-style: normal; font-weight: 700; letter-spacing: 0; }
+.pro .btn { padding: 11px 20px; }
+/* 4. Chiffres : la police du site en chiffres alignés, au lieu de la police « code » */
+.pro .mono { font-family: var(--font-body); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.pro .table .mono.strong { font-weight: 700; }
+/* 5. Places : chiffre simple ; seul le podium a un petit rond plat or / argent / bronze */
+.pro .rank { min-width: 26px; height: 26px; border-radius: 50%; padding: 0; font-weight: 700; font-size: .95rem; color: var(--muted); background: none; box-shadow: none; }
+.pro .rank.top10 { color: #0b0b12; background: none; }
+.pro .rank.gold { background: var(--gold); color: #3a2a00; box-shadow: none; }
+.pro .rank.silver { background: var(--silver); color: #1b2440; box-shadow: none; }
+.pro .rank.bronze { background: var(--bronze); color: #3b1a00; box-shadow: none; }
+/* 6. Onglets des classements : une barre grise, l'onglet choisi en rouge (même forme partout) */
+.pro .tabs[role='tablist'] { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; background: #f2f3f7; border-radius: 12px; }
+.pro .tabs[role='tablist'] .tab { border: 0; border-radius: 9px; background: none; padding: 9px 10px; font-size: .95rem; color: var(--muted); }
+.pro .tabs[role='tablist'] .tab:hover { color: #0b0b12; }
+.pro .tabs[role='tablist'] .tab[aria-selected='true'] { color: #fff; background: #ff2d55; }
+/* 7. Tableaux : lignes régulières, en-têtes discrets, date sur une seule ligne */
+.pro .table td { padding-top: 11px; padding-bottom: 11px; }
+.pro .table th { font-size: .7rem; font-weight: 600; letter-spacing: .06em; padding-top: 10px; padding-bottom: 10px; }
+.pro .table tbody tr:hover { background: #fafafb; }
+.pro .table tr.is-me, .pro .table tr.is-me:hover { background: #fff0f3; box-shadow: inset 3px 0 0 #ff2d55; }
+.pro .date-cell { white-space: nowrap; text-align: right; }
+/* 8. Plus d'emoji devant les coupes et le titre du circuit : un trait rouge à la place */
+.pro .cup-emoji { display: none; }
+.pro .cup-title { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; margin-top: 8px; }
+.pro .cup-title::before { content: ''; width: 4px; height: 1.1em; border-radius: 2px; background: #ff2d55; }
+/* 9. Médailles des circuits : pastille un peu plus lisible */
+.pro .course-medal { font-size: .78rem; }
+/* 10. Titres : même espace sous chaque titre de page */
+.pro .page-head { margin-bottom: 28px; }
+.pro .page-head h1, .pro .course-head h1 { margin-bottom: 8px; }
+.pro .eyebrow { font-style: normal; font-family: var(--font-body); font-weight: 800; letter-spacing: .12em; }
+/* 11. Bouton « ? » plus discret, surtout sur téléphone où il cachait les temps */
+.pro .tp-fab { width: 36px; height: 36px; font-size: 16px; box-shadow: 0 2px 8px rgba(13, 18, 48, .12); }
+@media (max-width: 640px) { .pro .tp-fab { opacity: .85; right: 10px; bottom: 10px; } }
+/* 12. Étapes « Comment ça marche » : cartes à plat sur fond gris très clair */
+.pro .steps li { background: #f7f7f9; border-color: transparent; }
+@media (max-width: 520px) { .pro .tabs[role='tablist'] .tab { padding: 9px 4px; font-size: .88rem; white-space: nowrap; overflow: visible; text-overflow: clip; } }
+
+/* Logo « Bloc rouge » (Nicolas, 2026-12-05) : plus de 3 traits, « MK » blanc dans une pastille rouge penchée. */
+.logo-word { padding-left: 0 !important; display: inline-flex; align-items: center; white-space: nowrap; }
+.logo-word::before { content: none !important; }
+.logo-mkb { display: inline-block; background: #ff2d55; color: #fff; padding: 0.08em 0.22em 0.1em 0.18em; margin-right: 0.12em; border-radius: 0.12em; transform: skewX(-12deg); }
+.logo-mkb > span { display: inline-block; transform: skewX(12deg); }
+
+/* Pastilles de notification (Nicolas, 2026-12-05) : point rouge sobre, comme celui du coffre. */
+.nav a, .nav-me .me.me-pill { position: relative; }
+.notif-dot { position: absolute; top: -2px; right: -2px; width: 11px; height: 11px; border-radius: 50%; background: #ff2d55; box-shadow: 0 0 0 2px #fff; pointer-events: none; z-index: 2; animation: notifPop .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+.notif-dot.notif-count { width: auto; height: 17px; min-width: 17px; padding: 0 4px; top: -4px; right: -4px; color: #fff; font: 700 10.5px/17px Rubik, system-ui, sans-serif; text-align: center; font-style: normal; }
+@keyframes notifPop { from { transform: scale(0); } }
+@media (max-width: 860px) { .nav a .notif-count { top: 0; right: 50%; transform: translateX(18px); animation: none; } }
+@media (prefers-reduced-motion: reduce) { .notif-dot { animation: none; } }
+/* La pastille de profil coupe ce qui dépasse (vague) : le point se pose sur le coin de la photo. */
+.nav-me .me.me-pill .notif-dot { top: 1px; right: auto; left: 25px; }
+@media (max-width: 860px) { .nav-me .me.me-pill .notif-dot { left: 20px; width: 9px; height: 9px; } }
+/* Exploits rangés par famille, fermées (Nicolas, 2026-12-06) + animations en pause hors de l'écran */
+.tr-fam { font-family: 'Rubik', sans-serif; font-weight: 900; font-style: italic; font-size: 17px; }
+.tr-rar .success-grid { padding-bottom: 4px; }
+.smd.off svg { animation-play-state: paused !important; }
+.sort-by { display: flex; align-items: center; gap: 6px; margin: 4px 0 12px; }
+.sort-by button { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 14px; font: inherit; font-size: 14px; font-weight: 800; color: var(--muted); cursor: pointer; }
+.sort-by button[aria-checked='true'] { border-color: #ff2d55; color: #ff2d55; }
+
 /* Téléphone (Nicolas, 2026-12-06) : la barre d'icônes descend en bas de l'écran, comme une appli. */
 @media (max-width: 860px) {
   .topbar { backdrop-filter: none; background: #fff; }
   .topbar-inner { padding-bottom: 8px; }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(13, 18, 48, .08); }
   .app { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
-  .tp-fab { bottom: calc(78px + env(safe-area-inset-bottom)); right: 12px; width: 38px; height: 38px; font-size: 18px; }
+  .tp-fab, .pro .tp-fab { opacity: 1; bottom: calc(78px + env(safe-area-inset-bottom)); right: 12px; width: 38px; height: 38px; font-size: 18px; }
   .daily-toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
   .app:has(.tp-fab) .footer { padding-bottom: 24px; }
 }

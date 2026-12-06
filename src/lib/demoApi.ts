@@ -5,7 +5,8 @@ import { compute, type RawPlayer, type RawTime } from './engine'
 import { PROOF_RANK, nextPseudoChange } from './rules'
 import { pseudoIsClean } from './pseudoFilter'
 import { ApiError, type Api, type Feedback, type Session } from './types'
-import { dailyCoins, REF_TIMES, timeCoins } from './medals'
+import { REF_TIMES, timeCoins } from './medals'
+import { chestCoins, loyaltyFromDays, shiftDay } from './loyalty'
 import { BANNER_BY_ID, BANNERS, DEFAULT_BANNER, MIN_COURSES, PRICE, shopItems, TITLE_PRICE, titleSlots } from './banners'
 
 function rng(seed: number) {
@@ -16,7 +17,7 @@ function rng(seed: number) {
 }
 
 const PSEUDOS = [
-  'Kaizo', 'LunaDrift', 'Mistral', 'Pistache', 'TurboTom', 'Zéphyr', 'Nébula', 'Clem_TT', 'Saphir', 'Oxygène',
+  'MaximeLeRapide', 'Kaizo', 'LunaDrift', 'Mistral', 'Pistache', 'TurboTom', 'Zéphyr', 'Nébula', 'Clem_TT', 'Saphir', 'Oxygène',
   'Riko', 'Volt', 'Mirabelle', 'Fennec', 'Gaspard', 'Inès_MK', 'Jojo74', 'Kestrel', 'Lilou', 'Marlou',
   'Nox', 'Orphée', 'Pixel', 'Quentin_R', 'Rafale', 'Sora', 'Tempête', 'Ulysse', 'Vega', 'Wally',
   'Xéna', 'Yuzu', 'Zorro_TT', 'Ambre', 'Bastos', 'Cobalt', 'Dédé', 'Éclipse', 'Flocon', 'Grenat',
@@ -88,8 +89,8 @@ export function createDemoApi(): Api {
     ['p29', { reason: 'Raccourci avec un glitch sur Plage Koopa, visible sur sa vidéo.', by: 'Volt', at: new Date(Date.now() - 2 * 3600_000).toISOString(), confirmed: false }],
   ])
   for (const id of bans.keys()) { const p = data.players.find((x) => x.id === id); if (p) p.banned = true }
-  // Porte-monnaie de démo : on part de 10 000 pièces pour pouvoir essayer la boutique.
-  const purse = { bonus: 10000, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], daily: 0,
+  // Porte-monnaie de démo : on part de 10 000 jetons pour pouvoir essayer la boutique.
+  const purse = { bonus: 10000, spent: 0, owned: [DEFAULT_BANNER] as string[], equipped: DEFAULT_BANNER, days: [] as string[], claimedDay: '', daily: 0,
     bought: [] as { bannerId: string; boughtAt: string }[], titles: [] as string[], claimed: new Set<string>(), title: null as string | null, showcase: [] as string[],
     events: {} as Record<string, Set<string>>, secrets: new Set<string>(), selfViews: 0, bannerChanges: 0 }
   const today = () => new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' })
@@ -104,7 +105,7 @@ export function createDemoApi(): Api {
       owned: [...purse.owned],
       equipped: purse.equipped,
       coursesPlayed: best.size,
-      streak: purse.days.length,
+      streak: loyaltyFromDays(purse.days, false, today()).streak,
       pendingVideos: tc.pendingVideos,
       played: [...best.keys()],
       titles: [...purse.titles],
@@ -209,7 +210,7 @@ export function createDemoApi(): Api {
           isAdmin: true,
           banned: false,
         })
-      // Aperçu : le compte de test arrive avec un temps sur les 48 circuits (médailles variées) pour tout essayer.
+      // Aperçu : le compte de test arrive avec un temps sur les 48 circuits (rangs variés) pour tout essayer.
       if (!existing) {
         const r = rng(7)
         COURSES.forEach((c, i) => {
@@ -255,12 +256,18 @@ export function createDemoApi(): Api {
     },
     async claimDaily() {
       if (!me()) return delay({ coins: 0, streak: 0 })
-      if (purse.days.includes(today())) return delay({ coins: 0, streak: purse.days.length })
-      purse.days.push(today())
-      const coins = dailyCoins(purse.days.length)
+      const l = loyaltyFromDays(purse.days, purse.claimedDay === today(), today())
+      if (l.claimedToday) return delay({ coins: 0, streak: l.streak })
+      purse.claimedDay = today()
+      const coins = chestCoins(l.streak, l.totalDays)
       purse.daily += coins
       notify()
-      return delay({ coins, streak: purse.days.length })
+      return delay({ coins, streak: l.streak })
+    },
+    async getLoyalty() {
+      if (!me()) return delay(null)
+      if (!purse.days.includes(today())) purse.days.push(today())
+      return delay(loyaltyFromDays(purse.days, purse.claimedDay === today(), today()))
     },
     async buyBanner(id) {
       const b = BANNER_BY_ID[id]
@@ -270,7 +277,7 @@ export function createDemoApi(): Api {
       const w = wallet()
       if (w.owned.includes(id)) throw new ApiError('Tu as déjà cette bannière.')
       if (w.coursesPlayed < MIN_COURSES[b.rar]) throw new ApiError(`Il faut un temps sur ${MIN_COURSES[b.rar]} circuits pour l’acheter.`)
-      if (w.coins < PRICE[b.rar]) throw new ApiError('Pas assez de pièces.')
+      if (w.coins < PRICE[b.rar]) throw new ApiError('Pas assez de jetons.')
       purse.spent += PRICE[b.rar]
       purse.owned.push(id)
       purse.bought.push({ bannerId: id, boughtAt: new Date().toISOString() })
@@ -283,7 +290,7 @@ export function createDemoApi(): Api {
       const w = wallet()
       if (w.titles.includes(courseId)) throw new ApiError('Tu as déjà ce titre.')
       if (!w.played.includes(courseId)) throw new ApiError('Poste d’abord un temps sur ce circuit.')
-      if (w.coins < TITLE_PRICE) throw new ApiError('Pas assez de pièces.')
+      if (w.coins < TITLE_PRICE) throw new ApiError('Pas assez de jetons.')
       purse.spent += TITLE_PRICE
       purse.titles.push(courseId)
       notify()
@@ -323,7 +330,7 @@ export function createDemoApi(): Api {
       }
       // Les faux joueurs : un peu de fidélité et un titre au hasard (le site ne montre que ce qui est vraiment débloqué).
       const i = Number(id.slice(1))
-      const titleChoices = ['t:Empereur', 't:Champion', 't:Virtuose', 't:Le Métronome', 'c:' + (times[0]?.courseId ?? ''), 't:Touche-à-tout', 't:Rookie']
+      const titleChoices = ['t:Empereur', 't:Champion', 't:Titan', 't:Élite', 'c:' + (times[0]?.courseId ?? ''), 't:Outsider', 't:Prétendant']
       return delay({
         times, purchases: [], visitDays: 20 + ((i * 37) % 90), bestStreak: 5 + ((i * 13) % 40), bestWeekStreak: 3 + ((i * 7) % 20),
         maxCoins: 300 + ((i * 211) % 4000), events: {}, secrets: [], titles: times[0] ? [times[0].courseId] : [],
@@ -445,7 +452,7 @@ export function createDemoApi(): Api {
     },
   }
 
-  // Aperçu (demande de Nicolas, 2026-12-04) : on arrive déjà connecté en tant que Nyko, avec beaucoup de pièces,
+  // Aperçu (demande de Nicolas, 2026-12-04) : on arrive déjà connecté en tant que Nyko, avec beaucoup de jetons,
   // un temps sur les 48 circuits, une partie des bannières et des titres, et une série de visites.
   // Le reste de la boutique reste à acheter pour pouvoir tester. « Se déconnecter » marche toujours.
   session = { userId: ME, email: null, profile: null }
@@ -461,7 +468,8 @@ export function createDemoApi(): Api {
   COURSES.filter((_, i) => i % 3 === 0).forEach((c) => { purse.titles.push(c.id); purse.spent += TITLE_PRICE })
   purse.title = 'c:peach-stadium'
   if (!purse.titles.includes('peach-stadium')) purse.titles.push('peach-stadium')
-  for (let i = 9; i >= 0; i--) purse.days.push(new Date(Date.now() - i * 86400000).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }))
+  // Aperçu : 29 jours de visite avant aujourd'hui, série de 6 jours, coffre du jour pas encore ouvert (le 7e jour et le palier des 30 jours tombent ensemble).
+  for (let i = 30; i >= 1; i--) if (i !== 7) purse.days.push(shiftDay(today(), -i))
   purse.daily = 150
   ;['chez-nyko', 'egare', 'coucou'].forEach((k) => purse.secrets.add(k))
   purse.showcase = ['coucou', 'premier-or', 'semaine']

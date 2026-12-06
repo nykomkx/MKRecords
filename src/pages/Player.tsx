@@ -13,6 +13,7 @@ import { formatDate, formatTime } from '../lib/rules'
 import { medalFor } from '../lib/medals'
 import { BANNERS } from '../lib/banners'
 import { BannerCollection } from './Collection'
+import { play } from '../lib/sound'
 
 const STATUS: Record<string, string> = { approved: 'Validé', pending: 'En vérification', rejected: 'Refusé' }
 type Tab = 'temps' | 'succes' | 'titres' | 'bannieres'
@@ -39,14 +40,14 @@ export default function Player() {
     [progress, d, id, allEntries, rankings],
   )
 
-  // Pièces des succès : encaissées quand le joueur regarde son propre profil (une seule fois par succès).
+  // Jetons des succès : encaissées quand le joueur regarde son propre profil (une seule fois par succès).
   const { wallet, refreshWallet } = useWallet()
   const [gain, setGain] = useState(0)
   useEffect(() => {
     if (!unlocks || !session?.profile || session.profile.id !== id) return
     let alive = true
     api.claimSuccesses([...unlocks.successes]).then((n) => {
-      if (alive && n > 0) { setGain(n); void refreshWallet(); setTimeout(() => alive && setGain(0), 6000) }
+      if (alive && n > 0) { setGain(n); play('exploit'); void refreshWallet(); setTimeout(() => alive && setGain(0), 6000) }
     }).catch(() => {})
     return () => { alive = false }
   }, [unlocks, session?.profile, id, refreshWallet])
@@ -76,26 +77,29 @@ export default function Player() {
   const tTotal = pos('temps')
   const isMe = session?.userId === player.id
   const nRecords = entries.filter((e) => e.rank === 1).length
-  const nDiamants = entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length
+  const medalPts = entries.reduce((a, e) => a + medalFor(e.courseId, e.timeMs).value, 0)
   const sorted = [...entries].sort((a, b) => a.rank - b.rank || a.courseId.localeCompare(b.courseId))
   const title = progress && unlocks ? shownTitle(progress, unlocks) : null
   const showcase = progress && unlocks ? shownShowcase(progress, unlocks) : []
   const pct = progress && unlocks ? completion(progress, unlocks) : null
   const rank = tTotal ? { n: tTotal.position, label: 'Place au classement temps total' }
-    : pos('medailles') ? { n: pos('medailles')!.position, label: 'Place au classement des médailles' } : null
+    : pos('medailles') ? { n: pos('medailles')!.position, label: 'Place au classement des rangs' } : null
 
   const wear = async (tid: string | null) => {
     await api.setTitle(tid)
+    play(tid ? 'title' : 'remove')
     prog.reload()
   }
   const setCase = async (ids: string[]) => {
+    const before = progress?.showcase.length ?? 0
     await api.setShowcase(ids)
+    play(ids.length > before ? 'title' : ids.length < before ? 'remove' : 'tab')
     prog.reload()
   }
 
   return (
     <>
-      {gain > 0 && <div className="daily-toast" role="status"><span className="coin" /> <span><b>+{gain} pièces</b> · exploits débloqués</span></div>}
+      {gain > 0 && <div className="daily-toast" role="status"><span className="coin" /> <span><b>+{gain} jetons</b> · exploits débloqués</span></div>}
       <section className="pcard">
         <div className={`hero-profile${showcase.length ? ' has-case' : ''}`}>
           <Banner id={isMe && wallet?.equipped ? wallet.equipped : player.bannerId} className="hp-banner" />
@@ -106,7 +110,7 @@ export default function Player() {
             </div>
             <div className="hp-who">
               <h1>
-                {player.pseudo}
+                <span className="hp-name" style={{ ['--len' as string]: Math.max(player.pseudo.length, 6) }}>{player.pseudo}</span>
                 {rank && <span className="hp-rank" title={rank.label}>#{rank.n}</span>}
                 <Champi spot="profil" />
               </h1>
@@ -122,7 +126,7 @@ export default function Player() {
           <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total<small>{tTotal ? formatTotal(tTotal.totalMs) : `${entries.length}/48 circuits`}</small></span></div>
           {/* Les 3 classements au même format : la place en gros, le détail en petit (Nicolas, 2026-12-04). */}
           <div className={pos('records')?.position === 1 ? 'top1' : ''}><b>{pos('records') ? `#${pos('records')!.position}` : '–'}</b><span>Records<small>{nRecords} record{nRecords > 1 ? 's' : ''}</small></span></div>
-          <div className={pos('medailles')?.position === 1 ? 'top1' : ''}><b>{pos('medailles') ? `#${pos('medailles')!.position}` : '–'}</b><span>Médailles<small>{nDiamants} Diamant{nDiamants > 1 ? 's' : ''}</small></span></div>
+          <div className={pos('medailles')?.position === 1 ? 'top1' : ''}><b>{pos('medailles') ? `#${pos('medailles')!.position}` : '–'}</b><span>Rangs<small>{medalPts} point{medalPts > 1 ? 's' : ''}</small></span></div>
           <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Exploits cachés : bonus</small> : null}</span></div>
         </div>
         <div className="pmeta">
@@ -130,7 +134,6 @@ export default function Player() {
           <span className="pmeta-links">
             {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>}
             {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
-            {player.mkcUrl && <a href={player.mkcUrl} target="_blank" rel="noreferrer" className="pill">MK Central</a>}
             {/* Plus de doublons avec les onglets Exploits/Titres (Nicolas, 2026-12-04) : seulement ce qui n'est pas dans les onglets. */}
             {isMe && <Link to="/mon-profil" className="pill">Paramètres</Link>}
             {isMe && <button className="pill pill-quiet" onClick={() => api.signOut()}>Se déconnecter</button>}
@@ -165,7 +168,7 @@ export default function Player() {
                     <th>Circuit</th>
                     <th className="num">Place</th>
                     <th className="num">Temps</th>
-                    <th className="num"><span className="mc-long">Médaille</span></th>
+                    <th className="num"><span className="mc-long">Rang</span></th>
                   </tr>
                 </thead>
                 <tbody>
