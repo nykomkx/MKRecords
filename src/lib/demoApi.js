@@ -356,7 +356,7 @@ export function createDemoApi() {
             }
             // Les faux joueurs : un peu de fidélité et un titre au hasard (le site ne montre que ce qui est vraiment débloqué).
             const i = Number(id.slice(1));
-            const titleChoices = ['t:Empereur', 't:Champion', 't:Virtuose', 't:Le Métronome', 'c:' + (times[0]?.courseId ?? ''), 't:Touche-à-tout', 't:Rookie'];
+            const titleChoices = ['t:Empereur', 't:Champion', 't:Titan', 't:Élite', 'c:' + (times[0]?.courseId ?? ''), 't:Outsider', 't:Prétendant'];
             return delay({
                 times, purchases: [], visitDays: 20 + ((i * 37) % 90), bestStreak: 5 + ((i * 13) % 40), bestWeekStreak: 3 + ((i * 7) % 20),
                 maxCoins: 300 + ((i * 211) % 4000), events: {}, secrets: [], titles: times[0] ? [times[0].courseId] : [],
