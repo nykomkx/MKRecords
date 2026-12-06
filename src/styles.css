@@ -367,6 +367,7 @@ input:disabled { opacity: 0.7; }
 .step .req { color: #e11d48; font-style: normal; font-weight: 700; font-size: 13px; }
 .step .opt { color: var(--muted); font-style: normal; font-weight: 600; font-size: 13px; }
 .pick select { width: 100%; font-weight: 700; }
+.courses-pick { display: block; max-width: 460px; margin: 0 0 18px; }
 .submit-form .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 600; }
 .submit-form .or::before, .submit-form .or::after { content: ''; flex: 1; height: 1px; background: var(--line, #e3e8f2); }
 .cup-pills { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 4px 4px; margin: 0 -4px; scrollbar-width: none; }

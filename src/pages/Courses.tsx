@@ -1,11 +1,14 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { CourseThumb, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { medalFor } from '../lib/medals'
-import { courseGroups } from '../lib/courses'
+import { courseGroups, COURSES } from '../lib/courses'
 import { Champi } from '../components/Secrets'
 
+const BY_NAME = [...COURSES].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+
 export default function Courses() {
+  const navigate = useNavigate()
   // Ta médaille sur chaque circuit, pour voir d'un coup d'œil où progresser (Nicolas, 2026-12-04).
   const { session } = useSession()
   const me = session?.profile?.id
@@ -17,6 +20,16 @@ export default function Courses() {
         <h1>Circuits <Champi spot="circuits" /></h1>
         <p className="lead">Choisis un circuit pour voir son classement et poster ton temps.</p>
       </div>
+      {/* Menu A à Z comme sur « Poster un temps » (Nicolas, 2026-12-06). */}
+      <label className="pick courses-pick">
+        <span className="sr-only">Choisir le circuit dans la liste</span>
+        <select value="" onChange={(e) => e.target.value && navigate(`/circuit/${e.target.value}`)}>
+          <option value="">Choisis un circuit (A à Z)…</option>
+          {BY_NAME.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </select>
+      </label>
       {courseGroups().map((g) => (
         <section key={g.name} className="cup">
           <h2 className="cup-title">
