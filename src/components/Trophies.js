@@ -247,8 +247,8 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }) {
     const [msg, setMsg] = useState(null);
     // Familles fermées, chacune se déplie en la touchant (Nicolas, 2026-12-06 : 130 exploits d'un coup, ça ramait).
     const [open, setOpen] = useState(new Set());
-    // Rangement au choix : par famille ou par rareté (Nicolas, 2026-12-06), mémorisé sur l'appareil.
-    const [by, setBy] = useState(() => (localStorage.getItem('mk-exploits-tri') === 'rarete' ? 'rarete' : 'famille'));
+    // Rangement au choix : par rareté (par défaut) ou par famille (Nicolas, 2026-12-06), mémorisé sur l'appareil.
+    const [by, setBy] = useState(() => (localStorage.getItem('mk-exploits-tri') === 'famille' ? 'famille' : 'rarete'));
     const pick = (v) => { setBy(v); setOpen(new Set()); localStorage.setItem('mk-exploits-tri', v); };
     const groups = by === 'famille'
         ? SUCCESS_CATS.map((cat) => ({ key: cat, head: _jsx("b", { className: "tr-fam", children: cat }), list: byRarity(SUCCESSES.filter((s) => s.cat === cat)) }))
@@ -274,7 +274,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }) {
         else
             onShowcase([...showcase, id]);
     };
-    return (_jsxs("div", { className: "trophy-list", children: [isMe && (_jsx("p", { className: "muted small", children: "Touche une famille ou une raret\u00E9 pour voir ses exploits, puis un exploit pour savoir comment l\u2019obtenir. Tu peux en \u00E9quiper 3 sur ta banni\u00E8re." })), isMe && onShowcase && showcase.length > 1 && _jsx(ShowcaseOrder, { ids: showcase, onChange: onShowcase }), _jsxs("div", { className: "sort-by", role: "radiogroup", "aria-label": "Ranger les exploits", children: [_jsx("span", { className: "muted small", children: "Ranger par" }), _jsx("button", { type: "button", role: "radio", "aria-checked": by === 'famille', onClick: () => pick('famille'), children: "Famille" }), _jsx("button", { type: "button", role: "radio", "aria-checked": by === 'rarete', onClick: () => pick('rarete'), children: "Raret\u00E9" })] }), groups.map(({ key: cat, head, list }) => {
+    return (_jsxs("div", { className: "trophy-list", children: [isMe && (_jsx("p", { className: "muted small", children: "Touche une raret\u00E9 ou une famille pour voir ses exploits, puis un exploit pour savoir comment l\u2019obtenir. Tu peux en \u00E9quiper 3 sur ta banni\u00E8re." })), isMe && onShowcase && showcase.length > 1 && _jsx(ShowcaseOrder, { ids: showcase, onChange: onShowcase }), _jsxs("div", { className: "sort-by", role: "radiogroup", "aria-label": "Ranger les exploits", children: [_jsx("span", { className: "muted small", children: "Ranger par" }), _jsx("button", { type: "button", role: "radio", "aria-checked": by === 'rarete', onClick: () => pick('rarete'), children: "Raret\u00E9" }), _jsx("button", { type: "button", role: "radio", "aria-checked": by === 'famille', onClick: () => pick('famille'), children: "Famille" })] }), groups.map(({ key: cat, head, list }) => {
                 const n = list.filter(got).length;
                 const isOpen = open.has(cat);
                 return (_jsxs("section", { className: `trophy-group tr-rar${isOpen ? ' open' : ''}`, children: [_jsxs("button", { type: "button", className: "tr-rar-head", "aria-expanded": isOpen, onClick: () => fold(cat), children: [head, _jsxs("span", { className: "muted small", children: [n, "/", list.length] }), _jsx("span", { className: "tr-chev", "aria-hidden": true, children: "\u25BE" })] }), isOpen && _jsx("div", { className: "success-grid", children: list.map((s) => {

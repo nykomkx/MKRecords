@@ -318,8 +318,8 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
   const [msg, setMsg] = useState<string | null>(null)
   // Familles fermées, chacune se déplie en la touchant (Nicolas, 2026-12-06 : 130 exploits d'un coup, ça ramait).
   const [open, setOpen] = useState<Set<string>>(new Set())
-  // Rangement au choix : par famille ou par rareté (Nicolas, 2026-12-06), mémorisé sur l'appareil.
-  const [by, setBy] = useState<'famille' | 'rarete'>(() => (localStorage.getItem('mk-exploits-tri') === 'rarete' ? 'rarete' : 'famille'))
+  // Rangement au choix : par rareté (par défaut) ou par famille (Nicolas, 2026-12-06), mémorisé sur l'appareil.
+  const [by, setBy] = useState<'famille' | 'rarete'>(() => (localStorage.getItem('mk-exploits-tri') === 'famille' ? 'famille' : 'rarete'))
   const pick = (v: 'famille' | 'rarete') => { setBy(v); setOpen(new Set()); localStorage.setItem('mk-exploits-tri', v) }
   const groups: { key: string; head: JSX.Element; list: SuccessDef[] }[] = by === 'famille'
     ? SUCCESS_CATS.map((cat) => ({ key: cat, head: <b className="tr-fam">{cat}</b>, list: byRarity(SUCCESSES.filter((s) => s.cat === cat)) }))
@@ -342,14 +342,14 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
     <div className="trophy-list">
       {isMe && (
         <p className="muted small">
-          Touche une famille ou une rareté pour voir ses exploits, puis un exploit pour savoir comment l’obtenir. Tu peux en équiper 3 sur ta bannière.
+          Touche une rareté ou une famille pour voir ses exploits, puis un exploit pour savoir comment l’obtenir. Tu peux en équiper 3 sur ta bannière.
         </p>
       )}
       {isMe && onShowcase && showcase.length > 1 && <ShowcaseOrder ids={showcase} onChange={onShowcase} />}
       <div className="sort-by" role="radiogroup" aria-label="Ranger les exploits">
         <span className="muted small">Ranger par</span>
-        <button type="button" role="radio" aria-checked={by === 'famille'} onClick={() => pick('famille')}>Famille</button>
         <button type="button" role="radio" aria-checked={by === 'rarete'} onClick={() => pick('rarete')}>Rareté</button>
+        <button type="button" role="radio" aria-checked={by === 'famille'} onClick={() => pick('famille')}>Famille</button>
       </div>
       {groups.map(({ key: cat, head, list }) => {
         const n = list.filter(got).length
