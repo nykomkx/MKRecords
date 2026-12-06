@@ -125,3 +125,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ns, .ns-spk > i, .fr::before, .fr::after, .fr-orb, .cos-mystery { animation: none !important; }
 }
+
+/* Confirmation d'achat : les boutons restent dans la carte, l'un sous l'autre (Nicolas, 2026-12-06). */
+.cos-card .shop-confirm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.cos-card .shop-confirm > * { min-width: 0; width: 100%; justify-content: center; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 8px 6px; font-size: 14px; margin: 0; }
