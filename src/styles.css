@@ -535,7 +535,7 @@ input:disabled { opacity: 0.7; }
 .ttl { font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; }
 .ttl.r-commun { color: #4b5368; }
 .ttl.r-rare { color: #2f6dff; text-shadow: 0 0 10px rgba(47, 109, 255, .35); }
-.ttl.r-epique, .ttl.r-legendaire, .ttl.r-mythique { -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 250% 100%; animation: ttlFlow 4s linear infinite; }
+.ttl.r-epique, .ttl.r-legendaire, .ttl.r-mythique, .ttl.r-celeste { -webkit-background-clip: text; background-clip: text; color: transparent; background-size: 250% 100%; animation: ttlFlow 4s linear infinite; }
 .ttl.r-epique { background-image: linear-gradient(90deg, #8b3dff, #ff3d9a, #8b3dff); }
 .ttl.r-legendaire { background-image: linear-gradient(90deg, #ff8a00, #ffb300, #e04a00, #ff8a00); filter: drop-shadow(0 0 6px rgba(255, 150, 0, .35)); }
 .ttl.r-mythique { background-image: linear-gradient(90deg, #ff2bd6, #ffb800, #00c27a, #00a2ff, #8b5cf6, #ff2bd6); }
@@ -630,6 +630,11 @@ input:disabled { opacity: 0.7; }
 .hp-title.r-epique { --tc: #b57bff; }
 .hp-title.r-legendaire { --tc: #ffb300; }
 .hp-title.r-mythique { --tc: #ff2bd6; }
+/* Titre Céleste (G.O.A.T, Nicolas 2026-12-06) : or et blanc éclatant, halo doré qui pulse */
+.ttl.r-celeste { background-image: linear-gradient(90deg, #c98a00, #ffc400, #e8a800, #ffdd55, #c98a00); filter: drop-shadow(0 0 4px rgba(255, 196, 0, .45)); }
+.hp-title .ttl.r-celeste { background-image: linear-gradient(90deg, #ffd84a, #ffffff, #fff3b0, #ffffff, #ffd84a); filter: drop-shadow(0 0 8px rgba(255, 215, 80, .85)); }
+.hp-title.r-celeste { --tc: #ffd84a; animation: hpCeleste 2.4s ease-in-out infinite; }
+@keyframes hpCeleste { 0%, 100% { box-shadow: 0 0 8px rgba(255, 216, 74, .45); } 50% { box-shadow: 0 0 22px rgba(255, 216, 74, 1), 0 0 4px #fff; } }
 .hp-title-empty { font: 700 14px inherit; color: rgba(255, 255, 255, .85); cursor: pointer; border-style: dashed; }
 .hero-profile .showcase { background: rgba(5, 8, 25, .4); border: 1px solid rgba(255, 255, 255, .18); border-radius: 16px; padding: 5px 7px; gap: 6px; }
 .pstats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }

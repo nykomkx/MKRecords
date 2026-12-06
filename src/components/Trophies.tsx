@@ -399,6 +399,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
 /* ---------- Onglet Titres ---------- */
 
 const RAR_HELP: Partial<Record<string, string>> = {
+  celeste: 'Temporaire : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
   mythique: 'Temporaires : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
   legendaire: 'Temporaires : plusieurs joueurs peuvent le détenir, il se perd quand quelqu’un fait mieux.',
 }
@@ -452,7 +453,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }: {
               return (
             <Fragment key={g}>
             {groups.length > 1 && <p className="title-sub muted small">{g}{GROUP_HELP[g] ? ` · ${GROUP_HELP[g]}` : ''}</p>}
-            {groups.length === 1 && GROUP_HELP[g] && r !== 'mythique' && r !== 'legendaire' && <p className="muted small">{GROUP_HELP[g]}</p>}
+            {groups.length === 1 && GROUP_HELP[g] && r !== 'celeste' && r !== 'mythique' && r !== 'legendaire' && <p className="muted small">{GROUP_HELP[g]}</p>}
             <div className="title-chips">
               {items.map((t) => {
                 const got = unlocks.titles.has(t.id)

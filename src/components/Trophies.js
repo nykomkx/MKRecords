@@ -286,6 +286,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }) {
 }
 /* ---------- Onglet Titres ---------- */
 const RAR_HELP = {
+    celeste: 'Temporaire : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
     mythique: 'Temporaires : un seul joueur peut le détenir, il passe au nouveau n°1 quand quelqu’un fait mieux.',
     legendaire: 'Temporaires : plusieurs joueurs peuvent le détenir, il se perd quand quelqu’un fait mieux.',
 };
@@ -319,7 +320,7 @@ export function TitleList({ unlocks, isMe, current, onWear, lost = [] }) {
                 const groups = TITLE_GROUPS.filter((g) => list.some((t) => t.group === g));
                 return (_jsxs("section", { className: `trophy-group tr-rar${isOpen ? ' open' : ''}`, children: [_jsxs("button", { type: "button", className: "tr-rar-head", "aria-expanded": isOpen, onClick: () => toggle(r), children: [_jsxs("span", { className: `rar-chip r-${r}`, children: [RARITY_NAME[r], "s"] }), _jsxs("span", { className: "muted small", children: [n, "/", list.length] }), _jsx("span", { className: "tr-chev", "aria-hidden": true, children: "\u25BE" })] }), isOpen && RAR_HELP[r] && _jsx("p", { className: "muted small", children: RAR_HELP[r] }), isOpen && groups.map((g) => {
                             const items = list.filter((t) => t.group === g);
-                            return (_jsxs(Fragment, { children: [groups.length > 1 && _jsxs("p", { className: "title-sub muted small", children: [g, GROUP_HELP[g] ? ` · ${GROUP_HELP[g]}` : ''] }), groups.length === 1 && GROUP_HELP[g] && r !== 'mythique' && r !== 'legendaire' && _jsx("p", { className: "muted small", children: GROUP_HELP[g] }), _jsx("div", { className: "title-chips", children: items.map((t) => {
+                            return (_jsxs(Fragment, { children: [groups.length > 1 && _jsxs("p", { className: "title-sub muted small", children: [g, GROUP_HELP[g] ? ` · ${GROUP_HELP[g]}` : ''] }), groups.length === 1 && GROUP_HELP[g] && r !== 'celeste' && r !== 'mythique' && r !== 'legendaire' && _jsx("p", { className: "muted small", children: GROUP_HELP[g] }), _jsx("div", { className: "title-chips", children: items.map((t) => {
                                             const got = unlocks.titles.has(t.id);
                                             const holds = got ? [] : lost.filter((h) => h.title === t.id);
                                             const ghost = holds[0];

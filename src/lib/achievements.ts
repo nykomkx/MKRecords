@@ -46,7 +46,7 @@ export const TITLE_GROUPS = ['Classement', 'Progression', 'Maîtres de coupe', '
 
 const RANK_TITLES = T('Classement', [
   // Mythiques = un seul porteur à la fois (Nicolas, 2026-12-04)
-  ['G.O.A.T', 'mythique', 'Être n°1 des trois classements en même temps (temps total, records et rangs)'],
+  ['G.O.A.T', 'celeste', 'Être n°1 des trois classements en même temps (temps total, records et rangs)'],
   ['Empereur', 'mythique', 'Être n°1 du classement temps total'],
   ['Seigneur', 'mythique', 'Être n°1 du classement des records'],
   ['Monarque', 'mythique', 'Être n°1 du classement des rangs'],
