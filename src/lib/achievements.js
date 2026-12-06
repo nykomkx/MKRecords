@@ -4,8 +4,8 @@
 import { COURSES, CUPS, NEW_GROUP, RECORD_TITLES, SNES_GROUP, COURSE_BY_ID } from './courses';
 import { MEDALS, isRecord, medalFor } from './medals';
 import { BANNERS, BANNER_BY_ID, DEFAULT_BANNER } from './banners';
-export const RARITY_ORDER = ['commun', 'rare', 'epique', 'legendaire', 'mythique'];
-export const RARITY_NAME = { commun: 'Commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire', mythique: 'Mythique' };
+export const RARITY_ORDER = ['commun', 'rare', 'epique', 'legendaire', 'mythique', 'celeste'];
+export const RARITY_NAME = { commun: 'Commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire', mythique: 'Mythique', celeste: 'Céleste' };
 // ---------------------------------------------------------------- Titres
 const T = (group, list, temp = false) => list.map(([name, rar, how]) => ({ id: 't:' + name, name, rar, how, group, temp }));
 export const TITLE_GROUPS = ['Classement', 'Progression', 'Maîtres de coupe', 'Coupes', 'Circuits'];
@@ -111,6 +111,9 @@ export const SUCCESSES = [
         ['rubis-10', 'Éclat de rubis', 'gem', 'epique', 'Rang Rubis (ou mieux) sur 10 circuits'],
         ['rubis-25', 'Trésor de rubis', 'gem', 'legendaire', 'Rang Rubis (ou mieux) sur 25 circuits'],
         ['rubis-48', 'Couronne de rubis', 'crown', 'legendaire', 'Rang Rubis (ou mieux) sur les 48 circuits'],
+        // Gamme Diamant (Nicolas, 2026-12-06) : des marches entre 1 et 10 circuits.
+        ['diamant-3', 'Trio de diamants', 'gem', 'legendaire', 'Rang Diamant sur 3 circuits'],
+        ['diamant-5', 'Rivière de diamants', 'gem', 'legendaire', 'Rang Diamant sur 5 circuits'],
         ['diamant-10', 'Éclat de diamant', 'gem', 'legendaire', 'Rang Diamant sur 10 circuits'],
         ['diamant-25', 'Trésor de diamants', 'gem', 'mythique', 'Rang Diamant sur 25 circuits'],
         ['coupe-doree', 'Coupe de saphir', 'crown', 'epique', 'Rang Saphir (ou mieux) sur les 4 circuits d’une coupe'],
@@ -123,8 +126,8 @@ export const SUCCESSES = [
         ['coupe-cristal', 'Coupe de cristal', 'gem', 'mythique', 'Rang Diamant sur les 4 circuits d’une coupe'],
         ['grand-chelem', 'Grand Chelem', 'crown', 'legendaire', 'Rang Saphir (ou mieux) sur les 48 circuits'],
         ['mecene', 'Mécène', 'gem', 'legendaire', 'Posséder toutes les bannières de la boutique'],
-        ['perfection', 'Perfection', 'star', 'mythique', 'Rang Diamant sur les 48 circuits'],
-        ['regne-absolu', 'Règne absolu', 'crown', 'mythique', 'Détenir les 48 records en même temps'],
+        ['perfection', 'Perfection', 'star', 'celeste', 'Rang Diamant sur les 48 circuits'],
+        ['regne-absolu', 'Règne absolu', 'crown', 'celeste', 'Détenir les 48 records en même temps'],
     ]),
     ...S('Fidélité', [
         ['semaine', 'Semaine parfaite', 'check', 'commun', 'Passer sur le site 7 jours de suite'],
@@ -180,6 +183,15 @@ export const SUCCESSES = [
         ['double-diamant', 'Double rubis', 'gem', 'epique', 'Rang Rubis sur un circuit et sa version « 2 »'],
         ['legende-retro', 'Légende rétro', 'pad', 'legendaire', 'Rang Rubis sur les 10 circuits SNES'],
         ['moustache', 'Moustache rouge', 'mushroom', 'legendaire', 'Rang Rubis sur Circuit Mario, les 2 Circuit Mario Bros. et les 3 SNES Circuit Mario'],
+        // Diamant sur des circuits précis (Nicolas, 2026-12-06) : des duos, chaque Diamant étant déjà un exploit.
+        ['diamant-eternel', 'Diamant éternel', 'gem', 'legendaire', 'Rang Diamant sur un circuit et sa version « 2 »'],
+        ['diamant-retro', 'Diamant rétro', 'pad', 'legendaire', 'Rang Diamant sur 3 circuits SNES'],
+        ['hantise', 'Hantise', 'ghost', 'legendaire', 'Rang Diamant sur 2 SNES Vallée fantôme'],
+        ['arc-cristal', 'Arc-en-ciel de cristal', 'star', 'legendaire', 'Rang Diamant sur Route Arc-en-ciel'],
+        ['forteresse-cristal', 'Forteresse de cristal', 'flame', 'legendaire', 'Rang Diamant sur Château de Bowser et Fournaise osseuse'],
+        ['glace-eternelle', 'Glace éternelle', 'snow', 'legendaire', 'Rang Diamant sur les 2 Alpes DK'],
+        ['mirage', 'Mirage', 'sun', 'legendaire', 'Rang Diamant sur les 2 Désert du Soleil'],
+        ['heritage', 'Héritage', 'mushroom', 'legendaire', 'Rang Diamant sur Circuit Mario et un des 3 SNES Circuit Mario'],
     ]),
     ...S('Secrets', [
         ['chez-nyko', 'Chez Nyko', 'heart', 'commun', 'Visiter le profil de Nyko, le créateur du site'],
@@ -265,6 +277,10 @@ const GROUP_SUCCESS = [
     ['roi-plage', RUBIS, BEACHES],
     ['legende-retro', RUBIS, SNES],
     ['moustache', RUBIS, ['mario-circuit', 'mario-bros-circuit', 'mario-bros-circuit-2', 'snes-mario-circuit-1', 'snes-mario-circuit-2', 'snes-mario-circuit-3']],
+    ['arc-cristal', DIAMANT, ['rainbow-road']],
+    ['forteresse-cristal', DIAMANT, ['bowsers-castle', 'dry-bones-burnout']],
+    ['glace-eternelle', DIAMANT, ['dk-pass', 'dk-pass-2']],
+    ['mirage', DIAMANT, ['desert-hills', 'desert-hills-2']],
 ];
 const parisDay = (iso) => new Date(iso).toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' });
 /** Numéro de semaine (lundi → dimanche, heure de Paris). */
@@ -383,7 +399,7 @@ export function computeUnlocks(ctx) {
     yes('coupe-cristal', CUPS.some((c) => all(c.courses, DIAMANT)));
     yes('grand-chelem', countAt(SAPHIR) >= COURSES.length);
     for (const [id, tier] of Object.entries(TIER))
-        for (const n of [10, 25, 48])
+        for (const n of [3, 5, 10, 25, 48])
             if (SUCCESS_BY_ID[`${id}-${n}`])
                 yes(`${id}-${n}`, countAt(tier) >= Math.min(n, COURSES.length));
     yes('perfection', countAt(DIAMANT) >= COURSES.length);
@@ -398,6 +414,10 @@ export function computeUnlocks(ctx) {
     for (const [id, tier, ids] of GROUP_SUCCESS)
         yes(id, all(ids, tier));
     yes('double-diamant', TWOS.some((id) => all([id, id.replace(/-2$/, '')], RUBIS)));
+    yes('diamant-eternel', TWOS.some((id) => all([id, id.replace(/-2$/, '')], DIAMANT)));
+    yes('diamant-retro', SNES.filter((id) => tierOf(id) >= DIAMANT).length >= 3);
+    yes('hantise', GHOSTS.filter((id) => tierOf(id) >= DIAMANT).length >= 2);
+    yes('heritage', tierOf('mario-circuit') >= DIAMANT && ['snes-mario-circuit-1', 'snes-mario-circuit-2', 'snes-mario-circuit-3'].some((id) => tierOf(id) >= DIAMANT));
     // Secrets
     for (const s of p.secrets)
         if (SUCCESS_BY_ID[s])
@@ -444,9 +464,12 @@ export const MEDAL_NAMES = MEDALS.map((m) => m.name);
 export const courseName = (id) => COURSE_BY_ID[id]?.name ?? id;
 /** Succès qu'un seul joueur peut avoir à la fois : ils comptent seulement dans le bonus au-delà de 100 % (Nicolas, 2026-12-04). */
 // Les exploits Diamant (≈ top 10 mondial) aussi, pour que le 100 % reste possible (Nicolas, 2026-12-06).
-export const BONUS_ONLY = new Set(['regne-absolu', 'diamant-brut', 'diamant-10', 'diamant-25', 'perfection', 'coupe-cristal']);
+export const BONUS_ONLY = new Set([
+    'regne-absolu', 'diamant-brut', 'diamant-3', 'diamant-5', 'diamant-10', 'diamant-25', 'perfection', 'coupe-cristal',
+    'diamant-eternel', 'diamant-retro', 'hantise', 'arc-cristal', 'forteresse-cristal', 'glace-eternelle', 'mirage', 'heritage',
+]);
 /** Jetons gagnées une seule fois par succès débloqué (Nicolas, 2026-12-04) : peu pour les communs et rares, beaucoup en haut. */
-export const SUCCESS_COINS = { commun: 10, rare: 30, epique: 75, legendaire: 250, mythique: 1000 };
+export const SUCCESS_COINS = { commun: 10, rare: 30, epique: 75, legendaire: 250, mythique: 1000, celeste: 2500 };
 /** Complétion du profil (règle de Nicolas, 2026-12-04) : toutes les bannières de la boutique
  *  (la Classique offerte ne compte pas) + les 48 titres de circuit + tous les succès non cachés = 100 %.
  *  Les succès cachés font monter jusqu'à 120 %. Arrondi vers le bas : 100 % seulement quand tout y est. */
