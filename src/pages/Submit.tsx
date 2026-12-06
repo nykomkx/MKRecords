@@ -168,7 +168,7 @@ export default function Submit() {
       setWaitRead(false)
       match = matchesPhoto(t, timeMs)
     }
-    if (match === false && !mismatchOk) return setError('Attention : le temps ne correspond pas à la photo. Vérifie-le, ou touche « Envoyer quand même ».')
+    if (match === false && !mismatchOk) return setError('Le temps tapé ne semble pas correspondre à la photo, ou la lecture automatique n\'arrive pas à la lire. Vérifie ton temps, ou touche « Envoyer quand même, la photo est conforme ».')
     setBusy(true)
     try {
       const result = await api.submitTime({ courseId, timeMs, photo, videoUrl: video || null })
@@ -295,9 +295,9 @@ export default function Submit() {
           {photoMatch === true && <p className="photo-check ok">✓ Le temps correspond à la photo.</p>}
           {photoMatch === false && (
             <p className="photo-check warn">
-              ⚠️ Attention : le temps tapé ({formatTime(timeMs!)}) ne correspond pas à la photo.
+              ⚠️ Le temps tapé ({formatTime(timeMs!)}) ne semble pas correspondre à la photo, ou la lecture automatique n'arrive pas à la lire.
               {mismatchOk ? ' Il sera envoyé quand même.' : ' Vérifie ton temps.'}
-              {!mismatchOk && <button type="button" className="crop-cancel" onClick={() => { setMismatchOk(true); setError(null) }}>Envoyer quand même</button>}
+              {!mismatchOk && <button type="button" className="crop-cancel" onClick={() => { setMismatchOk(true); setError(null) }}>Envoyer quand même, la photo est conforme</button>}
             </p>
           )}
           <ProofExample compact />
