@@ -8,7 +8,7 @@ import { warpScreen, type Quad, type Source } from '../lib/screenCrop'
 import { CropEditor } from '../components/CropEditor'
 import { matchesPhoto, readTimes, type PhotoTimes } from '../lib/readTimes'
 import { coinLines, isRecord, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal } from '../lib/medals'
-import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
+import { formatTime, formatTimeInput, parseTime, PROOF_RANK, PROOF_REQUIRED } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
 import { Champi } from '../components/Secrets'
 import { ProofExample } from '../components/ProofExample'
@@ -85,7 +85,7 @@ export default function Submit() {
   if (!session.profile) return <Navigate to="/bienvenue" replace />
 
   const group = groups[groupIdx]
-  const needsProof = rank !== null && rank <= PROOF_RANK
+  const needsProof = PROOF_REQUIRED && rank !== null && rank <= PROOF_RANK
   const medal = courseId && timeMs ? medalFor(courseId, timeMs) : null
   const before = myBest !== null && courseId ? medalFor(courseId, myBest) : null
   const notBetter = myBest !== null && timeMs !== null && timeMs >= myBest

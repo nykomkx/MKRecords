@@ -2,7 +2,7 @@
 import { COURSES, RECORD_TITLES } from './courses'
 import { SUCCESS_BY_ID, SUCCESS_COINS } from './achievements'
 import { compute, type RawPlayer, type RawTime } from './engine'
-import { PROOF_RANK, nextPseudoChange } from './rules'
+import { PROOF_RANK, PROOF_REQUIRED, nextPseudoChange } from './rules'
 import { pseudoIsClean } from './pseudoFilter'
 import { ApiError, type Api, type Feedback, type Session } from './types'
 import { REF_TIMES, timeCoins } from './medals'
@@ -227,7 +227,7 @@ export function createDemoApi(): Api {
     async submitTime(input) {
       if (!me()) throw new ApiError('Termine ton inscription avant de poster un temps.')
       const rank = await api.previewRank(input.courseId, input.timeMs)
-      const needsProof = rank <= PROOF_RANK
+      const needsProof = PROOF_REQUIRED && rank <= PROOF_RANK
       if (needsProof && !input.photo) throw new ApiError('Une photo est obligatoire pour entrer dans le top 10.')
       data.times.push({
         id: data.nextId++,
