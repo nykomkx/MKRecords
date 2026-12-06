@@ -458,7 +458,7 @@ export function createDemoApi(): Api {
   session = { userId: ME, email: null, profile: null }
   void api.saveProfile({ pseudo: 'Nyko', country: 'FR', friendCode: 'SW-1111-2222-3333', youtubeUrl: 'https://www.youtube.com/@NYKOMKX', twitchUrl: 'https://www.twitch.tv/nykomkx', mkcUrl: null })
   purse.bonus = 50000
-  const gift = BANNERS.filter((b) => b.id !== DEFAULT_BANNER && b.rar !== 'mythique').filter((_, i) => i % 2 === 0).slice(0, 16)
+  const gift = BANNERS.filter((b) => b.id !== DEFAULT_BANNER && b.rar !== 'mythique' && b.rar !== 'celeste').filter((_, i) => i % 2 === 0).slice(0, 16)
   gift.forEach((b, i) => {
     purse.owned.push(b.id)
     purse.bought.push({ bannerId: b.id, boughtAt: new Date(Date.now() - (20 - i) * 86400000).toISOString() })

@@ -578,10 +578,12 @@ input:disabled { opacity: 0.7; }
 .rar-chip.r-legendaire { background: linear-gradient(90deg, #ffb300, #ff7a00); }
 /* Céleste (Nicolas, 2026-12-06) : blanc éclatant + halo doré qui pulse */
 .r-celeste { --rc: #ffc400; }
-.rar-chip.r-celeste { color: #a86a00; background: linear-gradient(90deg, #fffdf2, #fff0b8, #fffdf2); box-shadow: 0 0 0 1px #ffc400; animation: celestChip 2.4s ease-in-out infinite; }
-@keyframes celestChip { 0%, 100% { box-shadow: 0 0 0 1px #ffc400, 0 0 4px rgba(255, 196, 0, .35); } 50% { box-shadow: 0 0 0 1px #ffc400, 0 0 12px rgba(255, 196, 0, .9); } }
+.rar-chip.r-celeste { position: relative; overflow: hidden; color: #8a5a00; background: linear-gradient(100deg, #fff3c4, #ffffff 25%, #ffd84a 45%, #ffffff 60%, #fff3c4 80%, #ffd84a); background-size: 300% 100%; box-shadow: 0 0 0 1px #ffc400; text-shadow: 0 0 6px #fff, 0 0 2px #fff; animation: celestChip 2s ease-in-out infinite, celestFlow 3s linear infinite; }
+.rar-chip.r-celeste::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.95) 50%, transparent 65%); background-size: 250% 100%; animation: scFoil 1.8s linear infinite; pointer-events: none; }
+@keyframes celestFlow { to { background-position: -300% 0; } }
+@keyframes celestChip { 0%, 100% { box-shadow: 0 0 0 1px #ffc400, 0 0 6px rgba(255, 220, 100, .6), 0 0 2px #fff; } 50% { box-shadow: 0 0 0 1px #fff, 0 0 16px #fff, 0 0 26px rgba(255, 196, 0, .95); } }
 .smd.r-celeste:not(.locked) svg { animation: smdCeleste 2.4s ease-in-out infinite; }
-@keyframes smdCeleste { 0%, 100% { filter: drop-shadow(0 0 3px #fff6c8) drop-shadow(0 0 7px rgba(255, 196, 0, .55)); } 50% { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #ffc400); } }
+@keyframes smdCeleste { 0%, 100% { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgba(255, 210, 80, .8)); } 33% { filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 16px #fff6c8) drop-shadow(0 0 22px #ffc400); } 66% { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #9fd8ff) drop-shadow(0 0 18px #ffd84a); } }
 /* Secrets */
 .champi { display: inline-grid; place-items: center; vertical-align: middle; border: 0; background: none; padding: 2px; margin-left: 4px; cursor: pointer; opacity: .9; animation: champiWiggle 3s ease-in-out infinite; }
 @keyframes champiWiggle { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(-12deg); } 96% { transform: rotate(12deg); } }
@@ -1200,7 +1202,14 @@ input:disabled { opacity: 0.7; }
 .shop-card.owned { border: 0; }
 .shop-card.r-legendaire { background: linear-gradient(160deg, #fff1a8, #ffb300 40%, #ff7a00 70%, #ffd84a); box-shadow: 0 10px 26px rgba(255, 150, 0, .35); }
 .shop-card.r-mythique { background: linear-gradient(160deg, #ff2bd6, #7c5cff, #00d4ff, #39ff14, #ffd84a); box-shadow: 0 10px 28px rgba(124, 92, 255, .4); }
-.shop-card.r-epique::before, .shop-card.r-legendaire::before, .shop-card.r-mythique::before { content: ''; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; z-index: 4; mix-blend-mode: overlay;
+.shop-card.r-celeste { background: linear-gradient(160deg, #ffffff, #ffe9a6 25%, #ffc400 45%, #ffffff 60%, #9fd8ff 80%, #ffd84a); background-size: 200% 200%; animation: celestCard 4s ease-in-out infinite; box-shadow: 0 0 0 1px #fff, 0 10px 30px rgba(255, 196, 0, .45), 0 0 26px rgba(255, 240, 190, .8); }
+@keyframes celestCard { 0%, 100% { background-position: 0 0; box-shadow: 0 0 0 1px #fff, 0 10px 30px rgba(255, 196, 0, .45), 0 0 18px rgba(255, 240, 190, .6); } 50% { background-position: 100% 100%; box-shadow: 0 0 0 1px #fff, 0 10px 30px rgba(255, 196, 0, .55), 0 0 36px rgba(255, 250, 220, 1); } }
+.shop-card.r-celeste .rar-chip { color: #b07800 !important; text-shadow: 0 0 8px rgba(255, 210, 80, .9); }
+.celest-title { background: linear-gradient(90deg, #c98a00, #ffc400, #fff3b0, #ffc400, #c98a00); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 6px rgba(255, 200, 60, .55)); animation: ttlFlow 4s linear infinite; }
+.celest-title small, .celest-title .timer { -webkit-text-fill-color: var(--muted); }
+.celest-pill { border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 800; color: #6b4a00; text-decoration: none; background: linear-gradient(90deg, #fff3c4, #ffffff, #ffd84a, #ffffff, #fff3c4); background-size: 250% 100%; box-shadow: 0 0 0 1px #ffc400, 0 0 16px rgba(255, 210, 80, .7); animation: ttlFlow 3s linear infinite; }
+.bn-hidden.r-celeste { --rc: #ffc400; }
+.shop-card.r-epique::before, .shop-card.r-legendaire::before, .shop-card.r-mythique::before, .shop-card.r-celeste::before { content: ''; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; z-index: 4; mix-blend-mode: overlay;
   background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .55) 45%, transparent 60%); background-size: 250% 100%; animation: scFoil 3.5s linear infinite; }
 @keyframes scFoil { from { background-position: 150% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .shop-card::before { animation: none !important; display: none; } }
@@ -1545,3 +1554,23 @@ html.pro { --radius: 12px; }
 @media (min-width: 641px) {
   .pcard .hero-profile { overflow: visible; z-index: 2; }
 }
+
+/* Bannière mystère en boutique (Nicolas, 2026-12-06) : « ? » animé à la couleur de la rareté, tant qu'on n'a pas assez de circuits. */
+.bn-mystery { --rc: #8a93a8; position: relative; overflow: hidden; display: grid; place-items: center; isolation: isolate;
+  background: radial-gradient(ellipse 60% 90% at 50% 50%, color-mix(in srgb, var(--rc) 55%, #0b0f22), #0b0f22 70%), #0b0f22; }
+.bn-mystery.r-rare { --rc: #2f7bff; } .bn-mystery.r-epique { --rc: #a24bff; } .bn-mystery.r-legendaire { --rc: #f5a400; } .bn-mystery.r-mythique { --rc: #ff2bd6; } .bn-mystery.r-celeste { --rc: #ffc400; }
+.bn-mystery.r-mythique { background: radial-gradient(ellipse 30% 80% at 35% 40%, rgba(255,43,214,.55), transparent 70%), radial-gradient(ellipse 30% 80% at 65% 60%, rgba(0,212,255,.5), transparent 70%), radial-gradient(ellipse 25% 70% at 50% 50%, rgba(124,92,255,.6), transparent 70%), #0b0520; }
+.bn-mystery.r-celeste { background: radial-gradient(ellipse 40% 95% at 50% 50%, rgba(255,214,90,.85) 0%, rgba(255,196,0,.45) 35%, transparent 70%), linear-gradient(90deg, #1a1440, #0b1235 50%, #1a1440); }
+.bn-mystery::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%); background-size: 250% 100%; animation: scFoil 2.8s linear infinite; }
+.bn-mystery > i { position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: radial-gradient(1.4px 1.4px at 12px 14px, #fff, transparent), radial-gradient(1px 1px at 47px 38px, #fff, transparent), radial-gradient(1.2px 1.2px at 80px 8px, #fff, transparent); background-size: 96px 52px; animation: bn-twinkle 1.6s ease-in-out infinite alternate; }
+.bn-mystery .q { position: relative; z-index: 1; font: italic 900 clamp(56px, 9vw, 92px)/1 Rubik, system-ui, sans-serif; color: #fff;
+  text-shadow: 0 0 10px var(--rc), 0 0 26px var(--rc), 0 0 48px var(--rc); animation: qFloat 2.6s ease-in-out infinite; }
+.bn-mystery.r-mythique .q { animation: qFloat 2.6s ease-in-out infinite, qHue 4s linear infinite; }
+.bn-mystery.r-celeste .q { color: #fff; text-shadow: 0 3px 0 #b07800, 0 0 10px #fff, 0 0 26px #fff3b0, 0 0 50px #ffc400; }
+@keyframes qFloat { 0%, 100% { transform: translateY(0) scale(1) rotate(-4deg); } 50% { transform: translateY(-6px) scale(1.08) rotate(4deg); } }
+@keyframes qHue { to { filter: hue-rotate(360deg); } }
+.shop-card .sc-art .bn-mystery { display: grid; height: 130px; border-radius: 0; }
+.shop-card.featured .sc-art .bn-mystery { height: 210px; }
+.mystery-cond { color: var(--muted); }
+@media (max-width: 600px) { .shop-card .sc-art .bn-mystery { height: 110px; } .shop-card.featured .sc-art .bn-mystery { height: 170px; } }
+@media (prefers-reduced-motion: reduce) { .bn-mystery .q, .bn-mystery::before, .bn-mystery > i { animation: none !important; } }
