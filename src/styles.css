@@ -1488,3 +1488,44 @@ html.pro { --radius: 12px; }
   .daily-toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
   .app:has(.tp-fab) .footer { padding-bottom: 24px; }
 }
+
+/* Profil : une seule carte sombre, icônes rondes, cadre selon le titre, exploits en bas à droite (Nicolas, 2026-12-06). */
+.pcard { background: #0b0f2a; box-shadow: 0 14px 40px rgba(18, 26, 51, .22); }
+.pstats { border-radius: 0; }
+.pnets { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 14px; border-top: 1px solid rgba(255, 255, 255, .12); background: #141a40; }
+.pnet { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px 0 6px; border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); color: #fff; font-weight: 700; font-size: 13px; text-decoration: none; transition: background .15s, transform .12s; }
+.pnet:hover { background: rgba(255, 255, 255, .16); transform: translateY(-1px); }
+.pnet svg { width: 20px; height: 20px; padding: 3px; border-radius: 50%; fill: #fff; background: rgba(255, 255, 255, .18); box-sizing: border-box; }
+.pnet.yt svg { background: #ff2d2d; box-shadow: 0 0 8px rgba(255, 45, 45, .55); }
+.pnet.tw svg { background: #9146ff; box-shadow: 0 0 8px rgba(145, 70, 255, .55); }
+.pnet.set { margin-left: auto; }
+.hp-avatar.ring-commun { background: conic-gradient(from var(--ang), #c9d1e6, #ffffff, #8a94b0, #c9d1e6); }
+.hp-avatar.ring-rare { background: conic-gradient(from var(--ang), #2f7bff, #9cc4ff, #1d4fd6, #2f7bff); box-shadow: 0 0 18px rgba(80, 140, 255, .55); }
+.hp-avatar.ring-epique { background: conic-gradient(from var(--ang), #a35cff, #ff6fb8, #6d2dff, #a35cff); box-shadow: 0 0 18px rgba(170, 100, 255, .55); }
+.hp-avatar.ring-legendaire { background: conic-gradient(from var(--ang), #ffb300, #fff3b0, #ff8a00, #ffb300); box-shadow: 0 0 20px rgba(255, 180, 0, .6); }
+.hp-avatar.ring-mythique { background: conic-gradient(from var(--ang), #ff2d55, #ffb300, #ffe600, #2bff88, #2bd9ff, #8b5cff, #ff2bd6, #ff2d55); box-shadow: 0 0 22px rgba(255, 43, 214, .55); }
+.hp-avatar.ring-celeste { background: conic-gradient(from var(--ang), #ffd84a, #ffffff, #fff3b0, #ffffff, #ffd84a); box-shadow: 0 0 24px rgba(255, 215, 80, .75); }
+.hero-profile .showcase { top: auto; bottom: 14px; right: 14px; background: none; border: 0; backdrop-filter: none; padding: 0; gap: 8px; }
+.hero-profile.has-case .hp-content { padding-right: 190px; }
+@media (max-width: 640px) {
+  /* Sur téléphone, pas la place à côté du pseudo : les exploits restent en haut à droite, sans cadre. */
+  .hero-profile .showcase { top: 10px; bottom: auto; right: 10px; }
+  .hero-profile.has-case .hp-content { padding-right: 16px; }
+}
+.pstats b i { color: #7f8cc0; font-size: .75em; }
+.pstats .pbar-mini { height: 5px; margin: 4px 0 2px; max-width: 120px; }
+.pstats .pbar-mini i { background: linear-gradient(90deg, #ff2d55, #ff8a3d); box-shadow: 0 0 8px rgba(255, 45, 85, .6); }
+.signout { display: block; margin: 18px auto 0; background: none; color: var(--muted); text-decoration: underline; font-weight: 600; }
+@media (max-width: 640px) {
+  .pnets { flex-wrap: nowrap; gap: 6px; padding: 10px 12px 12px; }
+  .pnet { padding: 0 10px 0 5px; gap: 5px; font-size: 12.5px; white-space: nowrap; }
+}
+/* Pseudo et titre à l'échelle de la photo, centrés sur elle (Nicolas, 2026-12-06). */
+.hp-content { align-items: center; }
+.hp-who { gap: 5px; align-content: center; }
+.hp-who h1 { font-size: 1.6rem; line-height: 1.05; }
+.hp-who .hp-title { font-size: min(.9rem, max(.72rem, calc((100vw - 215px) / (var(--n, 12) * .6)))); padding: 3px 12px; line-height: 1.3; }
+@media (max-width: 640px) {
+  .hp-who h1 { font-size: 1.3rem; }
+  .hp-who .hp-title { font-size: min(.8rem, max(.68rem, calc((100vw - 190px) / (var(--n, 12) * .6)))); padding: 2px 10px; }
+}

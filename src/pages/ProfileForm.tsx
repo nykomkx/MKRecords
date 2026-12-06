@@ -112,6 +112,8 @@ export default function ProfileForm() {
         {error && <p className="notice error">{error}</p>}
         <button className="btn btn-primary btn-lg" disabled={busy}>{busy ? 'Enregistrement…' : isWelcome ? 'C’est parti !' : 'Enregistrer'}</button>
       </form>
+      {/* « Se déconnecter » rangé ici, plus sur le profil (Nicolas, 2026-12-06). */}
+      {!isWelcome && <button type="button" className="btn btn-quiet signout" onClick={async () => { await api.signOut(); nav('/') }}>Se déconnecter</button>}
     </div>
   )
 }
