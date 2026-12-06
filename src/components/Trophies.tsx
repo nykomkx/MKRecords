@@ -195,7 +195,7 @@ export function SuccessMedal({ s, locked, hidden, size = 56 }: { s: SuccessDef; 
       ref={ref}
       className={`smd r-${rar}${locked ? ' locked' : ''}`}
       style={{ width: size, height: size }}
-      title={hidden ? 'Exploit secret' : s.name}
+      title={s.name}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   )
@@ -369,7 +369,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
                   <div key={s.id} className={`success-cell${on ? ' on' : ''}`}>
                     <button className={`success-tile${showcase.includes(s.id) && got(s) ? ' in-banner' : ''}`} onClick={() => { setSel(on ? null : s.id); setMsg(null) }} aria-expanded={on}>
                       <SuccessMedal s={s} locked={!got(s)} hidden={hidden} />
-                      <span className="success-name">{hidden ? '???' : s.name}</span>
+                      <span className="success-name">{s.name}</span>
                       {showcase.includes(s.id) && got(s) && <span className="in-case" title="Sur ta bannière">Bannière {showcase.indexOf(s.id) + 1}</span>}
                     </button>
                     {on && (
