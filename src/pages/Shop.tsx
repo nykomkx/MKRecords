@@ -9,7 +9,7 @@ import { Timer, TitleShop } from '../components/TitleShop'
 import { play } from '../lib/sound'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
-const RANK = { commun: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4 } as const
+const RANK = { commun: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4, celeste: 5 } as const
 
 export default function Shop() {
   const { session } = useSession()
@@ -24,7 +24,7 @@ export default function Shop() {
   useEffect(() => {
     if (meId) void api.trackEvent('shop_day')
   }, [meId])
-  const { featured, slots, mythic } = shopItems(now)
+  const { featured, slots, mythic, celeste } = shopItems(now)
   const clock = shopClock(now)
 
   return (
@@ -52,11 +52,18 @@ export default function Shop() {
       </div>
 
       {tab === 'titles' ? <TitleShop now={now} /> : <>
-      {mythic && (
+      {(mythic || celeste) && (
         <div className="timers">
+          {celeste && (
+            <a className="celest-pill" href="#celeste" onClick={(e) => { e.preventDefault(); document.getElementById('celeste')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
+              ✧ Une céleste est en vente en ce moment ↓
+            </a>
+          )}
+          {mythic && (
           <a className="myth-pill" href="#mythique" onClick={(e) => { e.preventDefault(); document.getElementById('mythique')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
             ✦ Une mythique est en vente en ce moment ↓
           </a>
+          )}
         </div>
       )}
 
@@ -80,6 +87,15 @@ export default function Shop() {
           <h2 className="shop-title mythic-title" id="mythique">✦ Mythique <Timer ms={clock.left} /></h2>
           <div className="shop-feat">
             <ShopCard b={mythic} big />
+          </div>
+        </>
+      )}
+
+      {celeste && (
+        <>
+          <h2 className="shop-title celest-title" id="celeste">✧ Céleste <Timer ms={clock.left} /></h2>
+          <div className="shop-feat">
+            <ShopCard b={celeste} big />
           </div>
         </>
       )}

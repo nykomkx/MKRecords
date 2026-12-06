@@ -578,10 +578,12 @@ input:disabled { opacity: 0.7; }
 .rar-chip.r-legendaire { background: linear-gradient(90deg, #ffb300, #ff7a00); }
 /* Céleste (Nicolas, 2026-12-06) : blanc éclatant + halo doré qui pulse */
 .r-celeste { --rc: #ffc400; }
-.rar-chip.r-celeste { color: #a86a00; background: linear-gradient(90deg, #fffdf2, #fff0b8, #fffdf2); box-shadow: 0 0 0 1px #ffc400; animation: celestChip 2.4s ease-in-out infinite; }
-@keyframes celestChip { 0%, 100% { box-shadow: 0 0 0 1px #ffc400, 0 0 4px rgba(255, 196, 0, .35); } 50% { box-shadow: 0 0 0 1px #ffc400, 0 0 12px rgba(255, 196, 0, .9); } }
+.rar-chip.r-celeste { position: relative; overflow: hidden; color: #8a5a00; background: linear-gradient(100deg, #fff3c4, #ffffff 25%, #ffd84a 45%, #ffffff 60%, #fff3c4 80%, #ffd84a); background-size: 300% 100%; box-shadow: 0 0 0 1px #ffc400; text-shadow: 0 0 6px #fff, 0 0 2px #fff; animation: celestChip 2s ease-in-out infinite, celestFlow 3s linear infinite; }
+.rar-chip.r-celeste::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.95) 50%, transparent 65%); background-size: 250% 100%; animation: scFoil 1.8s linear infinite; pointer-events: none; }
+@keyframes celestFlow { to { background-position: -300% 0; } }
+@keyframes celestChip { 0%, 100% { box-shadow: 0 0 0 1px #ffc400, 0 0 6px rgba(255, 220, 100, .6), 0 0 2px #fff; } 50% { box-shadow: 0 0 0 1px #fff, 0 0 16px #fff, 0 0 26px rgba(255, 196, 0, .95); } }
 .smd.r-celeste:not(.locked) svg { animation: smdCeleste 2.4s ease-in-out infinite; }
-@keyframes smdCeleste { 0%, 100% { filter: drop-shadow(0 0 3px #fff6c8) drop-shadow(0 0 7px rgba(255, 196, 0, .55)); } 50% { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #ffc400); } }
+@keyframes smdCeleste { 0%, 100% { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgba(255, 210, 80, .8)); } 33% { filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 16px #fff6c8) drop-shadow(0 0 22px #ffc400); } 66% { filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 14px #9fd8ff) drop-shadow(0 0 18px #ffd84a); } }
 /* Secrets */
 .champi { display: inline-grid; place-items: center; vertical-align: middle; border: 0; background: none; padding: 2px; margin-left: 4px; cursor: pointer; opacity: .9; animation: champiWiggle 3s ease-in-out infinite; }
 @keyframes champiWiggle { 0%, 90%, 100% { transform: rotate(0); } 93% { transform: rotate(-12deg); } 96% { transform: rotate(12deg); } }
@@ -1200,7 +1202,14 @@ input:disabled { opacity: 0.7; }
 .shop-card.owned { border: 0; }
 .shop-card.r-legendaire { background: linear-gradient(160deg, #fff1a8, #ffb300 40%, #ff7a00 70%, #ffd84a); box-shadow: 0 10px 26px rgba(255, 150, 0, .35); }
 .shop-card.r-mythique { background: linear-gradient(160deg, #ff2bd6, #7c5cff, #00d4ff, #39ff14, #ffd84a); box-shadow: 0 10px 28px rgba(124, 92, 255, .4); }
-.shop-card.r-epique::before, .shop-card.r-legendaire::before, .shop-card.r-mythique::before { content: ''; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; z-index: 4; mix-blend-mode: overlay;
+.shop-card.r-celeste { background: linear-gradient(160deg, #ffffff, #ffe9a6 25%, #ffc400 45%, #ffffff 60%, #9fd8ff 80%, #ffd84a); background-size: 200% 200%; animation: celestCard 4s ease-in-out infinite; box-shadow: 0 0 0 1px #fff, 0 10px 30px rgba(255, 196, 0, .45), 0 0 26px rgba(255, 240, 190, .8); }
+@keyframes celestCard { 0%, 100% { background-position: 0 0; box-shadow: 0 0 0 1px #fff, 0 10px 30px rgba(255, 196, 0, .45), 0 0 18px rgba(255, 240, 190, .6); } 50% { background-position: 100% 100%; box-shadow: 0 0 0 1px #fff, 0 10px 30px rgba(255, 196, 0, .55), 0 0 36px rgba(255, 250, 220, 1); } }
+.shop-card.r-celeste .rar-chip { color: #b07800 !important; text-shadow: 0 0 8px rgba(255, 210, 80, .9); }
+.celest-title { background: linear-gradient(90deg, #c98a00, #ffc400, #fff3b0, #ffc400, #c98a00); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 6px rgba(255, 200, 60, .55)); animation: ttlFlow 4s linear infinite; }
+.celest-title small, .celest-title .timer { -webkit-text-fill-color: var(--muted); }
+.celest-pill { border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 800; color: #6b4a00; text-decoration: none; background: linear-gradient(90deg, #fff3c4, #ffffff, #ffd84a, #ffffff, #fff3c4); background-size: 250% 100%; box-shadow: 0 0 0 1px #ffc400, 0 0 16px rgba(255, 210, 80, .7); animation: ttlFlow 3s linear infinite; }
+.bn-hidden.r-celeste { --rc: #ffc400; }
+.shop-card.r-epique::before, .shop-card.r-legendaire::before, .shop-card.r-mythique::before, .shop-card.r-celeste::before { content: ''; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; z-index: 4; mix-blend-mode: overlay;
   background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .55) 45%, transparent 60%); background-size: 250% 100%; animation: scFoil 3.5s linear infinite; }
 @keyframes scFoil { from { background-position: 150% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .shop-card::before { animation: none !important; display: none; } }

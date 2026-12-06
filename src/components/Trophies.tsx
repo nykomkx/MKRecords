@@ -110,25 +110,33 @@ function mythSvg(id: string, icon: string, anim: boolean) {
    Étoile blanc éclatant, halo doré qui pulse doucement, cœur bleu nuit étoilé. */
 const STAR24 = burst(24, 31.5, 27.5)
 function celestSvg(id: string, icon: string, anim: boolean) {
-  const pulse = (a: string, b: string, attr: string) =>
-    anim ? `<animate attributeName="${attr}" values="${a};${b};${a}" dur="2.4s" repeatCount="indefinite"/>` : ''
-  const rays = Array.from({ length: 8 }, (_, i) => `<path d="M32 32L${pt(i * 45 - 2.5, 40)}L${pt(i * 45 + 2.5, 40)}z" fill="url(#${id}r)"/>`).join('')
+  // Plus clinquant (Nicolas, 2026-12-06) : blanc éclatant, or qui coule, rayons et étincelles dans tous les sens, comme la mythique.
+  const pulse = (a: string, b: string, attr: string, dur = '1.8s') =>
+    anim ? `<animate attributeName="${attr}" values="${a};${b};${a}" dur="${dur}" repeatCount="indefinite"/>` : ''
+  const spin = (from: number, to: number, dur = '3s') =>
+    anim ? `<animateTransform attributeName="gradientTransform" type="rotate" from="${from} .5 .5" to="${to} .5 .5" dur="${dur}" repeatCount="indefinite"/>` : ''
+  const GOLDW = '<stop offset="0" stop-color="#ffffff"/><stop offset=".2" stop-color="#ffe680"/><stop offset=".4" stop-color="#ffffff"/><stop offset=".6" stop-color="#ffd84a"/><stop offset=".8" stop-color="#e8f6ff"/><stop offset="1" stop-color="#ffffff"/>'
+  const rays = Array.from({ length: 16 }, (_, i) => `<path d="M32 32L${pt(i * 22.5 - 2, i % 2 ? 34 : 42)}L${pt(i * 22.5 + 2, i % 2 ? 34 : 42)}z" fill="url(#${id}r)"/>`).join('')
+  const rays2 = Array.from({ length: 8 }, (_, i) => `<path d="M32 32L${pt(i * 45 + 11 - 1, 44)}L${pt(i * 45 + 11 + 1, 44)}z" fill="#ffffff" opacity=".75"/>`).join('')
   return `<defs>
-      <radialGradient id="${id}h" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#ffd84a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb800" stop-opacity="0"/></radialGradient>
-      <linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#fffbea"/><stop offset=".7" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe9a6"/></linearGradient>
-      <radialGradient id="${id}r" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 32) scale(40)"><stop offset=".3" stop-color="#fff6c8" stop-opacity=".95"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>
-      <radialGradient id="${id}b" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#2a3b8f"/><stop offset=".6" stop-color="#0e1650"/><stop offset="1" stop-color="#050828"/></radialGradient>
+      <radialGradient id="${id}h" cx=".5" cy=".5" r=".5"><stop offset=".35" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".6" stop-color="#ffd84a" stop-opacity=".85"/><stop offset="1" stop-color="#ffb800" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="1">${GOLDW}${spin(0, 360)}</linearGradient>
+      <linearGradient id="${id}i" x1="0" y1="0" x2="1" y2="1">${GOLDW}${spin(360, 0)}</linearGradient>
+      <radialGradient id="${id}r" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(32 32) scale(42)"><stop offset=".25" stop-color="#ffffff" stop-opacity="1"/><stop offset=".6" stop-color="#ffe680" stop-opacity=".6"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}b" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#3554c8"/><stop offset=".6" stop-color="#0e1a60"/><stop offset="1" stop-color="#050828"/></radialGradient>
       ${shineDef(id, 1)}<clipPath id="${id}c"><path d="${STAR24}"/></clipPath>
     </defs>
-    <circle cx="32" cy="32" r="31.5" fill="url(#${id}h)" opacity=".55">${pulse('.35', '.95', 'opacity')}</circle>
-    ${anim ? `<g opacity=".85">${rays}<animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="20s" repeatCount="indefinite"/></g>` : ''}
-    <path class="base" d="${STAR24}" fill="url(#${id}w)" stroke="#ffc400" stroke-width="1.4" stroke-linejoin="round"/>
-    <g clip-path="url(#${id}c)">${shine(id, anim, 2)}</g>
-    <circle cx="32" cy="32" r="17.5" fill="url(#${id}b)" stroke="#ffd84a" stroke-width="2"/>
-    <circle cx="32" cy="32" r="19.5" fill="none" stroke="#fff" stroke-width="1" opacity=".9"/>
-    ${[[25, 25], [40, 24], [38, 40], [26, 39], [33, 21]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7" fill="#fff" opacity=".85"/>`).join('')}
-    ${glyph(icon, '#ffd84a', true)}
-    ${anim ? twinkle(54, 8, 5, 0) + twinkle(9, 12, 3.6, 0.5) + twinkle(10, 53, 4.2, 1) + twinkle(55, 50, 3.2, 1.5) + twinkle(32, 3, 3, 0.8) : ''}`
+    <circle cx="32" cy="32" r="31.5" fill="url(#${id}h)" opacity=".7">${pulse('.45', '1', 'opacity')}</circle>
+    ${anim ? `<g>${rays}<animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="9s" repeatCount="indefinite"/></g>
+    <g>${rays2}<animateTransform attributeName="transform" type="rotate" from="360 32 32" to="0 32 32" dur="14s" repeatCount="indefinite"/>${pulse('.4', '1', 'opacity', '2.6s')}</g>` : ''}
+    <path class="base" d="${STAR24}" fill="url(#${id}w)" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round"/>
+    <g clip-path="url(#${id}c)">${shine(id, anim, 1.6)}</g>
+    <circle cx="32" cy="32" r="17.5" fill="url(#${id}b)" stroke="url(#${id}i)" stroke-width="2.2"/>
+    <circle cx="32" cy="32" r="19.6" fill="none" stroke="#fff" stroke-width="1.1">${pulse('.5', '1', 'opacity', '1.2s')}</circle>
+    ${[[25, 25], [40, 24], [38, 40], [26, 39], [33, 21], [21, 32], [43, 33]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r=".75" fill="#fff">${pulse('.3', '1', 'opacity', `${1 + (i % 3) * .4}s`)}</circle>`).join('')}
+    <g transform="translate(21.6 21.4) scale(.87)" fill="none" stroke="url(#${id}i)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
+    ${glyph(icon, null, true)}
+    ${anim ? twinkle(54, 8, 5.5, 0) + twinkle(9, 12, 4, 0.4) + twinkle(10, 53, 4.6, 0.8) + twinkle(55, 50, 3.6, 1.2) + twinkle(32, 3, 3.4, 0.6) + twinkle(61, 30, 3, 1.5) + twinkle(3, 30, 3.2, 1) + twinkle(32, 61, 3.6, 0.2) : ''}`
 }
 
 /* Exploits secrets (Nicolas, 2026-12-04) : leur propre couleur, rose fluo, en losange néon.

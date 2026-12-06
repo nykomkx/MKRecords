@@ -247,7 +247,7 @@
 .bn.p-aurora::before, .bn.p-aurora::after, .bn.p-aurora > i { display: none !important; }
 .bn:has(> canvas.fx-deco) { background: #050307 !important; filter: none !important; }
 .bn:has(> canvas.fx-deco)::before, .bn:has(> canvas.fx-deco)::after, .bn:has(> canvas.fx-deco) > i { display: none !important; }
-.bn > canvas.fx-deco, .bn > canvas.fx-aurora, .bn > canvas.fx-sun { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
+.bn > canvas.fx-deco, .bn > canvas.fx-aurora, .bn > canvas.fx-sun, .bn > canvas.fx-gloire { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; pointer-events: none; }
 .p-halo { background: var(--a); }
 .p-halo::before { inset: -45%; background: radial-gradient(closest-side at 32% 46%, var(--b), transparent), radial-gradient(closest-side at 72% 58%, var(--c), transparent); opacity: .85; animation: bn-haloDrift 9s ease-in-out infinite alternate; }
 .p-halo::after { background: linear-gradient(180deg, rgba(255,255,255,.16), transparent 50%); }
@@ -261,3 +261,8 @@
 .p-fibre::before { background: linear-gradient(115deg, transparent 32%, color-mix(in srgb, var(--c) 30%, transparent) 46%, rgba(255,255,255,.22) 50%, color-mix(in srgb, var(--c) 30%, transparent) 54%, transparent 68%) no-repeat; background-size: 260% 100%; animation: bn-shine 4.5s ease-in-out infinite; }
 .p-fibre > i { display: block !important; background: linear-gradient(100deg, transparent 63%, var(--c) 63% 67.5%, transparent 67.5% 70%, var(--c) 70% 72%, transparent 72%); filter: drop-shadow(0 0 6px var(--c)); opacity: .95; }
 .p-fibre::after { background: linear-gradient(180deg, rgba(255,255,255,.12), transparent 40%); }
+
+/* Célestes : famille « Gloire » (dessinée en canvas dans bannerFx.ts) */
+.p-gloire { background: radial-gradient(circle at 70% 50%, #fff6dc, #a8742a 30%, #1a2150 60%, #03071a); }
+.p-gloire.ciel { background: radial-gradient(circle at 70% 50%, #fff, #7cb3ee 20%, #1a3a80 45%, #020719); }
+.p-gloire.blanche { background: radial-gradient(circle at 70% 50%, #fff 15%, #efdfbd 50%, #dcc499); }

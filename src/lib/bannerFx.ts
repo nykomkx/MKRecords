@@ -1,6 +1,43 @@
 // @ts-nocheck
 // Animations dessinées des bannières (Galaxies, Aurores, Prestige), reprises de l’atelier.
 let started = false
+
+/* ===== Célestes : famille « Gloire » (Nicolas, 2026-12-06) : on fonce vers une lumière blanche et dorée ===== */
+const TAU = Math.PI * 2, h = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function glow(c, x, y, r, col, a) { if (r <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+function flare(c, x, y, len, th, col, a) { c.save(); c.translate(x, y); c.scale(1, th / len); glow(c, 0, 0, len, col, a); c.restore(); }
+function hair(c, x1, y1, x2, y2, w, c0, c1) { const g = c.createLinearGradient(x1, y1, x2, y2); g.addColorStop(0, c0); g.addColorStop(1, c1); c.strokeStyle = g; c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+const GLOIRE = {
+  or: { bg: [[0, '#fff6dc'], [.1, '#ffd77a'], [.28, '#a8742a'], [.55, '#1a2150'], [1, '#03071a']], r1: '255,232,170', r2: '255,255,255', g: '255,180,60', sky: '255,230,180', k: 1 },
+  ciel: { bg: [[0, '#ffffff'], [.05, '#e3f2ff'], [.18, '#7cb3ee'], [.42, '#1a3a80'], [1, '#020719']], r1: '255,255,255', r2: '255,222,150', g: '255,200,110', sky: '170,215,255', k: .35 },
+  blanche: { bg: [[0, '#ffffff'], [.13, '#ffffff'], [.2, '#fbf2df'], [.45, '#efdfbd'], [1, '#dcc499']], r1: '212,162,66', r2: '236,198,112', g: '232,182,88', sky: '255,255,255', k: .25, light: 1 },
+};
+function gloire(c,W,H,t,P){
+  const K=P.k,cx=W*.7,cy=H*.5,breath=.5+.5*Math.sin(t*1.25);
+  const bg=c.createRadialGradient(cx,cy,0,cx,cy,W*.8);P.bg.forEach(([o,col])=>bg.addColorStop(o,col));c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.globalCompositeOperation=P.light?'source-over':'lighter';
+  {const PC=['255,90,190','150,100,255','70,190,255','255,160,110','190,110,255'],L=P.light;c.globalCompositeOperation=L?'source-over':'lighter';
+  for(let i=0;i<7;i++){const px=W*[.1,.28,.45,.95,.2,.38,.88][i]+W*.05*Math.sin(t*.12+i*1.9),py=H*(i%2?.02:.98)+H*.12*Math.sin(t*.09+i*2.3),r=H*(.65+.35*h(i+41));
+    c.save();c.translate(px,py);c.scale(1.9,1);glow(c,0,0,r,PC[i%5],L?.22:.36);c.restore();}
+  c.globalCompositeOperation=L?'source-over':'lighter';}
+  for(let i=0;i<160;i++){let x,y,s,al;const tw=.6+.4*Math.sin(t*(1.2+h(i+900)*1.8)+i*2.7);
+    {const an=h(i+700)*TAU,z=1-((t*(.07+h(i+900)*.07)+h(i+800))%1),d=H*(.1+.25*h(i+1000))/Math.max(z,.02);x=cx+Math.cos(an)*d;y=cy+Math.sin(an)*d*.55;if(x<-5||x>W+5||y<-5||y>H+5)continue;s=.6+(1-z)**2*2;al=Math.min(1,(1-z)*2.5)*tw;}
+    c.fillStyle=P.light?`rgba(200,150,60,${al*.8})`:`rgba(255,255,255,${al})`;c.beginPath();c.arc(x,y,s/2+.2,0,TAU);c.fill();if(!P.light&&s>1.8)glow(c,x,y,s*2.5,'255,255,255',.35*al);}
+  glow(c,cx,cy,H*1.7,P.g,(.3+.12*breath)*K);
+  c.save();c.translate(cx,cy);c.rotate(-t*.02);
+  for(let i=0;i<28;i++){const a=i/28*TAU,w=.018+.01*h(i);const rg=c.createRadialGradient(0,0,0,0,0,W*.8);rg.addColorStop(0,`rgba(${P.r2},.16)`);rg.addColorStop(1,`rgba(${P.g},0)`);c.fillStyle=rg;c.beginPath();c.moveTo(0,0);c.arc(0,0,W*.8,a-w,a+w);c.closePath();c.fill();}
+  c.restore();
+  for(let i=0;i<180;i++){const a=i/180*TAU+t*.04+(h(i)-.5)*.02,sh=Math.sin(t*1.1+i*1.37),L=W*(.12+.55*h(i+1)**1.5)*(.88+.12*sh),r0=H*.06,col=i%3?P.r1:P.r2,al=.35+.3*h(i+3)+.25*Math.max(0,sh);
+    hair(c,cx+Math.cos(a)*r0,cy+Math.sin(a)*r0,cx+Math.cos(a)*L,cy+Math.sin(a)*L,.55+h(i+2)*.8,`rgba(${col},${al})`,`rgba(${P.g},0)`);}
+  glow(c,cx,cy,H*.7,P.r2,(.45+.2*breath)*K);glow(c,cx,cy,H*.28*(1+.12*breath),'255,255,255',K);glow(c,cx,cy,H*.12,'255,255,255',1);if(P.light){const R=H*.62*(1+.06*breath),dg=c.createRadialGradient(cx,cy,0,cx,cy,R);dg.addColorStop(0,'rgba(255,255,255,1)');dg.addColorStop(.5,'rgba(255,255,255,1)');dg.addColorStop(.75,'rgba(255,252,240,.6)');dg.addColorStop(1,'rgba(255,250,235,0)');c.fillStyle=dg;c.fillRect(cx-R,cy-R,R*2,R*2);}
+  flare(c,cx,cy,W*.65,H*.012,P.sky,.7);flare(c,cx,cy,W*.3,H*.006,'255,255,255',.9);
+  for(let k=0;k<2;k++){const z=1-((t/3.5+k/2)%1),r=H*.12/Math.max(z,.03);if(r>W*1.1||(P.light&&r<H*.4))continue;const a=Math.sin((1-z)*Math.PI)*.55;c.lineWidth=.7+(1-z)*1.6;c.strokeStyle=`rgba(${P.r1},${a})`;c.beginPath();c.arc(cx,cy,r,0,TAU);c.stroke();}
+  for(let i=0;i<170;i++){const an=h(i)*TAU,z=1-((t*(.16+h(i+1)*.14)+h(i+2))%1),r=H*.08/Math.max(z,.02);if(r>W||(P.light&&r<H*.38))continue;const r2=r*(1.04+.25*(1-z)**2),al=Math.min(1,(1-z)*1.6)*(.45+.55*h(i+3)),col=i%3?P.r2:'255,255,255',ca=Math.cos(an),sa=Math.sin(an);
+    hair(c,cx+ca*r,cy+sa*r,cx+ca*r2,cy+sa*r2,.6+(1-z)*1.6,`rgba(${col},0)`,`rgba(${col},${al})`);}
+
+  if(P.light)return;const g=c.createLinearGradient(0,0,W*.5,0);g.addColorStop(0,'rgba(1,4,15,.6)');g.addColorStop(1,'rgba(1,4,15,0)');c.globalCompositeOperation='source-over';c.fillStyle=g;c.fillRect(0,0,W*.5,H);
+}
+
 /* ===== Galaxies : Soleil en orbite ===== */
 export function startBannerFx() {
   if (started) return
@@ -103,8 +140,12 @@ export function startBannerFx() {
     const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
     if (!document.hidden) {
       const vh = innerHeight;
-      document.querySelectorAll('canvas.fx-sun, canvas.fx-aurora, canvas.fx-deco').forEach((cv) => { try {
+      document.querySelectorAll('canvas.fx-sun, canvas.fx-aurora, canvas.fx-deco, canvas.fx-gloire').forEach((cv) => { try {
         const r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh || !r.width) return;
+        if (cv.classList.contains('fx-gloire')) { const d = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, hh = cv.clientHeight; if (!w || !hh) return;
+          if (cv.width !== Math.round(w * d) || cv.height !== Math.round(hh * d)) { cv.width = Math.round(w * d); cv.height = Math.round(hh * d); }
+          const c = cv.getContext('2d'), cls = cv.parentElement.className, P = cls.includes('blanche') ? GLOIRE.blanche : cls.includes('ciel') ? GLOIRE.ciel : GLOIRE.or;
+          c.setTransform(d, 0, 0, d, 0, 0); c.globalCompositeOperation = 'source-over'; gloire(c, w, hh, (RM ? 0 : T) + 20, P); c.globalCompositeOperation = 'source-over'; return; }
         if (cv.classList.contains('fx-deco')) { drawD(cv, ST.get(cv) || initD(cv), RM ? 0 : T); return; }
         if (cv.classList.contains('fx-aurora')) { drawA(cv, ST.get(cv) || initA(cv), RM ? 0 : T); return; }
         const s = ST.get(cv) || init(cv);
