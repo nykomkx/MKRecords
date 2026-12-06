@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Banner } from '../components/Banner'
 import { Coin, showProfileWave, useSession, useWallet } from '../components/common'
 import { api } from '../lib/api'
-import { MIN_COURSES, PRICE, RARITY_LABEL, shopClock, shopItems, type BannerDef } from '../lib/banners'
+import { MIN_COURSES, PRICE, RARITY_LABEL, VIEW_COURSES, shopClock, shopItems, type BannerDef } from '../lib/banners'
 import { Champi } from '../components/Secrets'
 import { Timer, TitleShop } from '../components/TitleShop'
 import { play } from '../lib/sound'
@@ -52,21 +52,6 @@ export default function Shop() {
       </div>
 
       {tab === 'titles' ? <TitleShop now={now} /> : <>
-      {(mythic || celeste) && (
-        <div className="timers">
-          {celeste && (
-            <a className="celest-pill" href="#celeste" onClick={(e) => { e.preventDefault(); document.getElementById('celeste')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
-              ✧ Une céleste est en vente en ce moment ↓
-            </a>
-          )}
-          {mythic && (
-          <a className="myth-pill" href="#mythique" onClick={(e) => { e.preventDefault(); document.getElementById('mythique')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
-            ✦ Une mythique est en vente en ce moment ↓
-          </a>
-          )}
-        </div>
-      )}
-
       {/* Ordre de la page (Nicolas, 2026-12-04) : on monte en rareté en descendant, la mythique tout en bas. */}
       <h2 className="shop-title">Arrivage <Timer ms={clock.left} /></h2>
       <div className="shop-grid">
@@ -119,6 +104,10 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
   const need = MIN_COURSES[b.rar]
   const locked = !!wallet && wallet.coursesPlayed < need
   const miss = wallet ? price - wallet.coins : 0
+  // Bannière encore « ? » tant qu'on n'a pas assez de circuits (Nicolas, 2026-12-06).
+  const played = wallet?.coursesPlayed ?? 0
+  const view = VIEW_COURSES[b.rar]
+  const hidden = !owned && played < view
 
   async function buy() {
     setBusy(true)
@@ -157,8 +146,12 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
       {session?.profile && <span className={`own-tag ${owned ? 'yes' : 'no'}`}>{owned ? '✓ Possédée' : 'Nouveau'}</span>}
       {/* Style « carte à collectionner » (Nicolas, 2026-12-05) : nom écrit sur la bannière, cadre à la couleur de la rareté. */}
       <div className="sc-art">
-        <Banner id={b.id} />
-        <h3 className="shop-h">{b.name}</h3>
+        {hidden ? (
+          <div className={`bn bn-mystery r-${b.rar}`} aria-label="Bannière mystère"><i /><span className="q">?</span></div>
+        ) : (
+          <Banner id={b.id} />
+        )}
+        <h3 className="shop-h">{hidden ? 'Bannière mystère' : b.name}</h3>
       </div>
       <div className="shop-info">
         <span className={`rar-chip r-${b.rar}`}>{RARITY_LABEL[b.rar]}</span>
@@ -173,7 +166,12 @@ function ShopCard({ b, big = false }: { b: BannerDef; big?: boolean }) {
           </button>
         )}
       </div>
-      {need > 0 && !owned && locked && (
+      {hidden && (
+        <p className="cond locked mystery-cond">
+          🔒 Poste un temps sur {view} circuit{view > 1 ? 's' : ''} pour la découvrir{session?.profile ? ` (toi : ${played})` : ''}
+        </p>
+      )}
+      {!hidden && need > 0 && !owned && locked && (
         <p className={`cond ${locked ? 'locked' : 'ok'}`}>
           {locked ? '🔒' : '✓'} Un temps sur {need === 48 ? 'les 48' : need} circuits{wallet ? ` (toi : ${wallet.coursesPlayed})` : ''}
         </p>
