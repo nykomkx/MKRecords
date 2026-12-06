@@ -84,7 +84,7 @@ export default function Home() {
             <b>Poste ton temps</b> en contre-la-montre 150cc. Pour entrer dans le top 10, ajoute une photo de l'écran de fin.
           </li>
           <li>
-            <b>Décroche des médailles</b> sur chaque circuit, de Fer à Diamant, selon ton écart avec le record de France.
+            <b>Décroche des médailles</b> sur chaque circuit, de Cuivre à Diamant, selon ton écart avec le record de France.
           </li>
           <li>
             <b>Gagne des jetons</b> et débloque des récompenses.

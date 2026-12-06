@@ -10,10 +10,10 @@ const COINS: [string, string][] = [
   ['Amélioration de ton temps (5 payées par jour)', '15'],
   ['Photo de preuve (sur un temps qui rapporte)', '+5'],
   ['Vidéo validée par le staff (remplace la photo)', '+10'],
-  ['Médaille Bronze, une seule fois par circuit', '10'],
-  ['Médaille Argent', '+25'],
-  ['Médaille Or', '+50'],
-  ['Médaille Diamant', '+100'],
+  ['Médaille Cuivre, une seule fois par circuit', '5'],
+  ['Médaille Bronze / Argent / Or', '+10 / +20 / +30'],
+  ['Médaille Émeraude / Saphir / Rubis', '+50 / +75 / +100'],
+  ['Médaille Diamant', '+150'],
   ['Exploit commun / rare / épique', '10 / 30 / 75'],
   ['Exploit légendaire / mythique', '250 / 1 000'],
 ]
@@ -48,13 +48,14 @@ export default function Rules() {
 
         <h3>🏅 Médailles</h3>
         <p>
-          Sur chaque circuit, ta meilleure médaille rapporte des points : <b>Diamant 5</b>, <b>Or 3</b>, <b>Argent 2</b>, <b>Bronze 1</b>.
-          On additionne tout, le plus gros total gagne. À égalité, celui qui a le plus de Diamant passe devant, puis le plus d'Or.
+          Sur chaque circuit, ta meilleure médaille rapporte des points : <b>Diamant 10</b>, <b>Rubis 8</b>, <b>Saphir 6</b>, <b>Émeraude 5</b>,
+          <b>Or 4</b>, <b>Argent 3</b>, <b>Bronze 2</b>, <b>Cuivre 1</b>.
+          On additionne tout, le plus gros total gagne. À égalité, celui qui a le plus de Diamant passe devant, puis le plus de Rubis, et ainsi de suite.
           Ici, les autres joueurs ne comptent pas : seul ton temps face au temps de référence compte.
         </p>
         <p className="example">
-          Exemple : un joueur avec 47 médailles d'Argent et aucune d'Or a 47 × 2 = <b>94 points</b>. Il passe devant un joueur qui
-          a 20 Or (60 points), mais derrière un joueur qui a 20 Diamant (100 points).
+          Exemple : un joueur avec 30 médailles d'Argent a 30 × 3 = <b>90 points</b>. Il passe devant un joueur qui
+          a 20 Or (80 points), mais derrière un joueur qui a 10 Diamant (100 points).
         </p>
       </section>
 
@@ -66,8 +67,8 @@ export default function Rules() {
             meilleure est la médaille. Une médaille gagnée est à toi pour toujours, et elle compte aussi pour celles en dessous.
           </p>
           <p className="example">
-            Exemple sur un circuit dont la référence est 2:00.000 : Diamant jusqu'à 2:01.500, Or jusqu'à 2:03.000, Argent jusqu'à
-            2:04.500, Bronze jusqu'à 2:06.000.
+            Exemple sur un circuit dont la référence est 2:00.000 : Diamant jusqu'à 2:00.600, Rubis jusqu'à 2:01.500, Saphir jusqu'à
+            2:03.000, Émeraude jusqu'à 2:04.500, Or jusqu'à 2:06.000, Argent jusqu'à 2:09.000, Bronze jusqu'à 2:12.000.
           </p>
           <table className="table small-table">
             <tbody>
@@ -85,7 +86,7 @@ export default function Rules() {
           <h2>Jetons</h2>
           <p>Les jetons servent à acheter des bannières dans la boutique. Pas de vrai argent : tout se gagne en jouant.</p>
           <p className="example">Tu peux poster autant de temps que tu veux. Seules les 5 premières améliorations de la journée rapportent 15 jetons (tous circuits confondus) ; les médailles, elles, sont toujours payées.</p>
-          <p className="example">Une médaille donne aussi les jetons de celles en dessous : un Diamant du premier coup rapporte 10 + 25 + 50 + 100 = 185 jetons. Si tu passes ensuite d'Or à Diamant, tu touches les 100 qui manquent.</p>
+          <p className="example">Une médaille donne aussi les jetons de celles en dessous : un Saphir du premier coup rapporte 5 + 10 + 20 + 30 + 50 + 75 = 190 jetons. Si tu passes ensuite de Saphir à Rubis, tu touches les 100 qui manquent.</p>
           <table className="table small-table">
             <tbody>
               {COINS.map(([what, much]) => (

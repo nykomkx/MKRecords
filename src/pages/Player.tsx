@@ -77,7 +77,7 @@ export default function Player() {
   const tTotal = pos('temps')
   const isMe = session?.userId === player.id
   const nRecords = entries.filter((e) => e.rank === 1).length
-  const nDiamants = entries.filter((e) => medalFor(e.courseId, e.timeMs).id === 'diamant').length
+  const medalPts = entries.reduce((a, e) => a + medalFor(e.courseId, e.timeMs).value, 0)
   const sorted = [...entries].sort((a, b) => a.rank - b.rank || a.courseId.localeCompare(b.courseId))
   const title = progress && unlocks ? shownTitle(progress, unlocks) : null
   const showcase = progress && unlocks ? shownShowcase(progress, unlocks) : []
@@ -126,7 +126,7 @@ export default function Player() {
           <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total<small>{tTotal ? formatTotal(tTotal.totalMs) : `${entries.length}/48 circuits`}</small></span></div>
           {/* Les 3 classements au même format : la place en gros, le détail en petit (Nicolas, 2026-12-04). */}
           <div className={pos('records')?.position === 1 ? 'top1' : ''}><b>{pos('records') ? `#${pos('records')!.position}` : '–'}</b><span>Records<small>{nRecords} record{nRecords > 1 ? 's' : ''}</small></span></div>
-          <div className={pos('medailles')?.position === 1 ? 'top1' : ''}><b>{pos('medailles') ? `#${pos('medailles')!.position}` : '–'}</b><span>Médailles<small>{nDiamants} Diamant{nDiamants > 1 ? 's' : ''}</small></span></div>
+          <div className={pos('medailles')?.position === 1 ? 'top1' : ''}><b>{pos('medailles') ? `#${pos('medailles')!.position}` : '–'}</b><span>Médailles<small>{medalPts} point{medalPts > 1 ? 's' : ''}</small></span></div>
           <div className={pct !== null && pct >= 100 ? 'pct-done' : ''}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Exploits cachés : bonus</small> : null}</span></div>
         </div>
         <div className="pmeta">

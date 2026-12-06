@@ -86,7 +86,7 @@ function tierOf(courseId: string, ms: number): number {
   return MEDALS.indexOf(medalFor(courseId, ms))
 }
 
-/* Lignes des médailles de from à to - 1 (Fer n'a pas de ligne : c'est tout temps validé). */
+/* Lignes des médailles de from à to - 1 (Cuivre n'a pas de ligne : c'est tout temps validé). */
 function sepsBetween(courseId: string, from: number, to: number) {
   return MEDALS.slice(from, to).filter((m) => m.pct !== Infinity).map((m) => <MedalSep key={m.id} courseId={courseId} m={m} />)
 }

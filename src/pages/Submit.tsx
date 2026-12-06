@@ -7,7 +7,7 @@ import { compressSource, loadImage } from '../lib/image'
 import { warpScreen, type Quad, type Source } from '../lib/screenCrop'
 import { CropEditor } from '../components/CropEditor'
 import { matchesPhoto, readTimes, type PhotoTimes } from '../lib/readTimes'
-import { coinLines, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal } from '../lib/medals'
+import { coinLines, isRecord, MEDAL_SHADES, medalFor, PHOTO_COINS, VIDEO_COINS, type Medal } from '../lib/medals'
 import { formatTime, formatTimeInput, parseTime, PROOF_RANK } from '../lib/rules'
 import type { SubmitResult } from '../lib/types'
 import { Champi } from '../components/Secrets'
@@ -172,7 +172,7 @@ export default function Submit() {
     setBusy(true)
     try {
       const result = await api.submitTime({ courseId, timeMs, photo, videoUrl: video || null })
-      setWin({ result, timeMs, courseId, medal: medal!, lines, video: !!video && (lines[0]?.[1] ?? 0) > 0, newMedal: medal!.id !== 'fer' && (!before || medal!.pct < before.pct) })
+      setWin({ result, timeMs, courseId, medal: medal!, lines, video: !!video && (lines[0]?.[1] ?? 0) > 0, newMedal: !before || medal!.pct < before.pct })
       await refresh()
       await refreshWallet()
     } catch (err) {
@@ -269,7 +269,7 @@ export default function Submit() {
               <>
                 <MedalBall medal={medal} />
                 <div>
-                  <strong>{rank === 1 && medal.id === 'diamant' ? 'Nouveau record de France !' : `Médaille ${medal.name}${rank ? ` · n°${rank}` : ''}`}</strong>
+                  <strong>{isRecord({ rank: rank ?? 0, courseId, timeMs }) ? 'Nouveau record de France !' : `Médaille ${medal.name}${rank ? ` · n°${rank}` : ''}`}</strong>
                   <small>{needsProof ? 'Top 10 : la photo est obligatoire.' : 'Publié tout de suite.'}</small>
                   <span className="gain"><span className="coin" />+{nf(total)} jetons</span>
                 </div>
@@ -321,7 +321,7 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const again = useRef<HTMLButtonElement>(null)
   const pending = win.result.status === 'pending'
-  const record = win.result.rank === 1 && win.medal.id === 'diamant'
+  const record = isRecord({ rank: win.result.rank ?? 0, courseId: win.courseId, timeMs: win.timeMs })
   const total = win.lines.reduce((a, l) => a + l[1], 0)
   const [count, setCount] = useState(0)
   const course = COURSE_BY_ID[win.courseId]
@@ -338,7 +338,7 @@ function WinScreen({ win, onAgain }: { win: Win; onAgain: () => void }) {
     }
     raf = requestAnimationFrame(tick)
     play(win.newMedal ? 'medal' : 'post')
-    if (!reduce && canvas.current) confetti(canvas.current, record ? 260 : win.medal.id === 'fer' ? 40 : 150, MEDAL_SHADES[win.medal.id])
+    if (!reduce && canvas.current) confetti(canvas.current, record ? 260 : win.medal.id === 'cuivre' ? 40 : 150, MEDAL_SHADES[win.medal.id])
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onAgain()
     document.addEventListener('keydown', onKey)
     return () => { cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey) }
