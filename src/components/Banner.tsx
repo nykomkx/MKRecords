@@ -22,6 +22,7 @@ export function Banner({ id, className = '' }: { id: string | null | undefined; 
       {p === 'stars' && <canvas className="fx-sun" />}
       {p.startsWith('aurora') && <canvas className="fx-aurora" />}
       {(p === 'luxe' || p.startsWith('rainbow')) && <canvas className="fx-deco" />}
+      {p.startsWith('gloire') && <canvas className="fx-gloire" />}
     </div>
   )
 }
