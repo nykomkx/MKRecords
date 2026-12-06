@@ -1488,3 +1488,35 @@ html.pro { --radius: 12px; }
   .daily-toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
   .app:has(.tp-fab) .footer { padding-bottom: 24px; }
 }
+
+/* Profil : une seule carte sombre, icônes rondes, cadre selon le titre, exploits en bas à droite (Nicolas, 2026-12-06). */
+.pcard { background: #0b0f2a; box-shadow: 0 14px 40px rgba(18, 26, 51, .22); }
+.pstats { border-radius: 0; }
+.hp-icons { display: inline-flex; gap: 6px; align-items: center; }
+.hp-icons:empty { display: none; }
+.hp-ico { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(6px); transition: transform .12s, background .15s; text-shadow: none; }
+.hp-ico svg { width: 16px; height: 16px; fill: #fff; }
+.hp-ico:hover { transform: translateY(-1px); }
+.hp-ico.yt { background: #ff2d2d; border-color: #ff6b6b; box-shadow: 0 0 10px rgba(255, 45, 45, .5); }
+.hp-ico.tw { background: #9146ff; border-color: #b78bff; box-shadow: 0 0 10px rgba(145, 70, 255, .5); }
+.hp-ico.set:hover { background: rgba(255, 255, 255, .22); }
+.hp-since { color: rgba(255, 255, 255, .6); font-size: 12px; font-weight: 600; padding-left: 4px; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.hp-avatar.ring-commun { background: conic-gradient(from var(--ang), #c9d1e6, #ffffff, #8a94b0, #c9d1e6); }
+.hp-avatar.ring-rare { background: conic-gradient(from var(--ang), #2f7bff, #9cc4ff, #1d4fd6, #2f7bff); box-shadow: 0 0 18px rgba(80, 140, 255, .55); }
+.hp-avatar.ring-epique { background: conic-gradient(from var(--ang), #a35cff, #ff6fb8, #6d2dff, #a35cff); box-shadow: 0 0 18px rgba(170, 100, 255, .55); }
+.hp-avatar.ring-legendaire { background: conic-gradient(from var(--ang), #ffb300, #fff3b0, #ff8a00, #ffb300); box-shadow: 0 0 20px rgba(255, 180, 0, .6); }
+.hp-avatar.ring-mythique { background: conic-gradient(from var(--ang), #ff2d55, #ffb300, #ffe600, #2bff88, #2bd9ff, #8b5cff, #ff2bd6, #ff2d55); box-shadow: 0 0 22px rgba(255, 43, 214, .55); }
+.hp-avatar.ring-celeste { background: conic-gradient(from var(--ang), #ffd84a, #ffffff, #fff3b0, #ffffff, #ffd84a); box-shadow: 0 0 24px rgba(255, 215, 80, .75); }
+.hero-profile .showcase { top: auto; bottom: 14px; right: 14px; background: none; border: 0; backdrop-filter: none; padding: 0; gap: 8px; }
+.hero-profile.has-case .hp-content { padding-right: 190px; }
+@media (max-width: 640px) {
+  /* Sur téléphone, pas la place à côté du pseudo : les exploits restent en haut à droite, sans cadre. */
+  .hero-profile .showcase { top: 10px; bottom: auto; right: 10px; }
+  .hero-profile.has-case .hp-content { padding-right: 16px; }
+  .hp-ico { width: 26px; height: 26px; }
+  .hp-ico svg { width: 14px; height: 14px; }
+}
+.pstats b i { color: #7f8cc0; font-size: .75em; }
+.pstats .pbar-mini { height: 5px; margin: 4px 0 2px; max-width: 120px; }
+.pstats .pbar-mini i { background: linear-gradient(90deg, #ff2d55, #ff8a3d); box-shadow: 0 0 8px rgba(255, 45, 85, .6); }
+.signout { display: block; margin: 18px auto 0; background: none; color: var(--muted); text-decoration: underline; font-weight: 600; }

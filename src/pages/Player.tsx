@@ -82,8 +82,6 @@ export default function Player() {
   const title = progress && unlocks ? shownTitle(progress, unlocks) : null
   const showcase = progress && unlocks ? shownShowcase(progress, unlocks) : []
   const pct = progress && unlocks ? completion(progress, unlocks) : null
-  const rank = tTotal ? { n: tTotal.position, label: 'Place au classement temps total' }
-    : pos('medailles') ? { n: pos('medailles')!.position, label: 'Place au classement des rangs' } : null
 
   const wear = async (tid: string | null) => {
     await api.setTitle(tid)
@@ -105,17 +103,24 @@ export default function Player() {
           <Banner id={isMe && wallet?.equipped ? wallet.equipped : player.bannerId} className="hp-banner" />
           <div className="hp-shade" />
           <div className="hp-content">
-            <div className="hp-avatar" aria-hidden>
+            {/* Le cadre de la photo suit la rareté du titre équipé (Nicolas, 2026-12-06). */}
+            <div className={`hp-avatar ring-${title ? title.rar : 'none'}`} aria-hidden>
               <b>{player.avatarUrl ? <img src={player.avatarUrl} alt="" referrerPolicy="no-referrer" /> : player.pseudo.slice(0, 1).toUpperCase()}</b>
             </div>
             <div className="hp-who">
               <h1>
                 <span className="hp-name" style={{ ['--len' as string]: Math.max(player.pseudo.length, 6) }}>{player.pseudo}</span>
-                {rank && <span className="hp-rank" title={rank.label}>#{rank.n}</span>}
+                {/* Plus de pastille « #1 » : les places sont juste en dessous. YouTube, Twitch et Paramètres en petites icônes rondes (Nicolas, 2026-12-06). */}
+                <span className="hp-icons">
+                  {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="hp-ico yt" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z" /></svg></a>}
+                  {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="hp-ico tw" aria-label="Twitch" title="Twitch"><svg viewBox="0 0 24 24"><path d="M5 3 4 6.5V19h4v2.5h2.5L13 19h3.5L20 15.5V3zm13 11.5L15.5 17h-4L9 19.5V17H6V5h12zM15 7.5h-2v5h2zm-5 0H8v5h2z" /></svg></a>}
+                  {isMe && <Link to="/mon-profil" className="hp-ico set" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)" /></svg></Link>}
+                </span>
                 <Champi spot="profil" />
               </h1>
               {title ? <TitleTip t={title} style={{ ['--n' as string]: title.name.length }} />
                 : isMe ? <button className="hp-title hp-title-empty" onClick={() => setTab('titres')}>+ Équiper un titre</button> : null}
+              <span className="hp-since">Inscrit le {formatDate(player.createdAt)}</span>
             </div>
           </div>
           {showcase.length > 0 && (
@@ -126,18 +131,10 @@ export default function Player() {
           {/* Les 3 classements, dans l’ordre Rangs, Records, Temps total (Nicolas, 2026-12-06) ; au même format : la place en gros, le détail en petit (Nicolas, 2026-12-04). */}
           <div className={pos('medailles')?.position === 1 ? 'top1' : ''}><b>{pos('medailles') ? `#${pos('medailles')!.position}` : '–'}</b><span>Rangs<small>{medalPts} point{medalPts > 1 ? 's' : ''}</small></span></div>
           <div className={pos('records')?.position === 1 ? 'top1' : ''}><b>{pos('records') ? `#${pos('records')!.position}` : '–'}</b><span>Records<small>{nRecords} record{nRecords > 1 ? 's' : ''}</small></span></div>
-          <div className={tTotal?.position === 1 ? 'top1' : ''}><b>{tTotal ? `#${tTotal.position}` : '–'}</b><span>Temps total<small>{tTotal ? formatTotal(tTotal.totalMs) : `${entries.length}/48 circuits`}</small></span></div>
+          <div className={tTotal?.position === 1 ? 'top1' : ''}>{tTotal ? <><b>#{tTotal.position}</b><span>Temps total<small>{formatTotal(tTotal.totalMs)}</small></span></>
+            /* Pas encore les 48 circuits : « 6/48 » en gros avec une mini-barre, au lieu d'un tiret (Nicolas, 2026-12-06). */
+            : <><b>{entries.length}<i>/48</i></b><span className="pbar pbar-mini" aria-hidden><i style={{ width: `${(entries.length / 48) * 100}%` }} /></span><span>Temps total<small>circuits joués</small></span></>}</div>
           <div className={`pstats-pct${pct !== null && pct >= 100 ? ' pct-done' : ''}`}><b>{pct === null ? '–' : `${pct} %`}</b>{pct !== null && <span className="pbar" aria-hidden><i style={{ width: `${Math.min(100, pct)}%` }} /></span>}<span>Complétion{pct !== null && pct > 100 ? <small>Exploits cachés : bonus</small> : null}</span></div>
-        </div>
-        <div className="pmeta">
-          <span className="pmeta-id">Inscrit le {formatDate(player.createdAt)}</span>
-          <span className="pmeta-links">
-            {player.youtubeUrl && <a href={player.youtubeUrl} target="_blank" rel="noreferrer" className="pill yt">YouTube</a>}
-            {player.twitchUrl && <a href={player.twitchUrl} target="_blank" rel="noreferrer" className="pill tw">Twitch</a>}
-            {/* Plus de doublons avec les onglets Exploits/Titres (Nicolas, 2026-12-04) : seulement ce qui n'est pas dans les onglets. */}
-            {isMe && <Link to="/mon-profil" className="pill">Paramètres</Link>}
-            {isMe && <button className="pill pill-quiet" onClick={() => api.signOut()}>Se déconnecter</button>}
-          </span>
         </div>
       </section>
 
