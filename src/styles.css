@@ -978,3 +978,14 @@ input:disabled { opacity: 0.7; }
 .ban-pending { border: 2px solid #ffb547; }
 .ban-form { display: grid; gap: 8px; width: 100%; max-width: 380px; }
 @media (max-width: 640px) { .mod-row { grid-template-columns: 1fr; } .mod-row .row { justify-content: flex-start; } }
+
+/* Téléphone (Nicolas, 2026-12-06) : la barre d'icônes descend en bas de l'écran, comme une appli. */
+@media (max-width: 860px) {
+  .topbar { backdrop-filter: none; background: #fff; }
+  .topbar-inner { padding-bottom: 8px; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(13, 18, 48, .08); }
+  .app { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .tp-fab { bottom: calc(78px + env(safe-area-inset-bottom)); right: 12px; width: 38px; height: 38px; font-size: 18px; }
+  .daily-toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .app:has(.tp-fab) .footer { padding-bottom: 24px; }
+}
