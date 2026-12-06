@@ -8,6 +8,7 @@ import { Champi, SecretsProvider, useLogoClicks } from './Secrets'
 import { FeedbackButton, TesterWelcome } from './TestPhase'
 import { useModerationCount, useProfileDot } from './Notifs'
 import { TEST_PHASE } from '../lib/config'
+import { ProfileTip } from './ProfileTip'
 
 export const YOUTUBE_URL = 'https://www.youtube.com/@NYKOMKX'
 export const TWITCH_URL = 'https://www.twitch.tv/nykomkx'
@@ -143,6 +144,7 @@ function LayoutInner() {
           </p>
         </div>
       </footer>
+      <ProfileTip />
       {TEST_PHASE && <FeedbackButton />}
       {TEST_PHASE && <TesterWelcome />}
     </div>

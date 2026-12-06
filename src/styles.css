@@ -1529,3 +1529,11 @@ html.pro { --radius: 12px; }
   .hp-who h1 { font-size: 1.3rem; }
   .hp-who .hp-title { font-size: min(.8rem, max(.68rem, calc((100vw - 190px) / (var(--n, 12) * .6)))); padding: 2px 10px; }
 }
+
+/* Bulle « Mon profil » après le premier achat (Nicolas, 2026-12-06). */
+.profile-tip { position: fixed; z-index: 60; width: min(290px, calc(100vw - 24px)); background: #fff; border: 2px solid #ff2d55; border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 28px rgba(255, 45, 85, .22); animation: tip-in .25s ease-out; }
+.profile-tip::before { content: ''; position: absolute; top: -9px; left: calc(var(--arrow) - 8px); width: 14px; height: 14px; background: #fff; border-left: 2px solid #ff2d55; border-top: 2px solid #ff2d55; transform: rotate(45deg); }
+.profile-tip b { display: block; font-size: 15px; color: #ff2d55; margin-bottom: 4px; }
+.profile-tip p { margin: 0 0 10px; font-size: 14px; line-height: 1.4; color: var(--text); }
+.profile-tip button { border: 0; border-radius: 999px; background: #ff2d55; color: #fff; font-weight: 700; padding: 6px 16px; cursor: pointer; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
