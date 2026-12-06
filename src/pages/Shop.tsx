@@ -10,6 +10,14 @@ import { play } from '../lib/sound'
 
 const nf = (n: number) => n.toLocaleString('fr-FR')
 const RANK = { commun: 0, rare: 1, epique: 2, legendaire: 3, mythique: 4, celeste: 5 } as const
+const SECTIONS = [
+  { rar: 'commun', title: 'Commun', cls: '' },
+  { rar: 'rare', title: 'Rare', cls: '' },
+  { rar: 'epique', title: 'Épique', cls: '' },
+  { rar: 'legendaire', title: 'Légendaire', cls: '' },
+  { rar: 'mythique', title: '✦ Mythique', cls: 'mythic-title' },
+  { rar: 'celeste', title: '✧ Céleste', cls: 'celest-title' },
+] as const
 
 export default function Shop() {
   const { session } = useSession()
@@ -26,6 +34,8 @@ export default function Shop() {
   }, [meId])
   const { featured, slots, mythic, celeste } = shopItems(now)
   const clock = shopClock(now)
+  const all = [...slots, ...featured, ...(mythic ? [mythic] : []), ...(celeste ? [celeste] : [])]
+  const firstSec = SECTIONS.findIndex((s) => all.some((b) => b.rar === s.rar))
 
   return (
     <div className="shop">
@@ -52,39 +62,20 @@ export default function Shop() {
       </div>
 
       {tab === 'titles' ? <TitleShop now={now} /> : <>
-      {/* Ordre de la page (Nicolas, 2026-12-04) : on monte en rareté en descendant, la mythique tout en bas. */}
-      <h2 className="shop-title">Arrivage <Timer ms={clock.left} /></h2>
-      <div className="shop-grid">
-        {[...slots].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
-          <ShopCard key={b.id} b={b} />
-        ))}
-      </div>
-
-      <h2 className="shop-title">★ Trésors <Timer ms={clock.left} /></h2>
-      <div className="shop-feat">
-        {[...featured].sort((x, y) => RANK[x.rar] - RANK[y.rar]).map((b) => (
-          <ShopCard key={b.id} b={b} big />
-        ))}
-      </div>
-
-      {mythic && (
-        <>
-          <h2 className="shop-title mythic-title" id="mythique">✦ Mythique <Timer ms={clock.left} /></h2>
-          <div className="shop-feat">
-            <ShopCard b={mythic} big />
-          </div>
-        </>
-      )}
-
-      {celeste && (
-        <>
-          <h2 className="shop-title celest-title" id="celeste">✧ Céleste <Timer ms={clock.left} /></h2>
-          <div className="shop-feat">
-            <ShopCard b={celeste} big />
-          </div>
-        </>
-      )}
-
+      {/* Une section par rareté, de Commun en haut à Céleste en bas (Nicolas, 2026-12-06). */}
+      {SECTIONS.map(({ rar, title, cls }, i) => {
+        const list = all.filter((b) => b.rar === rar)
+        if (!list.length) return null
+        const big = RANK[rar] >= RANK.epique
+        return (
+          <section key={rar} id={rar}>
+            <h2 className={`shop-title sec-title r-${rar} ${cls}`}>{title}{i === firstSec && <Timer ms={clock.left} />}</h2>
+            <div className={big ? 'shop-feat' : 'shop-grid'}>
+              {list.map((b) => <ShopCard key={b.id} b={b} big={big} />)}
+            </div>
+          </section>
+        )
+      })}
       </>}
     </div>
   )
