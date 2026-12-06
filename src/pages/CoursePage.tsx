@@ -50,7 +50,7 @@ export default function CoursePage() {
                 <th>Joueur</th>
                 <th className="num">Temps</th>
                 <th className="num hide-sm">Écart</th>
-                <th className="num">Médaille</th>
+                <th className="num">Rang</th>
                 <th className="proof-h"><span className="hide-sm">Preuves</span></th>
                 <th className="hide-sm">Date</th>
               </tr>
@@ -58,7 +58,7 @@ export default function CoursePage() {
             <tbody>
               {data.map((e, i) => (
                 <Fragment key={e.timeId}>
-                {/* Ligne de palier sous le dernier joueur de chaque médaille (Nicolas, 2026-12-04) */}
+                {/* Ligne de palier sous le dernier joueur de chaque rang (Nicolas, 2026-12-04) */}
                 {sepsBetween(id, i === 0 ? 0 : tierOf(id, data[i - 1].timeMs), tierOf(id, e.timeMs))}
                 <tr className={e.playerId === session?.userId ? 'is-me' : ''}>
                   <td className="num"><RankCell rank={e.rank} /></td>
@@ -86,7 +86,7 @@ function tierOf(courseId: string, ms: number): number {
   return MEDALS.indexOf(medalFor(courseId, ms))
 }
 
-/* Lignes des médailles de from à to - 1 (Fer n'a pas de ligne : c'est tout temps validé). */
+/* Lignes des rangs de from à to - 1 (Cuivre n'a pas de ligne : c'est tout temps validé). */
 function sepsBetween(courseId: string, from: number, to: number) {
   return MEDALS.slice(from, to).filter((m) => m.pct !== Infinity).map((m) => <MedalSep key={m.id} courseId={courseId} m={m} />)
 }

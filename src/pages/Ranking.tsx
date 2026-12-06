@@ -3,8 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Loading, PlayerLink, RankCell, useData, useSession } from '../components/common'
 import { api } from '../lib/api'
 import { COURSES } from '../lib/courses'
+import { MEDALS } from '../lib/medals'
 import { computeRankings, formatTotal, RANKING_KINDS, type GeneralRow, type RankingKind } from '../lib/rankings'
 import { Champi } from '../components/Secrets'
+
+/** Colonnes du classement des rangs : les 5 plus belles (Diamant, Rubis, Saphir, puis Émeraude et Or sur grand écran). */
+const MEDAL_COLS = MEDALS.slice(0, 5)
 
 export function useRankings() {
   const { data, error } = useData(() => api.getAllEntries(), [])
@@ -26,7 +30,7 @@ export function RankingTabs({ kind, onChange }: { kind: RankingKind; onChange: (
 
 export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow[]; kind: RankingKind; compact?: boolean }) {
   if (rows.length === 0)
-    return <p className="empty">{kind === 'records' ? 'Aucun record pour l’instant.' : kind === 'medailles' ? 'Personne n’a encore de médaille Bronze ou mieux.' : 'Personne n’a encore posté de temps. Sois le premier !'}</p>
+    return <p className="empty">{kind === 'records' ? 'Aucun record pour l’instant.' : kind === 'medailles' ? 'Personne n’a encore de rang.' : 'Personne n’a encore posté de temps. Sois le premier !'}</p>
   const leader = rows[0]
   const { session } = useSession()
   const me = session?.profile?.id
@@ -43,10 +47,9 @@ export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow
             {kind === 'records' && <th className="num">🥈</th>}
             {kind === 'records' && <th className="num">🥉</th>}
             {kind === 'medailles' && <th className="num">Points</th>}
-            {kind === 'medailles' && <th className="num" title="Diamant"><span className="medal-dot" style={{ background: '#2bb3ff' }} /></th>}
-            {kind === 'medailles' && <th className="num" title="Or"><span className="medal-dot" style={{ background: '#ffc41f' }} /></th>}
-            {kind === 'medailles' && !compact && <th className="num hide-sm" title="Argent"><span className="medal-dot" style={{ background: '#a9b6cf' }} /></th>}
-            {kind === 'medailles' && !compact && <th className="num hide-sm" title="Bronze"><span className="medal-dot" style={{ background: '#ff9a52' }} /></th>}
+            {kind === 'medailles' && MEDAL_COLS.map((m, i) => (compact && i >= 2 ? null : (
+              <th key={m.id} className={i >= 3 ? 'num hide-sm' : 'num'} title={m.name}><span className="medal-dot" style={{ background: m.color }} /></th>
+            )))}
             {!compact && <th className="num hide-sm">Circuits</th>}
           </tr>
         </thead>
@@ -63,10 +66,9 @@ export function RankingTable({ rows, kind, compact = false }: { rows: GeneralRow
               {kind === 'records' && <td className="num">{r.seconds}</td>}
               {kind === 'records' && <td className="num">{r.thirds}</td>}
               {kind === 'medailles' && <td className="num strong">{r.medalScore}</td>}
-              {kind === 'medailles' && <td className="num">{r.diamants}</td>}
-              {kind === 'medailles' && <td className="num">{r.ors}</td>}
-              {kind === 'medailles' && !compact && <td className="num hide-sm">{r.argents}</td>}
-              {kind === 'medailles' && !compact && <td className="num hide-sm">{r.bronzes}</td>}
+              {kind === 'medailles' && MEDAL_COLS.map((m, i) => (compact && i >= 2 ? null : (
+                <td key={m.id} className={i >= 3 ? 'num hide-sm' : 'num'}>{r.medalCounts[i]}</td>
+              )))}
               {!compact && <td className="num hide-sm">{r.coursesPlayed}/{COURSES.length}</td>}
             </tr>
           ))}

@@ -6,7 +6,7 @@ import { courseGroups } from '../lib/courses'
 import { Champi } from '../components/Secrets'
 
 export default function Courses() {
-  // Ta médaille sur chaque circuit, pour voir d'un coup d'œil où progresser (Nicolas, 2026-12-04).
+  // Ton rang sur chaque circuit, pour voir d'un coup d'œil où progresser (Nicolas, 2026-12-04).
   const { session } = useSession()
   const me = session?.profile?.id
   const mine = useData(async () => (me ? await api.getPlayer(me) : null), [me])
@@ -29,7 +29,7 @@ export default function Courses() {
                 <span className="course-name">{c.name}</span>
                 {best.has(c.id) && (() => {
                   const m = medalFor(c.id, best.get(c.id)!)
-                  return <span className="course-medal" title={`Ta médaille : ${m.name}`} style={{ ['--mc' as string]: m.color }}>{m.name}</span>
+                  return <span className="course-medal" title={`Ton rang : ${m.name}`} style={{ ['--mc' as string]: m.color }}>{m.name}</span>
                 })()}
               </Link>
             ))}
