@@ -3,6 +3,7 @@
 // puis gardé par le navigateur. Si quoi que ce soit échoue, on ne lit rien et on ne prévient pas.
 
 import { parseTime } from './rules'
+import { rotateSource, type Quad, type Source } from './screenCrop'
 
 type Worker = {
   recognize: (img: HTMLCanvasElement | Blob) => Promise<{ data: { text: string } }>
@@ -26,6 +27,15 @@ function getWorker(): Promise<Worker> {
     workerPromise.catch(() => { workerPromise = null })
   }
   return workerPromise
+}
+
+// Un seul travail de lecture à la fois (la recherche du sens de la photo et la lecture des temps
+// partagent le même outil et ses réglages).
+let chain: Promise<unknown> = Promise.resolve()
+function serial<T>(f: () => Promise<T>): Promise<T> {
+  const p = chain.then(f, f)
+  chain = p.catch(() => {})
+  return p
 }
 
 // Photo en gris et agrandie à 1920 px de large : les chiffres se lisent mieux.
@@ -136,7 +146,11 @@ function times(text: string): number[] {
 /** Temps lus sur la photo (en millisecondes). totals = temps d'une minute ou plus ;
  *  lapSum = somme des temps au tour lus (le total du joueur quand son détail est affiché) ;
  *  own = temps lus sur la ligne bleu foncé du joueur (null si cette ligne n'a pas été trouvée). */
-export async function readTimes(photo: Blob): Promise<PhotoTimes> {
+export function readTimes(photo: Blob): Promise<PhotoTimes> {
+  return serial(() => readTimesNow(photo))
+}
+
+async function readTimesNow(photo: Blob): Promise<PhotoTimes> {
   try {
     const w = await getWorker()
     // 1. La ligne bleu foncé du joueur, lue à part et en gros.
@@ -185,4 +199,54 @@ export function matchesPhoto(r: PhotoTimes | null, timeMs: number | null): boole
   }
   if (!r.totals.length && r.lapSum === null) return null
   return elsewhere
+}
+
+/** Cherche dans quel sens la photo se lit le mieux, en lisant les chiffres (temps « 1:52.384 ») dans
+ *  chaque sens. Renvoie le quart de tour à faire (90 = vers la droite, 180, 270 = vers la gauche),
+ *  0 si la photo est déjà droite, ou null si on ne sait pas (outil indisponible, rien de lisible).
+ *  sideways = l'écran trouvé est plus haut que large : on n'essaie alors que les deux sens couchés.
+ *  stop() = le joueur a déjà tourné la photo lui-même : on abandonne. */
+export function guessTurn(img: Source, zone: Quad | null, sideways: boolean, stop: () => boolean): Promise<number | null> {
+  return serial(async () => {
+    try {
+      if (stop()) return null
+      const w = await getWorker()
+      // On ne garde que l'écran (s'il a été trouvé), en gris, à 1600 px au plus.
+      let sx = 0, sy = 0, sw = img.width, sh = img.height
+      if (zone) {
+        const xs = zone.map((p) => p.x), ys = zone.map((p) => p.y)
+        sx = Math.min(...xs) * img.width
+        sy = Math.min(...ys) * img.height
+        sw = Math.max(...xs) * img.width - sx
+        sh = Math.max(...ys) * img.height - sy
+      }
+      const k = Math.min(1, 1600 / Math.max(sw, sh))
+      const base = document.createElement('canvas')
+      base.width = Math.max(8, Math.round(sw * k))
+      base.height = Math.max(8, Math.round(sh * k))
+      const ctx = base.getContext('2d')!
+      ctx.filter = 'grayscale(1)'
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, base.width, base.height)
+      await w.setParameters({ tessedit_char_whitelist: '0123456789:.', tessedit_pageseg_mode: '11' })
+      const score = async (deg: number) => times((await w.recognize(deg ? rotateSource(base, deg) : base)).data.text).length
+      if (!sideways) {
+        const s0 = await score(0)
+        if (s0 >= 3) return 0 // photo droite : cas le plus courant, on s'arrête là
+        let best = 0, bestScore = s0
+        for (const deg of [180, 90, 270]) {
+          if (stop()) return null
+          const s = await score(deg)
+          if (s > bestScore) { best = deg; bestScore = s }
+        }
+        return bestScore >= 2 && best !== 0 ? best : s0 >= 1 ? 0 : null
+      }
+      const s90 = await score(90)
+      if (stop()) return null
+      const s270 = await score(270)
+      if (Math.max(s90, s270) < 1 || s90 === s270) return null
+      return s90 > s270 ? 90 : 270
+    } catch {
+      return null
+    }
+  })
 }

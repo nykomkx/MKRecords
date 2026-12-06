@@ -4,3 +4,6 @@ dist-preview
 .env
 .env.local
 public/ocr
+
+# Copies compilées par erreur (elles masquent les vrais fichiers .ts)
+src/**/*.js

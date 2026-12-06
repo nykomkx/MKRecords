@@ -7,7 +7,30 @@
 export type Pt = { x: number; y: number } // coordonnées de 0 à 1 dans la photo
 export type Quad = [Pt, Pt, Pt, Pt] // haut-gauche, haut-droit, bas-droit, bas-gauche
 
-export type Source = ImageBitmap | HTMLImageElement
+export type Source = ImageBitmap | HTMLImageElement | HTMLCanvasElement
+
+/** Tourne la photo d'un quart de tour (90 = vers la droite, 270 = vers la gauche, 180 = à l'envers). */
+export function rotateSource(img: Source, deg: number): HTMLCanvasElement {
+  const d = ((deg % 360) + 360) % 360
+  const side = d === 90 || d === 270
+  const c = document.createElement('canvas')
+  c.width = side ? img.height : img.width
+  c.height = side ? img.width : img.height
+  const ctx = c.getContext('2d')!
+  ctx.translate(c.width / 2, c.height / 2)
+  ctx.rotate((d * Math.PI) / 180)
+  ctx.drawImage(img, -img.width / 2, -img.height / 2)
+  return c
+}
+
+/** L'écran trouvé est-il plus haut que large ? Une télé ou une Switch est toujours plus large que haute :
+ *  la photo est donc couchée. */
+export function isPortraitScreen(img: Source, q: Quad): boolean {
+  const len = (a: Pt, b: Pt) => Math.hypot((a.x - b.x) * img.width, (a.y - b.y) * img.height)
+  const w = (len(q[0], q[1]) + len(q[3], q[2])) / 2
+  const h = (len(q[0], q[3]) + len(q[1], q[2])) / 2
+  return h > w * 1.1
+}
 
 export const FULL_QUAD: Quad = [
   { x: 0, y: 0 },
