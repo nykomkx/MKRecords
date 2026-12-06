@@ -113,9 +113,9 @@ export default function Submit() {
     }
   }
 
-  async function onCropped(q: Quad | null) {
+  async function onCropped(q: Quad | null, img: Source) {
     if (!cropping) return
-    const { img, url } = cropping
+    const { url } = cropping
     setCropping(null)
     setPhotoBusy(true)
     try {
