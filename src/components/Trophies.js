@@ -239,6 +239,9 @@ function ShowcaseOrder({ ids, onChange }) {
                     return (_jsxs("div", { ref: (el) => { slots.current[i] = el; }, className: `case-slot${drag === id ? ' dragging' : ''}`, onPointerDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag(id); }, onPointerMove: (e) => move(e.clientX), onPointerUp: drop, onPointerCancel: drop, children: [_jsx("span", { className: "case-num", children: i + 1 }), _jsx(SuccessMedal, { s: s, size: 48 }), _jsx("span", { className: "case-name", children: s.name })] }, id));
                 }) })] }));
 }
+/* Dans une famille : du Commun en haut jusqu'au Céleste en bas (Nicolas, 2026-12-06).
+   Les secrets gardent leur ordre : leur rareté reste cachée. */
+const byRarity = (list) => list.map((s, i) => ({ s, i })).sort((a, b) => (a.s.secret || b.s.secret ? 0 : RARITY_ORDER.indexOf(a.s.rar) - RARITY_ORDER.indexOf(b.s.rar)) || a.i - b.i).map((x) => x.s);
 export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }) {
     const [sel, setSel] = useState(null);
     const [msg, setMsg] = useState(null);
@@ -248,7 +251,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }) {
     const [by, setBy] = useState(() => (localStorage.getItem('mk-exploits-tri') === 'rarete' ? 'rarete' : 'famille'));
     const pick = (v) => { setBy(v); setOpen(new Set()); localStorage.setItem('mk-exploits-tri', v); };
     const groups = by === 'famille'
-        ? SUCCESS_CATS.map((cat) => ({ key: cat, head: _jsx("b", { className: "tr-fam", children: cat }), list: SUCCESSES.filter((s) => s.cat === cat) }))
+        ? SUCCESS_CATS.map((cat) => ({ key: cat, head: _jsx("b", { className: "tr-fam", children: cat }), list: byRarity(SUCCESSES.filter((s) => s.cat === cat)) }))
         : [
             ...[...RARITY_ORDER].reverse().map((r) => ({
                 key: r, head: _jsx("span", { className: `rar-chip r-${r}`, children: RARITY_NAME[r] }), list: SUCCESSES.filter((s) => !s.secret && s.rar === r),

@@ -302,6 +302,12 @@ function ShowcaseOrder({ ids, onChange }: { ids: string[]; onChange: (ids: strin
   )
 }
 
+/* Dans une famille : du Commun en haut jusqu'au Céleste en bas (Nicolas, 2026-12-06).
+   Les secrets gardent leur ordre : leur rareté reste cachée. */
+const byRarity = (list: SuccessDef[]) =>
+  list.map((s, i) => ({ s, i })).sort((a, b) =>
+    (a.s.secret || b.s.secret ? 0 : RARITY_ORDER.indexOf(a.s.rar) - RARITY_ORDER.indexOf(b.s.rar)) || a.i - b.i).map((x) => x.s)
+
 export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
   unlocks: Unlocks
   isMe: boolean
@@ -316,7 +322,7 @@ export function SuccessGrid({ unlocks, isMe, showcase, onShowcase }: {
   const [by, setBy] = useState<'famille' | 'rarete'>(() => (localStorage.getItem('mk-exploits-tri') === 'rarete' ? 'rarete' : 'famille'))
   const pick = (v: 'famille' | 'rarete') => { setBy(v); setOpen(new Set()); localStorage.setItem('mk-exploits-tri', v) }
   const groups: { key: string; head: JSX.Element; list: SuccessDef[] }[] = by === 'famille'
-    ? SUCCESS_CATS.map((cat) => ({ key: cat, head: <b className="tr-fam">{cat}</b>, list: SUCCESSES.filter((s) => s.cat === cat) }))
+    ? SUCCESS_CATS.map((cat) => ({ key: cat, head: <b className="tr-fam">{cat}</b>, list: byRarity(SUCCESSES.filter((s) => s.cat === cat)) }))
     : [
         ...[...RARITY_ORDER].reverse().map((r) => ({
           key: r, head: <span className={`rar-chip r-${r}`}>{RARITY_NAME[r]}</span>, list: SUCCESSES.filter((s) => !s.secret && s.rar === r),
