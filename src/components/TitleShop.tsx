@@ -27,7 +27,7 @@ export function TitleShop({ now }: { now: number }) {
         </div>
       )}
 
-      <h2 className="shop-title">Arrivage <Timer ms={left} /></h2>
+      <h2 className="shop-title">Titres de circuit <Timer ms={left} /></h2>
       <div className="tgrid tgrid-4">
         {slots.map((c) => {
           const g = groupOf(c)

@@ -1574,3 +1574,9 @@ html.pro { --radius: 12px; }
 .mystery-cond { color: var(--muted); }
 @media (max-width: 600px) { .shop-card .sc-art .bn-mystery { height: 110px; } .shop-card.featured .sc-art .bn-mystery { height: 170px; } }
 @media (prefers-reduced-motion: reduce) { .bn-mystery .q, .bn-mystery::before, .bn-mystery > i { animation: none !important; } }
+
+/* Boutique : titres des sections par rareté (Nicolas, 2026-12-06) */
+.sec-title.r-commun { color: #6b7488; }
+.sec-title.r-rare { color: #2f7bff; }
+.sec-title.r-epique { color: #a24bff; }
+.sec-title.r-legendaire { color: #e98500; }
