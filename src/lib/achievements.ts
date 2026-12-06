@@ -128,10 +128,10 @@ export const SUCCESSES: SuccessDef[] = [
     ['premier-achat', 'Premier achat', 'coin', 'commun', 'Acheter ta première bannière à la boutique'],
     ['presentable', 'Présentable', 'check', 'commun', 'Équiper une bannière de la boutique et un titre'],
     ['exposition', 'Exposition', 'trophy', 'commun', 'Équiper 3 exploits sur ta bannière'],
-    ['centurion', 'Demi-centurion', 'target', 'rare', 'Poster 50 temps au total'],
-    ['serie', 'Série en or', 'bolt', 'rare', 'Poster 10 temps dans la même semaine'],
+    ['podium', 'Podium', 'podium', 'rare', 'Être dans le top 3 du classement d’un circuit'],
+    ['polyvalent', 'Polyvalent', 'star', 'rare', 'Rang Or (ou mieux) sur au moins un circuit de chaque coupe'],
     ['triple', 'Triplé', 'medal', 'rare', 'Gagner un rang Bronze (ou mieux) sur 3 circuits le même jour'],
-    ['acharne', 'Acharné', 'sword', 'rare', 'Améliorer 5 fois le même circuit'],
+    ['saut-geant', 'Saut de géant', 'arrow', 'rare', 'Monter de 2 rangs d’un coup sur un circuit en une seule amélioration (ex : Bronze → Or)'],
     ['realisateur', 'Réalisateur', 'camera', 'rare', 'Envoyer 10 vidéos'],
     ['tirelire', 'Tirelire', 'coin', 'rare', 'Avoir 500 jetons en même temps'],
     ['shopping', 'Accro du shopping', 'heart', 'rare', 'Acheter 10 bannières'],
@@ -161,7 +161,7 @@ export const SUCCESSES: SuccessDef[] = [
     ['diamant-25', 'Trésor de diamants', 'gem', 'mythique', 'Rang Diamant sur 25 circuits'],
     ['coupe-doree', 'Coupe de saphir', 'crown', 'epique', 'Rang Saphir (ou mieux) sur les 4 circuits d’une coupe'],
     ['retro-champion', 'Rétro-champion', 'pad', 'epique', 'Rang Saphir (ou mieux) sur les 10 circuits SNES'],
-    ['mille', 'Cent limite', 'infinity', 'epique', 'Poster 100 temps au total'],
+    ['podium-10', 'Habitué du podium', 'podium', 'epique', 'Être dans le top 3 du classement sur 10 circuits'],
     ['inarretable', 'Inarrêtable', 'flame', 'epique', 'Rang Saphir (ou mieux) sur 5 circuits en 24 h'],
     ['luxe', 'Goût du luxe', 'gem', 'epique', 'Acheter une bannière légendaire'],
     ['collectionneur', 'Collectionneur', 'star', 'epique', 'Débloquer 25 exploits'],
@@ -359,6 +359,7 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   const best = new Map<string, number>()
   const improvements = new Map<string, number>()
   let tinyImprovements = 0
+  let bigJump = false
   const medalGains: { courseId: string; tier: number; at: string }[] = []
   for (const t of times) {
     const prev = best.get(t.courseId)
@@ -370,6 +371,7 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
     if (prev === undefined || t.timeMs < prev) {
       const before = prev === undefined ? -1 : TIER[medalFor(t.courseId, prev).id]
       const after = TIER[medalFor(t.courseId, t.timeMs).id]
+      if (before >= 0 && after - before >= 2) bigJump = true
       if (after > before && after >= BRONZE) medalGains.push({ courseId: t.courseId, tier: after, at: t.createdAt })
       best.set(t.courseId, t.timeMs)
     }
@@ -435,11 +437,12 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   const owned = new Set(p.purchases.map((b) => b.bannerId))
   yes('mecene', BANNERS.every((b) => b.id === DEFAULT_BANNER || owned.has(b.id)))
   yes('tirelire', p.maxCoins >= 500)
-  yes('centurion', times.length >= 50)
-  yes('mille', times.length >= 100)
-  const perWeek = new Map<number, number>()
-  for (const t of times) perWeek.set(weekNo(t.createdAt), (perWeek.get(weekNo(t.createdAt)) ?? 0) + 1)
-  yes('serie', [...perWeek.values()].some((n) => n >= 10))
+  // Plus d'exploits au nombre de temps postés (Nicolas, 2026-12-06) : place au classement et progrès à la place.
+  const podiums = new Set(entries.filter((e) => e.rank <= 3).map((e) => e.courseId)).size
+  yes('podium', podiums >= 1)
+  yes('podium-10', podiums >= 10)
+  yes('polyvalent', CUPS.every((c) => c.courses.some((id) => tierOf(id) >= OR)))
+  yes('saut-geant', bigJump)
   const perDay = new Map<string, Set<string>>()
   for (const g of medalGains) {
     const d = parisDay(g.at)
@@ -449,7 +452,6 @@ export function computeUnlocks(ctx: UnlockContext): Unlocks {
   yes('triple', [...perDay.values()].some((s) => s.size >= 3))
   const golds = medalGains.filter((g) => g.tier >= SAPHIR).map((g) => ({ c: g.courseId, at: Date.parse(g.at) }))
   yes('inarretable', golds.some((g) => new Set(golds.filter((h) => h.at >= g.at && h.at - g.at <= 86400000).map((h) => h.c)).size >= 5))
-  yes('acharne', [...improvements.values()].some((n) => n >= 5))
   yes('tour-complet', played >= COURSES.length)
   yes('coupe-doree', CUPS.some((c) => all(c.courses, SAPHIR)))
   yes('joaillier', CUPS.some((c) => all(c.courses, RUBIS)))
