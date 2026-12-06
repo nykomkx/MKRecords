@@ -88,7 +88,16 @@
 /* Profil : un cadre acheté remplace l'anneau à la couleur du titre. */
 .hp-avatar.ring-off { background: none; animation: none; padding: 0; }
 .fr.hp-fr { margin: 10px; }
-.nav-me .fr { margin: 0 3px; }
+/* Pastille du haut : cadre plus fin et bien centré, pseudo sans marge (sinon il paraît coupé). */
+.nav-me .fr { margin: 0 4px 0 3px; align-self: center; }
+.nav-me .fr > .me-avatar, .nav-me .fr > .me-initial, .nav-me .me.me-pill .fr > .me-avatar, .nav-me .me.me-pill .fr > .me-initial { margin: 0; display: grid; place-items: center; width: 24px; height: 24px; font-size: 12px; }
+.nav-me .fr::before { inset: -10%; padding: 7%; }
+.nav-me .fr-double::before { inset: -8%; padding: 4%; }
+.nav-me .fr-double::after { inset: -16%; border-width: 1px; }
+.nav-me .fr-laurel { inset: -22%; width: 144%; height: 144%; }
+.nav-me .fr-gloire::after { inset: -40%; }
+.nav-me .fr-arc::after { inset: -14%; filter: blur(3px); }
+.me-name.ns { padding: 0 2px 0 0; margin: 0; }
 
 /* ===== Boutique et collection ===== */
 .cos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; }
