@@ -2,10 +2,11 @@
 import { COURSES } from './courses';
 import { MEDALS, medalFor } from './medals';
 export const RANKING_KINDS = [
+    // Ordre voulu par Nicolas (2026-12-06) : Rangs, Records, Temps total.
     {
-        id: 'temps',
-        label: 'Temps total',
-        help: "La somme de tes meilleurs temps sur les 48 circuits. Pour y apparaître, il faut avoir posté un temps sur chacun des 48 circuits.",
+        id: 'medailles',
+        label: 'Rangs',
+        help: 'Ton meilleur rang sur chaque circuit rapporte des points : Diamant 10, Rubis 8, Saphir 6, Émeraude 5, Or 4, Argent 3, Bronze 2, Cuivre 1. À égalité, on regarde le nombre de Diamant, puis de Rubis, et ainsi de suite.',
     },
     {
         id: 'records',
@@ -13,9 +14,9 @@ export const RANKING_KINDS = [
         help: "Le nombre de circuits où tu es n°1. À égalité, on compare les 2e puis les 3e places.",
     },
     {
-        id: 'medailles',
-        label: 'Rangs',
-        help: 'Ton meilleur rang sur chaque circuit rapporte des points : Diamant 10, Rubis 8, Saphir 6, Émeraude 5, Or 4, Argent 3, Bronze 2, Cuivre 1. À égalité, on regarde le nombre de Diamant, puis de Rubis, et ainsi de suite.',
+        id: 'temps',
+        label: 'Temps total',
+        help: "La somme de tes meilleurs temps sur les 48 circuits. Pour y apparaître, il faut avoir posté un temps sur chacun des 48 circuits.",
     },
 ];
 export function computeRankings(entries) {

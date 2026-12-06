@@ -695,6 +695,24 @@ input:disabled { opacity: 0.7; }
 /* Complétion : à 100 % et plus, le chiffre passe en or brillant */
 .pstats .pct-done b { background: linear-gradient(90deg, #ffb800, #ffe066, #ff9d00); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 8px rgba(255, 190, 0, .5)); }
 
+/* Sous la bannière : Rangs, Records, Temps total de gauche à droite, la complétion en dessous sur toute la largeur (Nicolas, 2026-12-06). */
+.pstats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pstats > .pstats-pct { grid-column: 1 / -1; grid-template-columns: auto auto 1fr; align-items: center; gap: 4px 14px; border-top: 1px solid rgba(255, 255, 255, .12); padding: 12px 18px; }
+.pstats > .pstats-pct::before { display: none; }
+.pstats > .pstats-pct b { font-size: 1.3rem; grid-column: 2; grid-row: 1; }
+.pstats > .pstats-pct > span:last-child { grid-column: 1; grid-row: 1; }
+.pstats > .pstats-pct .pbar { grid-column: 3; grid-row: 1; margin: 0; height: 9px; }
+.pstats > .pstats-pct small { grid-column: 1 / -1; }
+@media (max-width: 640px) {
+  .pstats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pstats > div:nth-child(3)::before { display: block; }
+  .pstats > div:nth-child(n+3) { border-top: 0; }
+  .pstats > .pstats-pct { border-top: 1px solid rgba(255, 255, 255, .12); padding: 10px 12px; }
+  .pstats > div { padding: 12px 10px; }
+  .pstats b { font-size: 1.25rem; }
+}
+.case-remove { justify-self: start; margin-top: 4px; }
+
 /* ---------- Boutique : onglets et coin « Titres de circuit » (2026-12-04) ---------- */
 .shop-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin: 4px 0 16px; background: #10142b; border-radius: 18px; }
 .shop-tabs button { display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; padding: 12px 10px; background: none; color: #9fb0e0; font: 800 1.05rem var(--font-display); cursor: pointer; letter-spacing: .01em; }

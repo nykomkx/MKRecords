@@ -209,7 +209,7 @@ export function TitleText({ t, className = '' }: { t: TitleDef; className?: stri
 
 /* ---------- Vitrine sur la bannière : bulle d'explication au survol (ou au toucher) ---------- */
 
-export function ShowcaseBar({ items }: { items: SuccessDef[] }) {
+export function ShowcaseBar({ items, onRemove }: { items: SuccessDef[]; /** Sur son propre profil : retirer l'exploit en le touchant (Nicolas, 2026-12-06). */ onRemove?: (id: string) => void }) {
   const [tip, setTip] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const hover = useRef(false)
@@ -242,6 +242,9 @@ export function ShowcaseBar({ items }: { items: SuccessDef[] }) {
           <span className={`rar-chip r-${cur.secret ? 'secret' : cur.rar}`}>{cur.secret ? 'Secret' : RARITY_NAME[cur.rar]}</span>
           <b>{cur.name}</b>
           <p>{cur.secret ? 'Exploit secret : à toi de trouver comment le débloquer !' : cur.how}</p>
+          {onRemove && (
+            <button type="button" className="btn btn-small case-remove" onClick={() => { onRemove(cur.id); setTip(null) }}>Retirer de la bannière</button>
+          )}
         </div>
       )}
     </div>

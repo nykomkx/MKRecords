@@ -27,7 +27,7 @@ export function RankingTable({ rows, kind, compact = false }) {
 }
 export default function Ranking() {
     const [params, setParams] = useSearchParams();
-    const kind = (RANKING_KINDS.find((k) => k.id === params.get('type'))?.id ?? 'temps');
+    const kind = (RANKING_KINDS.find((k) => k.id === params.get('type'))?.id ?? 'medailles');
     const { rankings, error } = useRankings();
     const info = RANKING_KINDS.find((k) => k.id === kind);
     return (_jsxs(_Fragment, { children: [_jsxs("div", { className: "page-head", children: [_jsxs("h1", { children: ["Classements ", _jsx(Champi, { spot: "classement" })] }), _jsx(RankingTabs, { kind: kind, onChange: (k) => setParams({ type: k }, { replace: true }) }), _jsxs("p", { className: "lead", children: [info.help, " ", _jsx(Link, { to: "/regles", children: "Voir les r\u00E8gles" })] })] }), rankings ? _jsx(RankingTable, { rows: rankings[kind], kind: kind }) : _jsx(Loading, { error: error })] }));
